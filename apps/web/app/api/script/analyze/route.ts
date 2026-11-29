@@ -30,7 +30,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createWebServerClient } from '@/lib/supabase/server'
-import { analyze, toPersistedSceneMetas } from '@storywork/ai-script'
+import { analyze, llmUsageMeta, toPersistedSceneMetas } from '@storywork/ai-script'
 import type { AnalyzeResult, ScriptInputFormat } from '@storywork/ai-script'
 import { getPrismaClient } from '../../_lib/prisma'
 import { checkRateLimit } from '../../_lib/rate-limit'
@@ -115,6 +115,8 @@ async function upsertSceneDoc(
           // CONTI-01: 장면별 전체 메타 (full-pipeline 과 같은 형식)
           metaSource: result.modelVersion === 'rule-only' ? 'rule' : 'llm',
           sceneMeta: toPersistedSceneMetas(result.scenes),
+          // AI-ACT-03: 대본 1건당 LLM 사용량·분석비 (대안 분석 포함)
+          ...llmUsageMeta(result),
         },
       },
     })
@@ -228,9 +230,11 @@ export async function POST(req: Request): Promise<NextResponse> {
     return jsonError('대본 분석 중 오류가 발생했습니다.', 500)
   }
 
-  // 8. LLM 토큰 비용 로그 (placeholder — PostHog 전송 추후 구현)
+  // 8. LLM 사용량·분석비 로그 (AI-ACT-03) — LLM 호출이 없으면 생략
+  const usageMeta = llmUsageMeta(result)
   console.warn(
-    `[ai-script] analyze done: projectId=${projectId}, scenes=${result.scenes.length}, modelVersion=${result.modelVersion}`,
+    `[ai-script] analyze done: projectId=${projectId}, scenes=${result.scenes.length}, modelVersion=${result.modelVersion}` +
+      ('llmUsage' in usageMeta ? ` llm=${JSON.stringify(usageMeta)}` : ''),
   )
 
   // 9. DB 저장 (SceneDoc + Scene + Line) — projectId 지정 시에만.

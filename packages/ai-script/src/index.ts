@@ -29,6 +29,7 @@ export type {
   CameraAngle,
   DetectedCharacter,
   LineKind,
+  LlmUsage,
   Pacing,
   SceneMeta,
   ScriptInputFormat,
@@ -43,3 +44,14 @@ export {
   toPersistedSceneMetas,
 } from './scene-meta.js'
 export type { PersistedSceneMeta } from './scene-meta.js'
+// AI-ACT-03: LLM 사용량 → 분석비(USD)
+export {
+  addLlmUsage,
+  EMPTY_LLM_USAGE,
+  estimateLlmCostUsd,
+  LLM_PRICING,
+  llmUsageMeta,
+  totalLlmUsage,
+} from './llm/cost.js'
+export type { LlmPricing } from './llm/cost.js'
+export { DEFAULT_LLM_MODEL_ID } from './llm/enhance.js'

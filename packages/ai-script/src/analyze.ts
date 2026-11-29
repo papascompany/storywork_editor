@@ -132,6 +132,7 @@ async function analyzeOnce(
       characters: enriched.characters,
       seed,
       modelVersion: enriched.modelVersion,
+      ...(enriched.llmUsage !== undefined && { llmUsage: enriched.llmUsage }),
     }
   } catch (err) {
     console.warn('[ai-script] LLM enhance 실패, 룰-only 결과 유지', err)

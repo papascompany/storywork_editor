@@ -103,6 +103,25 @@ export interface AnalyzeResult {
   seed: number
   /** 사용된 모델 버전 ("rule-only" | "claude-sonnet-4-6" 등) */
   modelVersion: string
+  /** LLM 토큰 사용량 — 실제 LLM 호출이 있었을 때만 (캐시 파일 재사용·룰-only 는 없음). AI-ACT-03 */
+  llmUsage?: LlmUsage
+}
+
+/**
+ * LLM 토큰 사용량 (AI-ACT-03) — 입력은 캐시 상태별로 나눠 둔다(단가가 다르다).
+ * 총 입력 = noCacheInputTokens + cacheReadTokens + cacheWriteTokens
+ * (interface 가 아닌 type — Prisma Json 필드에 그대로 넣을 수 있게)
+ */
+export type LlmUsage = {
+  /** 실제 API 호출 수 (장면 묶음 단위) */
+  calls: number
+  /** 캐시를 쓰지 않은 입력 토큰 (기본 단가) */
+  noCacheInputTokens: number
+  /** 프롬프트 캐시에서 읽은 입력 토큰 (기본 단가의 0.1배) */
+  cacheReadTokens: number
+  /** 프롬프트 캐시에 새로 쓴 입력 토큰 (5분 TTL, 기본 단가의 1.25배) */
+  cacheWriteTokens: number
+  outputTokens: number
 }
 
 // ─────────────────────────────────────────────

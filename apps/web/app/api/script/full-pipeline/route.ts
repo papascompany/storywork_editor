@@ -52,6 +52,7 @@ import {
   analyze,
   applySceneMetaHints,
   PersistedSceneMetaSchema,
+  llmUsageMeta,
   toPersistedSceneMetas,
 } from '@storywork/ai-script'
 import type { AnalyzeResult, PersistedSceneMeta, ScriptInputFormat } from '@storywork/ai-script'
@@ -260,6 +261,13 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   console.warn(`[full-pipeline] analyze done: scenes=${analyzed.scenes.length}`)
+  // AI-ACT-03: LLM 호출이 있었으면 사용량·분석비를 로그와 SceneDoc.meta 에 남긴다
+  const usageMeta = llmUsageMeta(analyzed)
+  if ('llmUsage' in usageMeta) {
+    console.warn(
+      `[full-pipeline] llm usage model=${analyzed.modelVersion} ${JSON.stringify(usageMeta)}`,
+    )
+  }
 
   // 6-b. CONTI-03: 콘티 확정 단계에서 제외한 컷 필터링.
   //      같은 seed 재분석은 결정론(ADR-0007)이므로 콘티 미리보기의 index 와 일치한다.
@@ -446,6 +454,7 @@ export async function POST(req: Request): Promise<NextResponse> {
             // CONTI-01: 장면별 전체 메타(제외·재정렬 후 최종 index 기준) — 콘티 시트 샷 라벨 등
             metaSource,
             sceneMeta: toPersistedSceneMetas(analyzed.scenes),
+            ...usageMeta,
           },
         },
       })

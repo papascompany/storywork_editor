@@ -33,12 +33,30 @@ function makeBase(sceneCount: number): AnalyzeResult {
   }
 }
 
+interface MockRequest {
+  messages: Array<{
+    role: string
+    content: string | Array<{ text: string }>
+    providerOptions?: unknown
+  }>
+}
+
+/** 묶음당 가짜 usage — 첫 호출은 캐시 쓰기, 이후는 캐시 읽기를 흉내 낸다 */
+const MOCK_USAGE = {
+  inputTokens: 3000,
+  outputTokens: 800,
+  inputTokenDetails: { noCacheTokens: 1800, cacheReadTokens: 1200, cacheWriteTokens: 0 },
+}
+
 /** 요청 메시지에 담긴 장면 index 를 읽어 cameraAngle/view 를 채운 응답을 돌려준다 */
-function respondFromRequest(args: { messages: Array<{ content: Array<{ text: string }> }> }) {
-  const payload = JSON.parse(args.messages[0]?.content[0]?.text ?? '{}') as {
+function respondFromRequest(args: MockRequest) {
+  const user = args.messages.find((m) => m.role === 'user')
+  const text = Array.isArray(user?.content) ? (user?.content[0]?.text ?? '{}') : '{}'
+  const payload = JSON.parse(text) as {
     scenes: Array<{ index: number }>
   }
   return Promise.resolve({
+    usage: MOCK_USAGE,
     object: {
       scenes: payload.scenes.map((s) => ({
         index: s.index,
@@ -92,13 +110,45 @@ describe('enhanceWithLLM — 묶음 병렬', () => {
     expect(result.scenes[1]?.meta.cameraAngle).toBe('wide')
     expect(result.characters[0]?.suggestedBodyType).toBe('M')
     expect(result.modelVersion).toBe('claude-sonnet-4-6')
+    // AI-ACT-03: 묶음 usage 합산
+    expect(result.llmUsage).toEqual({
+      calls: 3,
+      noCacheInputTokens: 5400,
+      cacheReadTokens: 3600,
+      cacheWriteTokens: 0,
+      outputTokens: 2400,
+    })
+  })
+
+  it('시스템 프롬프트에 캐시 지점(cacheControl ephemeral)을 찍는다 — AI-ACT-03', async () => {
+    generateObject.mockImplementation(respondFromRequest)
+    const { enhanceWithLLM } = await import('../src/llm/enhance.js')
+    await enhanceWithLLM('대본', makeBase(3), { seed: 0 })
+
+    const req = generateObject.mock.calls[0]?.[0] as MockRequest & { system?: unknown }
+    expect(req.system).toBeUndefined()
+    expect(req.messages[0]).toMatchObject({
+      role: 'system',
+      providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } },
+    })
+    expect(req.messages[1]?.role).toBe('user')
+  })
+
+  it('STORYWORK_LLM_MODEL env 로 모델을 바꾼다', async () => {
+    process.env['STORYWORK_LLM_MODEL'] = 'claude-sonnet-5-5'
+    generateObject.mockImplementation(respondFromRequest)
+    const { enhanceWithLLM } = await import('../src/llm/enhance.js')
+    const result = await enhanceWithLLM('대본', makeBase(2), { seed: 0 })
+    expect(result.modelVersion).toBe('claude-sonnet-5-5')
   })
 
   it('일부 묶음 실패 → 성공한 묶음만 병합, 실패 장면은 룰 메타 유지', async () => {
     let call = 0
     generateObject.mockImplementation((args: Parameters<typeof respondFromRequest>[0]) => {
       call++
-      return call === 2 ? Promise.reject(new Error('timeout')) : respondFromRequest(args)
+      return call === 2
+        ? Promise.reject(new Error('timeout'))
+        : respondFromRequest(args as MockRequest)
     })
     const { enhanceWithLLM } = await import('../src/llm/enhance.js')
     const result = await enhanceWithLLM('대본', makeBase(45), { seed: 0 })
@@ -106,6 +156,7 @@ describe('enhanceWithLLM — 묶음 병렬', () => {
     const enhanced = result.scenes.filter((s) => s.meta.view === 'side').length
     expect(enhanced).toBe(25) // 3묶음(20·20·5) 중 하나(20) 실패
     expect(result.modelVersion).toBe('claude-sonnet-4-6')
+    expect(result.llmUsage?.calls).toBe(2) // 성공 묶음만 집계
   })
 
   it('전 묶음 실패 → throw (analyze.ts 가 rule-only 로 폴백)', async () => {
