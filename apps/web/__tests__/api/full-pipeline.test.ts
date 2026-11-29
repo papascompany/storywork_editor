@@ -876,6 +876,38 @@ describe('POST /api/script/full-pipeline', () => {
     expect(savedDocMeta(tx)['metaSource']).toBe('rule')
   })
 
+  it('AI-ACT-03: LLM 사용량·분석비를 SceneDoc.meta 에 저장', async () => {
+    const tx = withTx()
+    mockAnalyze.mockResolvedValueOnce({
+      ...makeMockAnalyzeResult(2),
+      modelVersion: 'claude-sonnet-4-6',
+      llmUsage: {
+        calls: 1,
+        noCacheInputTokens: 2000,
+        cacheReadTokens: 1000,
+        cacheWriteTokens: 0,
+        outputTokens: 500,
+      },
+    })
+    const { status } = await callRoute({
+      scriptRaw: '철수: 안녕!',
+      formatId: 'preset-b5-novel',
+      title: '사용량 저장',
+    })
+    expect(status).toBe(200)
+    const meta = savedDocMeta(tx)
+    expect(meta['metaSource']).toBe('llm')
+    expect(meta['llmUsage']).toMatchObject({ calls: 1, outputTokens: 500 })
+    // 2000×3 + 1000×0.3 + 500×15 = 13,800 / 1M
+    expect(meta['llmCostUsd']).toBe(0.0138)
+  })
+
+  it('AI-ACT-03: LLM 호출이 없으면 사용량 필드를 남기지 않는다', async () => {
+    const tx = withTx()
+    await callRoute({ scriptRaw: '철수: 안녕!', formatId: 'preset-b5-novel', title: '룰' })
+    expect(savedDocMeta(tx)).not.toHaveProperty('llmUsage')
+  })
+
   it('공백/개행만 있는 대본 → 400', async () => {
     const { status } = await callRoute({
       scriptRaw: '  \n\n ',
