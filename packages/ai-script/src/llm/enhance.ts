@@ -273,6 +273,8 @@ export async function enhanceWithLLM(
     const { object, usage } = await generateObject({
       model: anthropic(modelId),
       schema: EnhanceResponseSchema,
+      // 캐시 지점을 찍으려고 system 을 messages 에 둔다 — 내용은 고정 상수라 주입 위험이 없다(경고 끔)
+      allowSystemInMessages: true,
       messages: [
         // 시스템 프롬프트: 인라인 상수 + 캐시 지점 (접두 tools→system 이 모든 묶음에서 같다)
         {

@@ -1,0 +1,430 @@
+{
+  "summary": {
+    "model": "claude-sonnet-4-6",
+    "measuredAt": "2026-11-29T12:02:59.054Z",
+    "scripts": 21,
+    "measuredScripts": 21,
+    "failedScripts": 0,
+    "totalUsage": {
+      "calls": 21,
+      "noCacheInputTokens": 67482,
+      "cacheReadTokens": 38220,
+      "cacheWriteTokens": 0,
+      "outputTokens": 14591
+    },
+    "totalCostUsd": 0.432777,
+    "perScriptUsd": {
+      "mean": 0.02060842857142857,
+      "median": 0.020079,
+      "max": 0.027072
+    },
+    "cacheReadRatio": 0.3615825622977806,
+    "cameraAngles": {
+      "wide": 68,
+      "medium": 105,
+      "closeup": 42,
+      "low-angle": 2
+    }
+  },
+  "scripts": [
+    {
+      "file": "action-fantasy/01-tower-siege.txt",
+      "chars": 1262,
+      "scenes": 9,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2908,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 637
+      },
+      "costUsd": 0.018825,
+      "cameraAngles": {
+        "wide": 3,
+        "medium": 4,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "action-fantasy/02-dragon-chase.txt",
+      "chars": 1234,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3052,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 671
+      },
+      "costUsd": 0.019767,
+      "cameraAngles": {
+        "wide": 6,
+        "medium": 3,
+        "closeup": 1
+      }
+    },
+    {
+      "file": "action-fantasy/03-ruin-gate.txt",
+      "chars": 1457,
+      "scenes": 9,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3147,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 735
+      },
+      "costUsd": 0.021012,
+      "cameraAngles": {
+        "wide": 4,
+        "medium": 3,
+        "low-angle": 1,
+        "closeup": 1
+      }
+    },
+    {
+      "file": "action-fantasy/04-blade-oath.txt",
+      "chars": 1356,
+      "scenes": 9,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2973,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 597
+      },
+      "costUsd": 0.01842,
+      "cameraAngles": {
+        "wide": 5,
+        "medium": 2,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "action-fantasy/05-frost-wall.txt",
+      "chars": 1244,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3058,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 656
+      },
+      "costUsd": 0.01956,
+      "cameraAngles": {
+        "medium": 5,
+        "wide": 2,
+        "closeup": 2,
+        "low-angle": 1
+      }
+    },
+    {
+      "file": "daily-novel/01-school-seat.txt",
+      "chars": 1519,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3242,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 628
+      },
+      "costUsd": 0.019692,
+      "cameraAngles": {
+        "wide": 1,
+        "medium": 7,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "daily-novel/02-office-overtime.txt",
+      "chars": 1531,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3273,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 705
+      },
+      "costUsd": 0.02094,
+      "cameraAngles": {
+        "medium": 6,
+        "closeup": 2,
+        "wide": 2
+      }
+    },
+    {
+      "file": "daily-novel/03-family-boxes.txt",
+      "chars": 1505,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3184,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 763
+      },
+      "costUsd": 0.021543,
+      "cameraAngles": {
+        "closeup": 3,
+        "wide": 2,
+        "medium": 5
+      }
+    },
+    {
+      "file": "daily-novel/04-bookshop-rain.txt",
+      "chars": 1496,
+      "scenes": 9,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2947,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 626
+      },
+      "costUsd": 0.018777,
+      "cameraAngles": {
+        "wide": 2,
+        "medium": 5,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "daily-novel/05-laundromat-tuesday.txt",
+      "chars": 1532,
+      "scenes": 11,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3251,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 737
+      },
+      "costUsd": 0.021354,
+      "cameraAngles": {
+        "wide": 3,
+        "medium": 5,
+        "closeup": 3
+      }
+    },
+    {
+      "file": "drama-screenplay/01-golden-hour.txt",
+      "chars": 1390,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3052,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 674
+      },
+      "costUsd": 0.019812,
+      "cameraAngles": {
+        "wide": 2,
+        "medium": 5,
+        "closeup": 3
+      }
+    },
+    {
+      "file": "drama-screenplay/02-summer-noodle-house.txt",
+      "chars": 1449,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3134,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 704
+      },
+      "costUsd": 0.020508,
+      "cameraAngles": {
+        "medium": 7,
+        "wide": 2,
+        "closeup": 1
+      }
+    },
+    {
+      "file": "drama-screenplay/03-third-floor-meeting-room.txt",
+      "chars": 1446,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3059,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 719
+      },
+      "costUsd": 0.020508,
+      "cameraAngles": {
+        "medium": 5,
+        "wide": 3,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "drama-screenplay/04-witness.txt",
+      "chars": 1629,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3256,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 651
+      },
+      "costUsd": 0.020079,
+      "cameraAngles": {
+        "medium": 4,
+        "wide": 3,
+        "closeup": 3
+      }
+    },
+    {
+      "file": "drama-screenplay/05-night-study-escape.txt",
+      "chars": 1233,
+      "scenes": 10,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2847,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 686
+      },
+      "costUsd": 0.019377,
+      "cameraAngles": {
+        "medium": 7,
+        "wide": 2,
+        "closeup": 1
+      }
+    },
+    {
+      "file": "mixed-formats/diary-01-night-shift.txt",
+      "chars": 1708,
+      "scenes": 15,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 4029,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 951
+      },
+      "costUsd": 0.026898,
+      "cameraAngles": {
+        "wide": 4,
+        "medium": 7,
+        "closeup": 4
+      }
+    },
+    {
+      "file": "mixed-formats/diary-02-classroom.txt",
+      "chars": 1650,
+      "scenes": 15,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3931,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 929
+      },
+      "costUsd": 0.026274,
+      "cameraAngles": {
+        "medium": 8,
+        "wide": 7
+      }
+    },
+    {
+      "file": "mixed-formats/essay-01-laundry-corner.txt",
+      "chars": 1472,
+      "scenes": 6,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2505,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 400
+      },
+      "costUsd": 0.014061,
+      "cameraAngles": {
+        "wide": 2,
+        "medium": 4
+      }
+    },
+    {
+      "file": "mixed-formats/essay-02-driving-lesson.txt",
+      "chars": 1459,
+      "scenes": 6,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 2481,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 424
+      },
+      "costUsd": 0.014349,
+      "cameraAngles": {
+        "medium": 2,
+        "wide": 2,
+        "closeup": 2
+      }
+    },
+    {
+      "file": "mixed-formats/light-novel-01-crack-in-the-yard.txt",
+      "chars": 1716,
+      "scenes": 14,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 3946,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 771
+      },
+      "costUsd": 0.023949,
+      "cameraAngles": {
+        "medium": 6,
+        "wide": 4,
+        "closeup": 4
+      }
+    },
+    {
+      "file": "mixed-formats/light-novel-02-ninth-floor.txt",
+      "chars": 1907,
+      "scenes": 14,
+      "modelVersion": "claude-sonnet-4-6",
+      "usage": {
+        "calls": 1,
+        "noCacheInputTokens": 4207,
+        "cacheReadTokens": 1820,
+        "cacheWriteTokens": 0,
+        "outputTokens": 927
+      },
+      "costUsd": 0.027072,
+      "cameraAngles": {
+        "medium": 5,
+        "wide": 7,
+        "closeup": 2
+      }
+    }
+  ]
+}
