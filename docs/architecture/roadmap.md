@@ -434,7 +434,12 @@
   · **전제 오류 실측 정정**: "미매칭 17건 = LLM 태깅 대상"은 착시였다 — 17건 전부 `중복` 폴더(사전 `skip:true`·LICENSE `include:false`·prod DB 미적재)이고 `stand` 규칙이 이미 커버. 원인은 tagger 가 **정책적 skip 과 사전 공백 미매칭을 둘 다 `matched:false`** 로 뭉뚱그린 것 → `FilenameTagResult.skipped` 분리 + 검증 스크립트가 skip 을 매칭률 분모에서 제외 → **실 매칭률 98.7% → 100%**(1,243/1,243), 현행 LLM 태깅 대상 **0건** 확정
   · `llm-tagger.ts` 신설 — M2-03b 의 실효 목적인 **신규 자산 fallback**. 캐시 우선 + `STORYWORK_LLM` env 하드 게이트(CI $0) + 키 부재 시 null 폴백(enhance.ts 선례), 사전 118종 어휘 sanitize(LLM 창작 키워드 차단), confidence 0.6 상한(사전 매칭보다 항상 낮게), 캐시 키에 모델 ID 포함(모델 변경 시 stale 제안 차단), `selectTaggingTargets()` 로 skip 자산 배제를 코드에 고정
   · **골든셋 10 케이스/16 조합 → 50 케이스/102 조합**(5 카테고리: 일상·감정·액션·소품·다인). 통합 후 실 하네스 재측정 **만족도 102/102 = 100%**(목표 70%). 신규 테스트 14 + satisfaction 51 green
-- [ ] [AI-ACT-03] 라이브 LLM 대본분석 활성(M4-01-03, `AI_GATEWAY_API_KEY`) + 프롬프트 캐싱 대본 1건당 분석비 측정 — 🚦 외부 API 키 — @scene-analyzer
+- [x] [AI-ACT-03] 라이브 LLM 대본분석 활성(M4-01-03, `AI_GATEWAY_API_KEY`) + 프롬프트 캐싱 대본 1건당 분석비 측정 — 🚦 외부 API 키 — @scene-analyzer ✅ 2026-11-29.
+  · **캐싱 실적용**: 주석과 달리 요청에 `cacheControl` 이 없었음 → system 메시지 + ephemeral 캐시 지점(PR #31). 캐시 접두(출력 스키마+시스템 프롬프트) **1,820 토큰**(Sonnet 4.6 최소 1,024 초과) — 첫 호출 캐시쓰기 1,820 → 이후 매 호출 캐시읽기 1,820 실측
+  · **실측(코퍼스 21편/217장면, claude-sonnet-4-6, 대본당 호출 1회)**: 1건당 분석비 **평균 $0.0206 · 중앙 $0.0201 · 최대 $0.0271**(15장면 일기), 21편 총 $0.433. 입력 105,702 토큰 중 캐시읽기 36.2%. 캐시가 같은 대본 기준 $0.0251(콜드) → $0.0188(웜) — 입력비 약 25% 절감. 환산: 1,000건 ≈ $21, 월 한도 $50 ≈ 2,400건. 리포트 `data/eval/llm-cost-baseline.json`
+  · **측정 도구**: `pnpm llm:cost`(기본 dry-run, `--live` 일 때만 과금 · `--model` 로 모델 비교). prod 는 LLM 호출 시 `SceneDoc.meta.llmUsage`·`llmCostUsd` 와 로그에 기록 → 실사용 분석비 누적
+  · **CONTI-01 실호출 검증 겸**: cameraAngle 217/217 장면 부여, 분포 medium 105 · wide 68 · closeup 42 · low-angle 2 — 모든 장면 같은 값으로 채우지 않음 확인
+  · 남은 결정(휴먼): prod `STORYWORK_LLM=1` 활성(과금 시작) · 모델 교체(`STORYWORK_LLM_MODEL`, sonnet-5-5 는 단가 2/10 — `--model` 비교 측정 후 결정). 주의: Claude Code 세션은 `ANTHROPIC_BASE_URL` 을 `/v1` 없이 넣어 둬 @ai-sdk/anthropic 이 404 — 측정 스크립트는 무시하도록 처리
 - [x] [AI-ACT-04] 자동배치 1차본 채택률 측정 체계 + baseline→target 리포트 — @layout-composer + @qa-tester ✅ 2026-08-05.
   · 평가 코퍼스 `data/eval/scripts/` **21편 / 217장면**(novel·screenplay·light-novel·diary·essay 5형식, 장면 수는 실제 analyze 로 실측 검증)
   · `ai-layout/adoption.ts` — 채택률 조작적 정의(**blocker 0 페이지 비율**)와 측정기. 실사용 로그 부재를 명시한 프록시이며 로그 도입 시 교체 계약을 문서에 고정. `dialogue-loss`·`speaker-missing` 은 compose 경고가 못 잡던 신규 지표(fabricJson↔원본 대조)

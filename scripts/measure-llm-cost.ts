@@ -110,6 +110,12 @@ async function main(): Promise<void> {
   if (live) {
     ensureKey()
     process.env['STORYWORK_LLM_CACHE'] = '0'
+    // @ai-sdk/anthropic 는 ANTHROPIC_BASE_URL 을 기본 baseURL 로 읽고 '/v1' 이 붙어 있기를 기대한다.
+    // 일부 실행 환경(예: Claude Code 세션)은 '/v1' 없이 이 값을 넣어 두어 404 가 난다 → 측정에선 무시.
+    // (prod·앱 런타임은 이 변수를 쓰지 않는다. 게이트웨이는 AI_GATEWAY_BASE_URL 로 지정)
+    if (process.env['ANTHROPIC_BASE_URL'] && !process.env['ANTHROPIC_BASE_URL'].includes('/v1')) {
+      delete process.env['ANTHROPIC_BASE_URL']
+    }
     process.env['STORYWORK_LLM_MODEL'] = modelId
     console.log(`[live] 모델 ${modelId} · 대본 ${files.length}편 — 실호출(과금)\n`)
   } else {
