@@ -1,0 +1,1121 @@
+{
+  "mode": "rule",
+  "measuredAt": "2026-11-30T02:57:57.999Z",
+  "files": 15,
+  "speaker": {
+    "total": 277,
+    "attributed": 188,
+    "correct": 170,
+    "accuracy": 0.6137184115523465,
+    "precision": 0.9042553191489362,
+    "byQuoteType": {
+      "explicit": {
+        "total": 94,
+        "attributed": 90,
+        "correct": 90
+      },
+      "implicit": {
+        "total": 154,
+        "attributed": 76,
+        "correct": 60
+      },
+      "anaphoric": {
+        "total": 29,
+        "attributed": 22,
+        "correct": 20
+      }
+    },
+    "bySource": {
+      "explicit": {
+        "total": 118,
+        "attributed": 118,
+        "correct": 106
+      },
+      "action": {
+        "total": 53,
+        "attributed": 53,
+        "correct": 48
+      },
+      "none": {
+        "total": 89,
+        "attributed": 0,
+        "correct": 0
+      },
+      "anaphoric": {
+        "total": 16,
+        "attributed": 16,
+        "correct": 15
+      },
+      "alternation": {
+        "total": 1,
+        "attributed": 1,
+        "correct": 1
+      }
+    }
+  },
+  "addressee": {
+    "total": 277,
+    "exact": 0,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0
+  },
+  "unlabeled": 0,
+  "perFile": [
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "total": 27,
+      "correct": 17,
+      "attributed": 20
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "total": 28,
+      "correct": 18,
+      "attributed": 21
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "total": 16,
+      "correct": 11,
+      "attributed": 13
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "total": 15,
+      "correct": 12,
+      "attributed": 14
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "total": 27,
+      "correct": 21,
+      "attributed": 23
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "total": 18,
+      "correct": 14,
+      "attributed": 14
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "total": 24,
+      "correct": 18,
+      "attributed": 18
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "total": 19,
+      "correct": 13,
+      "attributed": 14
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "total": 21,
+      "correct": 16,
+      "attributed": 16
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "total": 13,
+      "correct": 8,
+      "attributed": 8
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "total": 7,
+      "correct": 3,
+      "attributed": 3
+    },
+    {
+      "file": "mixed-formats__diary-02-classroom.json",
+      "total": 4,
+      "correct": 4,
+      "attributed": 4
+    },
+    {
+      "file": "mixed-formats__essay-01-laundry-corner.json",
+      "total": 1,
+      "correct": 1,
+      "attributed": 1
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "total": 28,
+      "correct": 5,
+      "attributed": 9
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "total": 29,
+      "correct": 9,
+      "attributed": 10
+    }
+  ],
+  "misses": [
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q002",
+      "text": "불꽃 방벽.",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": "리안",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q007",
+      "text": "리안, 벽 조심해. 마력이 흐르고 있어.",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q008",
+      "text": "괜찮아?",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": "리안",
+      "source": "action"
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q009",
+      "text": "긁혔을 뿐이야. 계속 가.",
+      "quoteType": "implicit",
+      "gold": "리안",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q013",
+      "text": "그럼 여기서 끝내지.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q017",
+      "text": "열쇠는 어디 있지?",
+      "quoteType": "implicit",
+      "gold": "리안",
+      "predicted": "카일",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q018",
+      "text": "위층 제단.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q019",
+      "text": "없어.",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q023",
+      "text": "닫으면 너도 갇혀!",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q024",
+      "text": "닫아!",
+      "quoteType": "implicit",
+      "gold": "리안",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q001",
+      "text": "더 높이!",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q007",
+      "text": "세 마리. 전부 비룡이야.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q008",
+      "text": "설란이다.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q014",
+      "text": "무진, 왼쪽으로 붙어!",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": "설란",
+      "source": "action"
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q015",
+      "text": "알아!",
+      "quoteType": "implicit",
+      "gold": "무진",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q019",
+      "text": "너부터.",
+      "quoteType": "implicit",
+      "gold": "무진",
+      "predicted": "설란",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q021",
+      "text": "받을게!",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q023",
+      "text": "알아.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": "무진",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q025",
+      "text": "저기가 관문이야.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q027",
+      "text": "없어.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q002",
+      "text": "만지지 마라.",
+      "quoteType": "implicit",
+      "gold": "석운",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q003",
+      "text": "저건 문이 아니라 입이다.",
+      "quoteType": "implicit",
+      "gold": "석운",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q010",
+      "text": "사람 것이었던 적이 없다.",
+      "quoteType": "implicit",
+      "gold": "석운",
+      "predicted": "유나",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q011",
+      "text": "그걸 어디서 났습니까.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "석운",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q013",
+      "text": "알아요.",
+      "quoteType": "implicit",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "id": "q002",
+      "text": "강우를 불러.",
+      "quoteType": "implicit",
+      "gold": "서린",
+      "predicted": "사내",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "id": "q004",
+      "text": "왜 죽였어.",
+      "quoteType": "anaphoric",
+      "gold": "서린",
+      "predicted": "강우",
+      "source": "anaphoric"
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "id": "q008",
+      "text": "그만.",
+      "quoteType": "implicit",
+      "gold": "태산",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q001",
+      "text": "벌써 얼었어.",
+      "quoteType": "implicit",
+      "gold": "이레",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q015",
+      "text": "내가 앞. 이레는 뒤.",
+      "quoteType": "implicit",
+      "gold": "한별",
+      "predicted": "무겸",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q016",
+      "text": "알아.",
+      "quoteType": "implicit",
+      "gold": "이레",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q019",
+      "text": "쓸 수 있어.",
+      "quoteType": "implicit",
+      "gold": "한별",
+      "predicted": "무겸",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q021",
+      "text": "두 시간.",
+      "quoteType": "implicit",
+      "gold": "이레",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q026",
+      "text": "알아.",
+      "quoteType": "implicit",
+      "gold": "이레",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "id": "q002",
+      "text": "거기 다리 하나 짧아.",
+      "quoteType": "implicit",
+      "gold": "하은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "id": "q003",
+      "text": "이거 괴면 좀 나아.",
+      "quoteType": "implicit",
+      "gold": "하은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "id": "q010",
+      "text": "존댓말은 좀.",
+      "quoteType": "implicit",
+      "gold": "하은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "id": "q017",
+      "text": "또 존댓말.",
+      "quoteType": "implicit",
+      "gold": "하은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q001",
+      "text": "어디까지 했어?",
+      "quoteType": "anaphoric",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q004",
+      "text": "괜찮아. 나도 이거 처음에 사흘 헤맸어.",
+      "quoteType": "implicit",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q007",
+      "text": "편의점에서 삼각김밥 먹었어요.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q008",
+      "text": "그게 밥이야?",
+      "quoteType": "implicit",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q011",
+      "text": "딱 그만두고 싶어지는 때네.",
+      "quoteType": "implicit",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "id": "q019",
+      "text": "그럼 나도 지하철.",
+      "quoteType": "implicit",
+      "gold": "유나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q001",
+      "text": "오늘 온다며. 몇 시 차야?",
+      "quoteType": "implicit",
+      "gold": "엄마",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q003",
+      "text": "왔어?",
+      "quoteType": "implicit",
+      "gold": "엄마",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q005",
+      "text": "점심때쯤 온대.",
+      "quoteType": "implicit",
+      "gold": "엄마",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q014",
+      "text": "안 짜.",
+      "quoteType": "implicit",
+      "gold": "엄마",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q017",
+      "text": "무거워서 못 가져가요.",
+      "quoteType": "implicit",
+      "gold": "미래",
+      "predicted": "엄마",
+      "source": "action"
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "id": "q018",
+      "text": "그럼 버려?",
+      "quoteType": "implicit",
+      "gold": "엄마",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "id": "q001",
+      "text": "여기 모임 하는 데 맞죠?",
+      "quoteType": "implicit",
+      "gold": "재혁",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "id": "q002",
+      "text": "네, 앉으세요.",
+      "quoteType": "implicit",
+      "gold": "소연",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "id": "q010",
+      "text": "오늘 처음이요.",
+      "quoteType": "implicit",
+      "gold": "재혁",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "id": "q020",
+      "text": "안녕하세요.",
+      "quoteType": "explicit",
+      "gold": "재혁",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "id": "q021",
+      "text": "저번에 우산 안 돌려드려서요.",
+      "quoteType": "implicit",
+      "gold": "재혁",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "id": "q003",
+      "text": "네.",
+      "quoteType": "anaphoric",
+      "gold": "다은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "id": "q007",
+      "text": "빨래.",
+      "quoteType": "anaphoric",
+      "gold": "다은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "id": "q009",
+      "text": "화요일마다 오시던 분요.",
+      "quoteType": "anaphoric",
+      "gold": "다은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "id": "q012",
+      "text": "학생, 아직도 여기 다녀?",
+      "quoteType": "implicit",
+      "gold": "할머니",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "id": "q013",
+      "text": "다음 주부터 출근해요.",
+      "quoteType": "anaphoric",
+      "gold": "다은",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "id": "q003",
+      "text": "안녕히 계세요.",
+      "quoteType": "anaphoric",
+      "gold": "여자애",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "id": "q004",
+      "text": "이건 폐기라서요.",
+      "quoteType": "implicit",
+      "gold": "나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "id": "q006",
+      "text": "고마워요, 형.",
+      "quoteType": "implicit",
+      "gold": "나",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "id": "q007",
+      "text": "저 다음 주부터 여기 못 와요.",
+      "quoteType": "anaphoric",
+      "gold": "여자애",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q001",
+      "text": "서준아, 진짜 안 갈 거야?",
+      "quoteType": "explicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q002",
+      "text": "3급이래.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q003",
+      "text": "그럼 우리 학년이랑은 상관없잖아.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "하린",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q004",
+      "text": "상관없지 않아.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q005",
+      "text": "야!",
+      "quoteType": "anaphoric",
+      "gold": "서준",
+      "predicted": "하린",
+      "source": "action"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q006",
+      "text": "학생들은 뒤로.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q008",
+      "text": "몇 명.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q009",
+      "text": "세 명이요.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q010",
+      "text": "급식실 조리사님들이에요.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q011",
+      "text": "3급 판정 낸 놈 누구야.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q012",
+      "text": "저게 3급이라고?",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q013",
+      "text": "물러나 있어.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q014",
+      "text": "서준아!",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q016",
+      "text": "교관님 혼자서는 안 돼요.",
+      "quoteType": "explicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q017",
+      "text": "그건 내가 판단해.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": "하린",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q018",
+      "text": "괜찮아?",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q019",
+      "text": "야, 정신 차려.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q021",
+      "text": "이름이 뭐야, 학생.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q022",
+      "text": "김서준입니다.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q025",
+      "text": "모르겠어.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q026",
+      "text": "거짓말.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q027",
+      "text": "같이 갈래?",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "하린",
+      "source": "action"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q028",
+      "text": "진작 그렇게 말했어야지.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q001",
+      "text": "먹어.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q002",
+      "text": "안 배고파.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q003",
+      "text": "그럼 들고만 있어.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q004",
+      "text": "길이 하나 더 있어.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q005",
+      "text": "여긴 표시가 없는데.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q006",
+      "text": "그러니까 하나 더 있다는 거지.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q007",
+      "text": "가자.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q008",
+      "text": "위험해.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q010",
+      "text": "도현아.",
+      "quoteType": "explicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q012",
+      "text": "셋 셀게.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q013",
+      "text": "둘에 뛰자.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q014",
+      "text": "이게 다 몇 개야.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q018",
+      "text": "오래 못 버텨.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q019",
+      "text": "충분해.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q020",
+      "text": "글씨가 우리말이야.",
+      "quoteType": "implicit",
+      "gold": "카일",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q022",
+      "text": "9층에서 멈추라고.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q023",
+      "text": "그다음은?",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q024",
+      "text": "멈추지 말라고도 쓰여 있어.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q027",
+      "text": "지도에는 그렇게 돼 있어.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": "카일",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q029",
+      "text": "내려가자.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": null,
+      "source": null
+    }
+  ]
+}

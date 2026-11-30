@@ -1,0 +1,183 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/daily-novel/01-school-seat.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["하은", "태오", "지민"],
+  "aliases": {
+    "서태오": "태오"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "서태오입니다.",
+      "speaker": "태오",
+      "addressees": ["아이들"],
+      "quoteType": "explicit",
+      "note": "전학생 자기소개 — 반 전체(아이들) 대상"
+    },
+    {
+      "id": "q002",
+      "scene": 1,
+      "line": 1,
+      "text": "거기 다리 하나 짧아.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 3,
+      "text": "이거 괴면 좀 나아.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit",
+      "note": "인접 문장이 행위문(공책을 찢어 접었다)뿐"
+    },
+    {
+      "id": "q004",
+      "scene": 2,
+      "line": 1,
+      "text": "너 옆자리 걔, 말을 아예 안 한대.",
+      "speaker": "지민",
+      "addressees": ["하은"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q005",
+      "scene": 2,
+      "line": 2,
+      "text": "국어 시간에 이름 부르니까 손만 들었다잖아.",
+      "speaker": "지민",
+      "addressees": ["하은"],
+      "quoteType": "explicit",
+      "note": "앞 인용과 같은 문단, 사이의 발화 태그를 공유 — explicit 처리"
+    },
+    {
+      "id": "q006",
+      "scene": 3,
+      "line": 2,
+      "text": "야, 어디 가.",
+      "speaker": "지민",
+      "addressees": ["하은"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 3,
+      "line": 3,
+      "text": "물 뜨러.",
+      "speaker": "하은",
+      "addressees": ["지민"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q008",
+      "scene": 4,
+      "line": 1,
+      "text": "안 먹어?",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q009",
+      "scene": 4,
+      "line": 2,
+      "text": "줄이 길어서 그냥 왔어요.",
+      "speaker": "태오",
+      "addressees": ["하은"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q010",
+      "scene": 5,
+      "line": 0,
+      "text": "존댓말은 좀.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit",
+      "note": "발화동사 없이 행위문(웃었다)만 인접 — implicit 처리"
+    },
+    {
+      "id": "q011",
+      "scene": 5,
+      "line": 2,
+      "text": "같은 반이잖아.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit",
+      "note": "발화동사 없이 행위문(웃었다)만 인접 — implicit 처리"
+    },
+    {
+      "id": "q012",
+      "scene": 6,
+      "line": 2,
+      "text": "아까 그거, 왜 줬어?",
+      "speaker": "태오",
+      "addressees": ["하은"],
+      "quoteType": "explicit",
+      "note": "\"입을 열었다\"를 발화동사로 간주해 explicit"
+    },
+    {
+      "id": "q013",
+      "scene": 6,
+      "line": 3,
+      "text": "그냥.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q014",
+      "scene": 6,
+      "line": 4,
+      "text": "남으면 아까우니까.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "explicit",
+      "note": "앞 인용과 같은 문단, 사이의 발화 태그를 공유 — explicit 처리"
+    },
+    {
+      "id": "q015",
+      "scene": 7,
+      "line": 2,
+      "text": "어제 다 젖었잖아.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q016",
+      "scene": 7,
+      "line": 3,
+      "text": "고맙습니다.",
+      "speaker": "태오",
+      "addressees": ["하은"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q017",
+      "scene": 8,
+      "line": 0,
+      "text": "또 존댓말.",
+      "speaker": "하은",
+      "addressees": ["태오"],
+      "quoteType": "implicit",
+      "note": "\"눈을 흘겼다\"는 발화동사 아님"
+    },
+    {
+      "id": "q018",
+      "scene": 9,
+      "line": 0,
+      "text": "둘이 언제부터 그렇게 친했어?",
+      "speaker": "지민",
+      "addressees": ["하은", "태오"],
+      "quoteType": "explicit"
+    }
+  ]
+}

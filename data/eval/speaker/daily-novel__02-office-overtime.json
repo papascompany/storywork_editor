@@ -1,0 +1,240 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/daily-novel/02-office-overtime.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["유나", "서준", "팀장"],
+  "aliases": {
+    "신입": "서준",
+    "사수": "유나"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 2,
+      "text": "어디까지 했어?",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "anaphoric",
+      "note": "발화동사(물었다)는 있으나 주어 생략(영형 대명사) — anaphoric 처리"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 3,
+      "text": "3번 시트까지요.",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 1,
+      "text": "이거 수식 하나 잘못 걸렸네.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 3,
+      "text": "괜찮아. 나도 이거 처음에 사흘 헤맸어.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 5,
+      "text": "여기, 절대참조.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q006",
+      "scene": 2,
+      "line": 1,
+      "text": "밥은 먹었고?",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q007",
+      "scene": 2,
+      "line": 2,
+      "text": "편의점에서 삼각김밥 먹었어요.",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "implicit",
+      "note": "한 문단에 두 인용 연속, 태그는 뒤 인용(유나) 쪽 행위문 — 턴테이킹으로 서준"
+    },
+    {
+      "id": "q008",
+      "scene": 2,
+      "line": 3,
+      "text": "그게 밥이야?",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit",
+      "note": "인접 문장이 행위문(가방을 챙기며 일어섰다)"
+    },
+    {
+      "id": "q009",
+      "scene": 3,
+      "line": 2,
+      "text": "입사 몇 개월이지?",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 3,
+      "text": "다음 주면 넉 달이요.",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q011",
+      "scene": 3,
+      "line": 4,
+      "text": "딱 그만두고 싶어지는 때네.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit",
+      "note": "발화동사 없이 행위문(웃었다)만 인접 — implicit 처리"
+    },
+    {
+      "id": "q012",
+      "scene": 4,
+      "line": 1,
+      "text": "저 잘하고 있는 거 맞나요?",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q013",
+      "scene": 5,
+      "line": 0,
+      "text": "너 지난주에 내 오타 잡았잖아.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit",
+      "note": "\"입을 열었다\"를 발화동사로 간주해 explicit"
+    },
+    {
+      "id": "q014",
+      "scene": 5,
+      "line": 2,
+      "text": "그거 그대로 나갔으면 재작업 이틀이었어.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit",
+      "note": "앞 인용과 같은 문단, 사이의 발화 태그를 공유 — explicit 처리"
+    },
+    {
+      "id": "q015",
+      "scene": 5,
+      "line": 4,
+      "text": "그런 거 보는 눈이 아무나 있는 게 아니야.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q016",
+      "scene": 6,
+      "line": 1,
+      "text": "밥값은 사수가 내는 거야.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q017",
+      "scene": 6,
+      "line": 3,
+      "text": "택시 타고 가.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q018",
+      "scene": 6,
+      "line": 4,
+      "text": "아직 지하철 있어요.",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q019",
+      "scene": 6,
+      "line": 5,
+      "text": "그럼 나도 지하철.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q020",
+      "scene": 8,
+      "line": 1,
+      "text": "신입, 이번 건 네가 살렸다.",
+      "speaker": "팀장",
+      "addressees": ["서준"],
+      "quoteType": "anaphoric",
+      "note": "팀장은 직함만 있고 이름 없음 — 역할명사로 보고 anaphoric. explicit(고유 직함)로 볼 여지 있음"
+    },
+    {
+      "id": "q021",
+      "scene": 8,
+      "line": 4,
+      "text": "오후에 커피 쏜다",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit",
+      "note": "메신저 \"이름: 내용\" 접두를 명시 귀속으로 처리"
+    },
+    {
+      "id": "q022",
+      "scene": 8,
+      "line": 5,
+      "text": "이번엔 제가 살게요",
+      "speaker": "서준",
+      "addressees": ["유나"],
+      "quoteType": "explicit",
+      "note": "메신저 접두"
+    },
+    {
+      "id": "q023",
+      "scene": 8,
+      "line": 6,
+      "text": "넉 달짜리가 무슨. 얌전히 얻어먹어.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "explicit",
+      "note": "메신저 접두"
+    },
+    {
+      "id": "q024",
+      "scene": 9,
+      "line": 2,
+      "text": "가자.",
+      "speaker": "유나",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    }
+  ]
+}

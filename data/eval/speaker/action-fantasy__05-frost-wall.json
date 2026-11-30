@@ -1,0 +1,259 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/action-fantasy/05-frost-wall.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["이레", "한별", "무겸", "병사들"],
+  "aliases": {},
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "벌써 얼었어.",
+      "speaker": "이레",
+      "addressees": ["무겸"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 2,
+      "text": "그럼 놈들도 얼겠지.",
+      "speaker": "무겸",
+      "addressees": ["이레"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 0,
+      "line": 3,
+      "text": "서리 군단은 얼음 위에서 더 빨라.",
+      "speaker": "이레",
+      "addressees": ["무겸"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 1,
+      "text": "횃불 올려!",
+      "speaker": "한별",
+      "addressees": ["병사들"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 3,
+      "text": "사수 준비!",
+      "speaker": "한별",
+      "addressees": ["병사들"],
+      "quoteType": "implicit",
+      "note": "애매: 지휘관 한별의 연속 명령으로 판단. 뒤 행동문(무겸이 활을 들었다) 기준이면 무겸"
+    },
+    {
+      "id": "q006",
+      "scene": 2,
+      "line": 1,
+      "text": "안 통해.",
+      "speaker": "이레",
+      "addressees": ["한별", "무겸"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 2,
+      "line": 2,
+      "text": "불을 붙여야 해.",
+      "speaker": "이레",
+      "addressees": ["한별", "무겸"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q008",
+      "scene": 2,
+      "line": 3,
+      "text": "기름이 세 통뿐이야.",
+      "speaker": "한별",
+      "addressees": ["이레"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q009",
+      "scene": 3,
+      "line": 0,
+      "text": "이레, 네 마법이면 성문까지 시간을 벌 수 있나?",
+      "speaker": "한별",
+      "addressees": ["이레"],
+      "quoteType": "explicit",
+      "note": "대본형 \"한별:\" 화자 표기"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 1,
+      "text": "벌 수는 있어. 대신 성벽 한 면은 포기해야 해.",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "explicit",
+      "note": "대본형 \"이레:\" 화자 표기"
+    },
+    {
+      "id": "q011",
+      "scene": 3,
+      "line": 3,
+      "text": "서쪽을 버린다.",
+      "speaker": "한별",
+      "addressees": ["병사들"],
+      "quoteType": "anaphoric"
+    },
+    {
+      "id": "q012",
+      "scene": 3,
+      "line": 4,
+      "text": "전원 동쪽으로.",
+      "speaker": "한별",
+      "addressees": ["병사들"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q013",
+      "scene": 4,
+      "line": 1,
+      "text": "부서져라.",
+      "speaker": "이레",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "주문 영창"
+    },
+    {
+      "id": "q014",
+      "scene": 5,
+      "line": 0,
+      "text": "동쪽!",
+      "speaker": "무겸",
+      "addressees": ["한별", "이레"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q015",
+      "scene": 5,
+      "line": 2,
+      "text": "내가 앞. 이레는 뒤.",
+      "speaker": "한별",
+      "addressees": ["이레"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q016",
+      "scene": 5,
+      "line": 3,
+      "text": "알아.",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q017",
+      "scene": 6,
+      "line": 1,
+      "text": "뒤로!",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q018",
+      "scene": 7,
+      "line": 0,
+      "text": "손 못 써?",
+      "speaker": "무겸",
+      "addressees": ["한별"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q019",
+      "scene": 7,
+      "line": 1,
+      "text": "쓸 수 있어.",
+      "speaker": "한별",
+      "addressees": ["무겸"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q020",
+      "scene": 7,
+      "line": 3,
+      "text": "두 시간만 버티면 지원군이 와.",
+      "speaker": "한별",
+      "addressees": ["무겸", "이레"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q021",
+      "scene": 7,
+      "line": 4,
+      "text": "두 시간.",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "implicit",
+      "note": "애매: 뒤 행동문(이레가 기름통을 세었다)으로 이레 판단. 무겸의 되뇜일 수도 있음"
+    },
+    {
+      "id": "q022",
+      "scene": 7,
+      "line": 6,
+      "text": "한 통 남았어.",
+      "speaker": "이레",
+      "addressees": ["한별", "무겸"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q023",
+      "scene": 8,
+      "line": 1,
+      "text": "저건 뭐야.",
+      "speaker": "무겸",
+      "addressees": ["이레", "한별"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q024",
+      "scene": 8,
+      "line": 3,
+      "text": "내 몫.",
+      "speaker": "이레",
+      "addressees": ["무겸"],
+      "quoteType": "anaphoric"
+    },
+    {
+      "id": "q025",
+      "scene": 9,
+      "line": 1,
+      "text": "혼자 내려가면 못 올라와.",
+      "speaker": "한별",
+      "addressees": ["이레"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q026",
+      "scene": 9,
+      "line": 2,
+      "text": "알아.",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q027",
+      "scene": 9,
+      "line": 4,
+      "text": "그러니까 문 열어 놓고 기다려.",
+      "speaker": "이레",
+      "addressees": ["한별"],
+      "quoteType": "implicit"
+    }
+  ]
+}

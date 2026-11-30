@@ -1,0 +1,160 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/action-fantasy/03-ruin-gate.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["유나", "석운", "도현"],
+  "aliases": {
+    "노인": "석운"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "여기서 스무 명이 죽었어요.",
+      "speaker": "유나",
+      "addressees": ["도현"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q002",
+      "scene": 1,
+      "line": 0,
+      "text": "만지지 마라.",
+      "speaker": "석운",
+      "addressees": ["도현"],
+      "quoteType": "implicit",
+      "note": "청자 애매: 문양 쪽으로 손을 뻗은 도현으로 판단(도현이 손을 거둠)"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 2,
+      "text": "저건 문이 아니라 입이다.",
+      "speaker": "석운",
+      "addressees": ["도현", "유나"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 4,
+      "text": "그럼 어떻게 들어가요?",
+      "speaker": "유나",
+      "addressees": ["석운"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 2,
+      "line": 2,
+      "text": "헤엄쳐야 하나요?",
+      "speaker": "유나",
+      "addressees": ["석운"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q006",
+      "scene": 2,
+      "line": 3,
+      "text": "가라앉는 게 빠르지.",
+      "speaker": "석운",
+      "addressees": ["유나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q007",
+      "scene": 3,
+      "line": 1,
+      "text": "눈을 노려!",
+      "speaker": "도현",
+      "addressees": ["유나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q008",
+      "scene": 4,
+      "line": 2,
+      "text": "죽었어.",
+      "speaker": "도현",
+      "addressees": ["유나", "석운"],
+      "quoteType": "anaphoric"
+    },
+    {
+      "id": "q009",
+      "scene": 5,
+      "line": 1,
+      "text": "사람 손이 아니야.",
+      "speaker": "유나",
+      "addressees": ["도현", "석운"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q010",
+      "scene": 5,
+      "line": 3,
+      "text": "사람 것이었던 적이 없다.",
+      "speaker": "석운",
+      "addressees": ["유나"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q011",
+      "scene": 6,
+      "line": 1,
+      "text": "그걸 어디서 났습니까.",
+      "speaker": "도현",
+      "addressees": ["석운"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q012",
+      "scene": 7,
+      "line": 1,
+      "text": "함정이야.",
+      "speaker": "도현",
+      "addressees": ["유나"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q013",
+      "scene": 7,
+      "line": 2,
+      "text": "알아요.",
+      "speaker": "유나",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q014",
+      "scene": 7,
+      "line": 5,
+      "text": "물러나!",
+      "speaker": "석운",
+      "addressees": ["유나", "도현"],
+      "quoteType": "explicit",
+      "note": "\"목소리를 높였다\"를 발화동사로 보고 explicit"
+    },
+    {
+      "id": "q015",
+      "scene": 8,
+      "line": 2,
+      "text": "누가 먼저 왔군.",
+      "speaker": "석운",
+      "addressees": [],
+      "quoteType": "anaphoric",
+      "note": "중얼거림"
+    },
+    {
+      "id": "q016",
+      "scene": 8,
+      "line": 4,
+      "text": "그럼 쫓아가면 되죠.",
+      "speaker": "도현",
+      "addressees": ["석운"],
+      "quoteType": "implicit"
+    }
+  ]
+}

@@ -248,3 +248,34 @@ describe('parseNovel — 화자귀속 종합 (골든 novel 패턴)', () => {
     expect(chars.has('김민준')).toBe(false)
   })
 })
+
+// ─────────────────────────────────────────────
+// 6. 귀속 근거 (SCRIPT-KO-02) — 3층 폴백 대상 선별 기준
+// ─────────────────────────────────────────────
+
+describe('attributeParagraph — 귀속 근거(attribution)', () => {
+  it('이름 + 발화동사 → explicit', () => {
+    const [q] = attributeParagraph('"안녕?" 철수가 말했다.', createAttributionContext())
+    expect(q?.attribution).toBe('explicit')
+  })
+
+  it('대명사 + 발화동사 → anaphoric', () => {
+    const ctx = createAttributionContext()
+    attributeParagraph('영희는 창가에 서 있었다.', ctx)
+    const [q] = attributeParagraph('"비가 오네." 그녀가 말했다.', ctx)
+    expect(q?.speaker).toBe('영희')
+    expect(q?.attribution).toBe('anaphoric')
+  })
+
+  it('같은 단락 행동 문장 → action', () => {
+    const [q] = attributeParagraph('철수가 고개를 들었다. "왜?"', createAttributionContext())
+    expect(q?.speaker).toBe('철수')
+    expect(q?.attribution).toBe('action')
+  })
+
+  it('화자를 못 정하면 attribution 도 없다', () => {
+    const [q] = attributeParagraph('"누구세요?"', createAttributionContext())
+    expect(q?.speaker).toBeUndefined()
+    expect(q?.attribution).toBeUndefined()
+  })
+})

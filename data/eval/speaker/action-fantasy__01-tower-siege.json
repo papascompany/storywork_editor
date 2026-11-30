@@ -1,0 +1,266 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/action-fantasy/01-tower-siege.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["리안", "세라", "카일"],
+  "aliases": {
+    "그림자 기사단장 카일": "카일",
+    "그림자 기사단장": "카일"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "세라, 왼쪽!",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 3,
+      "text": "불꽃 방벽.",
+      "speaker": "세라",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "주문 영창"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 0,
+      "text": "몇 명이야?",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 1,
+      "text": "스물. 아니, 스물셋.",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 2,
+      "text": "위층에도 있어.",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit",
+      "note": "애매: 세라 대답의 연속으로 판단. 뒤 문장 \"리안은 위를 올려다봤다\"가 다음 대사 q006에 붙는 것으로 해석"
+    },
+    {
+      "id": "q006",
+      "scene": 1,
+      "line": 4,
+      "text": "그럼 뛰어.",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 2,
+      "line": 1,
+      "text": "리안, 벽 조심해. 마력이 흐르고 있어.",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q008",
+      "scene": 2,
+      "line": 3,
+      "text": "괜찮아?",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q009",
+      "scene": 2,
+      "line": 4,
+      "text": "긁혔을 뿐이야. 계속 가.",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 1,
+      "text": "오래 걸렸군.",
+      "speaker": "카일",
+      "addressees": ["리안", "세라"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q011",
+      "scene": 3,
+      "line": 2,
+      "text": "탑의 열쇠를 내놔라.",
+      "speaker": "카일",
+      "addressees": ["리안"],
+      "quoteType": "implicit",
+      "note": "애매: 카일 발화 직후 연속으로 판단. 리안이 열쇠를 찾는 쪽이라 리안이 요구하는 대사로도 읽힐 수 있음"
+    },
+    {
+      "id": "q012",
+      "scene": 3,
+      "line": 4,
+      "text": "싫다면?",
+      "speaker": "리안",
+      "addressees": ["카일"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q013",
+      "scene": 3,
+      "line": 5,
+      "text": "그럼 여기서 끝내지.",
+      "speaker": "카일",
+      "addressees": ["리안"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q014",
+      "scene": 4,
+      "line": 1,
+      "text": "빙결의 창—",
+      "speaker": "세라",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "주문 영창"
+    },
+    {
+      "id": "q015",
+      "scene": 4,
+      "line": 3,
+      "text": "세라, 멈추지 마!",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q016",
+      "scene": 5,
+      "line": 1,
+      "text": "고작 이 정도였나.",
+      "speaker": "카일",
+      "addressees": [],
+      "quoteType": "explicit",
+      "note": "중얼거림"
+    },
+    {
+      "id": "q017",
+      "scene": 5,
+      "line": 3,
+      "text": "열쇠는 어디 있지?",
+      "speaker": "리안",
+      "addressees": ["카일"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q018",
+      "scene": 5,
+      "line": 4,
+      "text": "위층 제단.",
+      "speaker": "카일",
+      "addressees": ["리안"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q019",
+      "scene": 6,
+      "line": 1,
+      "text": "없어.",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit",
+      "note": "뒤 행동문(세라가 받침대를 훑었다)으로 추정"
+    },
+    {
+      "id": "q020",
+      "scene": 6,
+      "line": 3,
+      "text": "누가 먼저 가져갔어.",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit",
+      "note": "애매: 세라 연속 발화로 판단. 리안 발화 가능성도 있음"
+    },
+    {
+      "id": "q021",
+      "scene": 6,
+      "line": 5,
+      "text": "아직 탑 안에 있어.",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q022",
+      "scene": 7,
+      "line": 1,
+      "text": "세라, 문을 닫아!",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q023",
+      "scene": 7,
+      "line": 2,
+      "text": "닫으면 너도 갇혀!",
+      "speaker": "세라",
+      "addressees": ["리안"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q024",
+      "scene": 7,
+      "line": 3,
+      "text": "닫아!",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q025",
+      "scene": 8,
+      "line": 1,
+      "text": "살아 있어야 해.",
+      "speaker": "세라",
+      "addressees": [],
+      "quoteType": "anaphoric",
+      "note": "혼잣말"
+    },
+    {
+      "id": "q026",
+      "scene": 8,
+      "line": 4,
+      "text": "열어.",
+      "speaker": "세라",
+      "addressees": [],
+      "quoteType": "anaphoric",
+      "note": "스스로에게 한 말"
+    },
+    {
+      "id": "q027",
+      "scene": 8,
+      "line": 6,
+      "text": "열쇠.",
+      "speaker": "리안",
+      "addressees": ["세라"],
+      "quoteType": "implicit"
+    }
+  ]
+}

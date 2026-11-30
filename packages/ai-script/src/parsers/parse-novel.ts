@@ -18,6 +18,7 @@ import type { AnalyzedLine, AnalyzedScene, SceneMeta } from '../types.js'
 
 import {
   SPEECH_VERB_RE,
+  ATTRIBUTION_CONFIDENCE,
   attributeParagraph,
   createAttributionContext,
   recordMentions,
@@ -179,6 +180,10 @@ function extractLinesFromParagraph(para: string, ctx: AttributionContext): Analy
       speaker,
       text: directMatch[2]?.trim() ?? '',
       kind: 'dialogue',
+      ...(speaker && {
+        speakerSource: 'explicit' as const,
+        speakerConfidence: ATTRIBUTION_CONFIDENCE.explicit,
+      }),
     })
     return result
   }
@@ -192,7 +197,17 @@ function extractLinesFromParagraph(para: string, ctx: AttributionContext): Analy
     for (const text of narrationOfGap(para.slice(cursor, q.start))) {
       result.push({ index: lineIdx++, speaker: undefined, text, kind: 'narration' })
     }
-    result.push({ index: lineIdx++, speaker: q.speaker, text: q.text, kind: 'dialogue' })
+    result.push({
+      index: lineIdx++,
+      speaker: q.speaker,
+      text: q.text,
+      kind: 'dialogue',
+      ...(q.speaker &&
+        q.attribution && {
+          speakerSource: q.attribution,
+          speakerConfidence: ATTRIBUTION_CONFIDENCE[q.attribution],
+        }),
+    })
     cursor = q.end
   }
   if (attributed.length > 0) {

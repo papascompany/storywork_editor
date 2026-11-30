@@ -19,8 +19,14 @@ export {
   recordMentions,
   CharacterRegistry,
   SPEECH_VERB_RE,
+  ATTRIBUTION_CONFIDENCE,
 } from './parsers/ko-speech.js'
-export type { AttributedQuote, AttributionContext, ExtractedQuote } from './parsers/ko-speech.js'
+export type {
+  AttributedQuote,
+  AttributionContext,
+  ExtractedQuote,
+  SpeakerAttribution,
+} from './parsers/ko-speech.js'
 export type {
   AnalyzeOptions,
   AnalyzeResult,

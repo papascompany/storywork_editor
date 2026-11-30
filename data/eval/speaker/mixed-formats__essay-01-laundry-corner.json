@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/mixed-formats/essay-01-laundry-corner.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["노인", "나"],
+  "aliases": {},
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 1,
+      "line": 1,
+      "text": "이건 물에 넣으면 안 돼.",
+      "speaker": "노인",
+      "addressees": ["나"],
+      "quoteType": "anaphoric"
+    }
+  ]
+}
