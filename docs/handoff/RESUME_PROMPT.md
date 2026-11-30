@@ -35,12 +35,12 @@
    - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-11-30 · PR #1~#40 머지 시점)
+### ✅ 현재 상태 (2026-11-30 · PR #1~#42 머지 시점)
 
 - **prod 장애 2건 수정(PR #38 · #39)** — 대본→콘티·PDF 출판 500(ai-script ESM require) · 랜딩 2MB 원본 폰트(이름 충돌).
   Aside 브라우저로 prod 직접 점검 → 보고 https://claude.ai/artifact/1buttjX7kH3xBza962kzKZ
 - **Haiku 5.5 대응(PR #40)** — temperature 모델별 처리 · 관용 파싱. 전환은 env, 기본 sonnet-4-6
-- 🔴 **미수정 결함: 룰 감정 85% "놀람"**(`packages/ai-script/src/parsers/utils.ts` 한 글자 키워드)
+- **룰 감정 분류 결함 수정(PR #42)** — 85% "놀람" → 0. 감정이 분명한 어간만
 
 - **PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99. Pretendard 를 4단 조각(unicode-range)으로 나눠 화면 문구 조각(168KB)만 먼저 받고,
   로그인 폼은 정적 HTML 에 들어가게(`useSearchParams` 제거). 화면 문구를 크게 바꾸면 `python3 scripts/split-pretendard-web.py`
@@ -205,6 +205,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **룰 감정 분류 결함 수정**(85% 놀람 — prod 콘티·포즈 추천 품질 직결), 그다음 비로그인 import 안내 · M9-04(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **비로그인 사용자 import 진입 시 로그인 안내** · 캐릭터 매핑 화자 누락 · M9-04(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
