@@ -101,7 +101,13 @@
 - [x] [PERF-WEB-02] (P0) Step 2 묶음 fix #1+#2+#3 — Speed Insights RUM + /notices Prisma 통합 + unstable_cache — @architect ✅ 2026-06-05 (`314e4f5`, `0d5eca7`, `010ef57`) — 데스크탑 LCP 4016ms → < 800ms 목표
 - [x] [PERF-WEB-03] (P1) Step 3 — `/editor` dynamic import — @architect ✅ 2026-06-05 — `EditorShellClient` 가 `EditorShell` 을 `next/dynamic({ ssr: false })` 로 lazy 로드해 fabric.js + editor-* 8개 패키지를 라우트 First Load JS 에서 분리. **First Load 590KB → 104kB** (route 1.68kB + shared 103kB, 목표 ~250KB 초과 달성). 셸 스켈레톤 추가(CLS 최소화). 런타임 검증: desktop+mobile 편집기 정상 마운트(fabric canvas 초기화, FormatPicker 표시, 콘솔 에러 0), 498 tests green. 잔재 `page 2.tsx` 정리.
 - [ ] [PERF-WEB-04] (P2) Speed Insights 7일 누적 후 실유저 RUM 분석 → E.2 #5/#6 우선순위 재평가
-- [ ] [PERF-WEB-05] (P2) Lighthouse 90 미달 2건 — `/login` perf 75(LCP 12.7s, 시뮬레이션 4G) · `/` perf 88(TBT 493ms). 원인 실측 후 개선, 달성하면 `pnpm lighthouse:baseline` 으로 하한 상향(M9-01 후속) — @architect
+- [x] [PERF-WEB-05] (P2) Lighthouse 90 미달 2건 — `/login` perf 75(LCP 12.7s, 시뮬레이션 4G) · `/` perf 88(TBT 493ms). 원인 실측 후 개선, 달성하면 `pnpm lighthouse:baseline` 으로 하한 상향(M9-01 후속) — @architect ✅ 2026-11-30.
+  · **원인 1 — 폰트**: 화면 전체가 Pretendard 원본 **2.0MB 한 파일**을 썼다. 시뮬레이션 4G 에서 다운로드에 10초+ 걸리고, 폰트가 바뀌며 텍스트가 다시 그려지는 시점이 LCP 로 잡혔다(`/login` 12.7s · `/` 12.1s, 회차마다 들쭉날쭉 — 브로드밴드에선 안 보임)
+  · **원인 2 — 로그인 CSR 전환**: 로그인 폼이 렌더 중 `useSearchParams()` 를 읽어 Suspense 경계 아래가 클라이언트 렌더로 넘어갔다 → 정적 HTML 엔 "로딩 중..."만, 폼은 JS(172KB) 실행 뒤에 그려졌다(폰트 수정 후에도 LCP 3.6s 가 남은 이유)
+  · **수정**: ① 폰트 조각화 `scripts/split-pretendard-web.py` — 화면 문구 조각(라틴 + 소스 문구 한글 729자, 168KB, preload) → 기호 조각(105KB) → KS X 1001 조각(395KB) → 원본, 전부 `unicode-range` 로 필요할 때만 받는다(`apps/web/app/fonts.ts`, globals `--web-font-sans`). 편집기 캔버스·말풍선은 지금처럼 원본(`--font-pretendard`) ② `?next=` 는 제출할 때 `window.location.search` 로 읽는다(`lib/safe-next-path.ts` + 테스트 3) → 폼 전체가 정적 HTML 에 들어간다
+  · **결과(로컬 prod 빌드·더미 env, 3회 중간값)**: 공개 6페이지 perf **전부 99**. `/login` 75→**99**(LCP 12.7s→0.91s) · `/` 88→**99**(LCP 0.91s, TBT 98ms — 기준선 493ms 와는 측정 시점이 달라 원인을 단정하지 않음). 브라우저 확인: `/login` 은 168KB 조각 하나만 받고, KS X·기호·희귀 음절이 나올 때만 해당 조각을 추가로 받는다. 예산 perf 하한 root 63→65 · login 50→65(`pnpm lighthouse:baseline`)
+  · 화면 문구를 크게 바꾸면 `python3 scripts/split-pretendard-web.py` 재실행(안 돌려도 깨지지 않고 새 글자만 KS X 조각에서 온다). 로컬 prod 측정은 launch 구성 `web-prod-dummy`(더미 env · 3100)
+  · 후속: prod Speed Insights 로 실사용자 LCP 재확인 · OAuth 콜백 라우트의 같은 `next` 검증을 `safeNextPath` 로 통일 · admin 도 같은 조각화 검토
 
 ## M5 — Text/Bubble/Effects/Templates
 

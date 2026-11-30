@@ -9,9 +9,9 @@
  * - 마케팅 디자인 토큰(--mkt-*) 적용
  */
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { type CSSProperties, type FocusEvent, type FormEvent, Suspense, useState } from 'react'
+import { type CSSProperties, type FocusEvent, type FormEvent, useState } from 'react'
 
+import { safeNextPath } from '@/lib/safe-next-path'
 import { createWebBrowserClient } from '@/lib/supabase/client'
 
 const INPUT_STYLE: CSSProperties = {
@@ -186,13 +186,10 @@ function OAuthButtons() {
   )
 }
 
-function LoginForm() {
-  const searchParams = useSearchParams()
-  // 안전한 next 만 허용 (외부 URL 차단)
-  const requestedNext = searchParams.get('next') ?? '/'
-  const nextPath =
-    requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/'
-
+// PERF-WEB-05: `?next=` 는 로그인 성공 후 이동할 때만 쓰므로 렌더 중에 useSearchParams 로 읽지 않는다.
+// 읽으면 페이지가 Suspense 경계에서 클라이언트 렌더로 넘어가 정적 HTML 에 폼이 빠지고("로딩 중..."만),
+// 폼이 JS 다운로드·실행 뒤에야 그려져 시뮬레이션 4G LCP 가 3.6s 늦어졌다.
+export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -219,7 +216,7 @@ function LoginForm() {
 
       // 로그인 성공 → 목표 페이지로 이동
       // window.location.href 로 full page reload → 미들웨어가 새 쿠키를 받고 처리
-      window.location.href = nextPath
+      window.location.href = safeNextPath(window.location.search)
     } catch {
       setError('로그인 중 오류가 발생했습니다. 다시 시도하세요.')
     } finally {
@@ -414,26 +411,5 @@ function LoginForm() {
         </p>
       </div>
     </div>
-  )
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense
-      fallback={
-        <div
-          style={{
-            fontFamily: 'var(--mkt-font-sans)',
-            fontSize: '14px',
-            color: 'var(--mkt-ink)',
-            opacity: 0.5,
-          }}
-        >
-          로딩 중...
-        </div>
-      }
-    >
-      <LoginForm />
-    </Suspense>
   )
 }

@@ -7,7 +7,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { CookieConsentBanner } from '../components/legal/CookieConsentBanner'
 
-import { pretendard } from './fonts'
+import { pretendard, pretendardKsx, pretendardSym, pretendardUi } from './fonts'
 
 const BASE_URL = 'https://storywork-editor-web.vercel.app'
 
@@ -66,11 +66,16 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ko" suppressHydrationWarning className={pretendard.variable}>
+    <html
+      lang="ko"
+      suppressHydrationWarning
+      className={`${pretendard.variable} ${pretendardUi.variable} ${pretendardSym.variable} ${pretendardKsx.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={pretendard.className}>
+      {/* 화면 UI 폰트는 조각 스택(globals.css --web-font-sans). 원본 전체는 편집기 캔버스가 직접 쓴다 (PERF-WEB-05) */}
+      <body style={{ fontFamily: 'var(--web-font-sans)' }}>
         <ThemeProvider defaultTheme="system" storageKey="sw-ui-theme">
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
