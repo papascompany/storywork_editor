@@ -1,4 +1,4 @@
-# 새 세션 시작 프롬프트 (2026-11-30 갱신 — PR #1~#32 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 · AI-ACT-03 반영)
+# 새 세션 시작 프롬프트 (2026-11-30 갱신 — PR #1~#35 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 · AI-ACT-03 · SCRIPT-KO-02 반영)
 
 > 새 Claude Code 세션을 열 때 **"🚀 프롬프트" 섹션부터 끝까지 그대로 복사 붙여넣기** 하세요.
 > 이 파일은 세션 마무리 때마다 갱신됩니다 — 상단 날짜로 최신 여부 확인.
@@ -35,7 +35,10 @@
    - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-11-29 · PR #1~#32 머지 시점)
+### ✅ 현재 상태 (2026-11-30 · PR #1~#35 머지 시점)
+
+- **SCRIPT-KO-02 화자·청자(PR #34·#35)** — 평가셋 `data/eval/speaker/` 277개(휴먼 검수 전) + 1층 근거·신뢰도 +
+  3층 Claude 폴백(저신뢰 대사만, 청자 판정). 화자 정확도 61.4% → **89.5%**, 청자 완전일치 73.6%. `pnpm speaker:eval`
 
 - **AI-ACT-03 분석비 실측(PR #31·#32)** — 프롬프트 캐싱 실적용(주석만 있고 코드엔 없었음) · 사용량·분석비를
   `SceneDoc.meta.llmUsage`·`llmCostUsd` 에 기록 · `pnpm llm:cost`(기본 dry-run, `--live` 만 과금) · 모델 스위치
@@ -88,11 +91,11 @@
 
 ### 🎯 다음 코드 큐 — 키 없이 바로 착수 가능
 
-- 🟢 **SCRIPT-KO-02** 한국어 화자·청자 평가셋 + Claude 폴백 계층 — 키 등록 완료로 착수 가능(라이브 호출 측정은 승인 후)
+- 🟢 SCRIPT-KO-02 후속: light-novel 다자 대화(69~71%) · 1층 explicit 오귀속 12건 재검토 · 청자 → 말풍선 꼬리 방향(BUBBLE)
 - 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정 · ContiBoard 샷 라벨 UI(`/ui-spec`) · 🚦 Inngest 비동기(키 필요)
 - 🟢 **PERF-WEB-05** `/login` LCP 12.7s · `/` TBT 493ms → 90 달성 시 `pnpm lighthouse:baseline`
 - 🟢 **M9-04** 부하/벤치(동시 편집 100)
-- ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28) · ~~AI-ACT-03~~ (PR #31·#32, 11-29)
+- ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28) · ~~AI-ACT-03~~ (PR #31·#32, 11-29) · ~~SCRIPT-KO-02~~ (PR #34·#35, 11-30)
 - ✅ ~~키보드 잔여(모달 포커스 · RightPanel 탭)~~ — 11-19 PR #23 · #24
 - ✅ `.nvmrc` v25 → v24 (운영 Vercel 24.x 와 일치, 2026-11-17). `engines.node: >=20.0.0` 고정 여부는 별도 검토
 - 🟢 플랫폼별 웹툰 분할 높이 프리셋 — 규격 확인 후 `maxSliceHeightPx` 메뉴 노출
@@ -128,6 +131,9 @@ pnpm adoption:webtoon
 # LLM 분석비 측정 — 기본 dry-run(호출 없음). --live 는 과금(21편 ≈ $0.43) → 대표 승인 후
 pnpm llm:cost
 pnpm llm:cost -- --live --limit 21 --json data/eval/llm-cost-latest.json
+# 화자·청자 귀속 채점 — 기본 1층 룰만(무료). --live 는 3층 Claude 포함(15편 ≈ $0.21, 승인 후)
+pnpm speaker:eval -- --verbose
+pnpm speaker:eval -- --live --json data/eval/speaker-llm-latest.json
 # 키보드 E2E 로컬 실행 (web 을 더미 Supabase URL 로 빌드·기동한 뒤 — CI 시각 회귀 단계와 동일 조건)
 #   env 값은 .github/workflows/ci.yml "Set dummy env for visual regression" 7개를 셸에 export 한 뒤
 #   pnpm --filter @storywork/web build && pnpm --filter @storywork/web start  (셸 env 가 .env.local 보다 우선)
@@ -190,6 +196,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **SCRIPT-KO-02**(웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **PERF-WEB-05** 또는 SCRIPT-KO-02 후속(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.

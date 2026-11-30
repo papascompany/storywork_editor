@@ -1,4 +1,4 @@
-# 세션 핸드오프 — 2026-11-24 ~ 11-29 (로컬 세션 복귀)
+# 세션 핸드오프 — 2026-11-24 ~ 11-30 (로컬 세션 복귀)
 
 > 이전: [SESSION_HANDOFF_2026-11-16.md](SESSION_HANDOFF_2026-11-16.md) (PR #1~#25 · 클라우드 세션) ·
 > 누적 함정: [SESSION_HANDOFF_2026-08-08.md](SESSION_HANDOFF_2026-08-08.md) §5
@@ -6,8 +6,9 @@
 ## 0. 한 줄 상태
 
 로컬 모노레포로 복귀. **M9-01 Lighthouse 회귀 게이트(PR #27)** + **Anthropic API 키 등록**(로컬 3곳 + Vercel prod) +
-**CONTI-01 장면 메타(PR #29)** + **AI-ACT-03 프롬프트 캐싱 실적용·분석비 실측(PR #31·#32)** — 대본 1건당 평균 **$0.0206**.
-prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.46 만 사용).
+**CONTI-01 장면 메타(PR #29)** + **AI-ACT-03 프롬프트 캐싱 실적용·분석비 실측(PR #31·#32)** — 대본 1건당 평균 **$0.0206** +
+**SCRIPT-KO-02 화자·청자 평가셋 + Claude 폴백(PR #34·#35)** — 화자 정확도 61.4% → **89.5%**.
+prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.67 만 사용).
 
 ## 1. 완료
 
@@ -62,11 +63,22 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   1,000건 ≈ $21, 월 한도 $50 ≈ 2,400건. cameraAngle medium 105 · wide 68 · closeup 42 · low-angle 2.
   리포트 `data/eval/llm-cost-baseline.json`
 
+### ⑥ SCRIPT-KO-02 한국어 화자·청자 평가셋 + 3층 Claude 폴백 — [#34](https://github.com/papascompany/storywork_editor/pull/34) · [#35](https://github.com/papascompany/storywork_editor/pull/35)
+- **평가셋** `data/eval/speaker/*.json` 15편 / 대사 277개 — PDNC 부분집합(화자·청자·인용 유형·별칭). 대사 목록은 파서 출력 그대로라
+  채점이 1:1(`pnpm speaker:eval -- --init`). 라벨은 에이전트 3명이 원문만 보고 1차로 붙임 — **휴먼 검수 전**
+- **1층 근거·신뢰도**: `AnalyzedLine.speakerSource` · `speakerConfidence` → 3층 대상 선별 기준
+- **3층** `ai-script/src/llm/speaker.ts`: 저신뢰 대사가 있을 때만 대본당 1회, 확신 화자 유지·저신뢰만 교체·모든 대사에 청자.
+  analyze 에서 메타 보강과 병렬. `STORYWORK_LLM_SPEAKER=0` 으로 화자 폴백만 끔. LLM 공용 도구는 `llm/shared.ts`
+- **채점**: 1층 61.4% → 룰+Claude **89.5%**, 맥락 추론 대사 39.0% → 83.1%, 청자 완전일치 0 → 73.6%. 15편 $0.213
+- 코드 1,289줄이라 PR 2개로 분할(1,000줄 규칙). 테스트로 청자 필터 버그 1건 발견·수정
+- ⚠ 평가셋도 Claude 계열 라벨 → 같은 계열 판단이 겹쳐 점수가 높게 나왔을 수 있음. light-novel 69~71% 가 약점
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
 |---|---|---|
-| 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 실측 1건당 ≈ $0.02. 켜는 법: Vercel prod env 추가 후 재배포 |
+| 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 실측 1건당 장면 메타 ≈ $0.021 + 화자 폴백 ≈ $0.014 = **≈ $0.035**. 켜는 법: Vercel prod env 추가 후 재배포 |
+| 1-c | **화자 평가셋 휴먼 검수** | `data/eval/speaker/*.json` 277개 — 확인 후 `reviewed:true`. 그 전 정확도 수치는 잠정 |
 | 1-b | **모델 교체 결정** | `claude-sonnet-5-5`(단가 2/10, 캐시읽기 0.1) — 먼저 `pnpm llm:cost -- --live --limit 21 --model claude-sonnet-5-5` 로 비교(≈ $0.3). 교체는 `STORYWORK_LLM_MODEL` env |
 | 2 | 웹툰 프리셋 시드 | `set -a; source .env.local; set +a; pnpm tsx scripts/seed-formats.ts` — prod DB 쓰기, 없는 행만 생성. **프리셋은 `isActive:false` 로 들어가 웹툰 모드를 열지 않음** |
 | 3 | PERF-ADMIN-03 인증 저장 | `pnpm perf:admin:save-auth --env prod` (headed 브라우저 로그인) |
@@ -77,7 +89,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 ## 3. 다음 코드 큐
 
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
-- 🟢 **SCRIPT-KO-02** 한국어 화자·청자 평가셋 + Claude 폴백 계층 — 키 등록 완료로 착수 가능
+- ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
 - 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure`) · ContiBoard 샷 라벨 UI(`/ui-spec`)
 - 🟢 **PERF-WEB-05** `/login` LCP · `/` TBT → 90 달성 시 `pnpm lighthouse:baseline` 으로 하한 상향
 - 🟢 **M9-04** 부하/벤치
