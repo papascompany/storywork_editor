@@ -26,10 +26,13 @@ const nextConfig: NextConfig = {
   },
 
   // Transpile monorepo packages
-  // NOTE: @storywork/ai-script 은 Node.js 전용(fs/import.meta.url 사용)이라
-  //   transpile 에서 제외하고 dist/ 빌드를 사용한다.
-  //   Vercel 배포 전 pnpm --filter @storywork/ai-script build 선행 필수.
+  // NOTE: @storywork/ai-script 도 번들에 포함한다(서버 API 라우트에서만 import — node:crypto/fs/path 는
+  //   서버 번들에서 Node 내장으로 남는다). 예전엔 webpack externals 로 빼서 런타임 require() 로 불렀는데,
+  //   ai-script 는 ESM("type": "module")이라 Vercel 런타임이 ERR_REQUIRE_ESM 으로 거부해 analyze ·
+  //   full-pipeline · compose · recommend · publish 라우트가 500 이었다(로컬 Node 26 은 require(esm) 를
+  //   허용해 로컬·CI 에선 안 보였다). 회귀 확인: node --no-experimental-require-module 로 라우트 모듈 로드.
   transpilePackages: [
+    '@storywork/ai-script',
     '@storywork/editor-core',
     '@storywork/editor-layers',
     '@storywork/editor-history',
@@ -60,14 +63,6 @@ const nextConfig: NextConfig = {
       '.js': ['.ts', '.tsx', '.js'],
       '.jsx': ['.tsx', '.jsx'],
     }
-
-    // @storywork/ai-script 은 Node.js 서버 전용 패키지 (fs/import.meta.url 사용)
-    // webpack 번들에 포함하지 않고 런타임 require 로 처리
-    const originalExternals = config.externals ?? []
-    config.externals = [
-      ...(Array.isArray(originalExternals) ? originalExternals : [originalExternals]),
-      '@storywork/ai-script',
-    ]
 
     return config
   },
