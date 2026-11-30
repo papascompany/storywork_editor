@@ -12,6 +12,7 @@
  *   pnpm llm:cost -- --live               # 실호출(과금) — 기본 3편
  *   pnpm llm:cost -- --live --limit 21    # 코퍼스 전체
  *   pnpm llm:cost -- --live --model claude-sonnet-5-5   # 모델 비교
+ *   pnpm llm:cost -- --live --match essay                # 경로에 문자열이 든 대본만
  *   pnpm llm:cost -- --live --json data/eval/llm-cost-latest.json
  *
  * 비용 보호: --live 없이는 절대 호출하지 않는다. 키는 env 또는 루트 .env.local 에서 읽고 출력하지 않는다.
@@ -46,6 +47,7 @@ function argValue(name: string): string | undefined {
 
 const live = process.argv.includes('--live')
 const limit = Number(argValue('--limit') ?? (live ? 3 : 999))
+const match = argValue('--match')
 const jsonOut = argValue('--json')
 const modelId = argValue('--model') ?? process.env['STORYWORK_LLM_MODEL'] ?? DEFAULT_LLM_MODEL_ID
 
@@ -101,7 +103,9 @@ function ensureKey(): void {
 // ─────────────────────────────────────────────
 
 async function main(): Promise<void> {
-  const files = listCorpus(CORPUS_DIR).slice(0, limit)
+  const files = listCorpus(CORPUS_DIR)
+    .filter((f) => match === undefined || f.includes(match))
+    .slice(0, limit)
   if (files.length === 0) {
     console.error(`코퍼스가 비어 있습니다: ${CORPUS_DIR}`)
     process.exit(1)

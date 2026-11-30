@@ -5,7 +5,7 @@
  *  - 룰-only baseResult 에 시맨틱 메타 (location, mood, emotion 등) 보강
  *  - system prompt: 인라인 상수 (system-prompt.ts) — Next.js webpack 호환
  *  - user message: 동적 (장면 발췌 + 기존 장면 목록)
- *  - temperature=0, seed 고정 → 결정론 보장
+ *  - temperature=0(받는 모델만 — samplingOptions), seed 고정 → 결정론. 새 모델은 파일 캐시로
  *  - 실패 시 baseResult 그대로 반환 (graceful fallback)
  *
  * CONTI-01 (2026-11-28):
@@ -48,6 +48,7 @@ import {
   createLlmProvider,
   mapSettled,
   readJsonCache,
+  samplingOptions,
   writeJsonCache,
 } from './shared.js'
 import { ENHANCE_SYSTEM_PROMPT } from './system-prompt.js'
@@ -81,28 +82,38 @@ const CALL_TIMEOUT_MS = 40_000
 // 출력 스키마
 // ─────────────────────────────────────────────
 
+/**
+ * 선택 필드는 관용 파싱 — 값이 null 이거나 목록 밖이면 그 필드만 버리고 장면의 나머지는 살린다.
+ * Claude 5 세대(Haiku 5.5 실측)는 "없음"을 null 로 보내거나 목록 밖 cameraAngle 을 내기도 해,
+ * 엄격 스키마는 묶음 전체(장면 20개)를 버렸다(21편 중 2편 rule-only, 22장면 cameraAngle 누락).
+ * 모델에 보내는 JSON 스키마는 그대로다(.catch 는 응답 검증에만 적용).
+ */
+function lenient<T extends z.ZodType>(schema: T) {
+  return schema.optional().catch(undefined)
+}
+
 const SceneEnhanceSchema = z.object({
   index: z.number(),
-  location: z.string().optional(),
-  timeOfDay: z.enum(['morning', 'noon', 'evening', 'night']).optional(),
-  cameraAngle: z.enum(['closeup', 'medium', 'wide', 'bird-eye', 'low-angle']).optional(),
-  view: z.enum(['front', 'side', 'back', 'three-quarter']).optional(),
-  pacing: z.enum(['fast', 'normal', 'slow']).optional(),
-  mood: z.string().optional(),
-  emotion: z.string().optional(),
-  props: z.array(z.string()).optional(),
-  pageBreak: z.boolean().optional(),
+  location: lenient(z.string()),
+  timeOfDay: lenient(z.enum(['morning', 'noon', 'evening', 'night'])),
+  cameraAngle: lenient(z.enum(['closeup', 'medium', 'wide', 'bird-eye', 'low-angle'])),
+  view: lenient(z.enum(['front', 'side', 'back', 'three-quarter'])),
+  pacing: lenient(z.enum(['fast', 'normal', 'slow'])),
+  mood: lenient(z.string()),
+  emotion: lenient(z.string()),
+  props: lenient(z.array(z.string())),
+  pageBreak: lenient(z.boolean()),
 })
 
 const CharacterEnhanceSchema = z.object({
   name: z.string(),
-  suggestedBodyType: z.enum(['M', 'F', 'child']).optional(),
+  suggestedBodyType: lenient(z.enum(['M', 'F', 'child'])),
 })
 
-const EnhanceResponseSchema = z.object({
+export const EnhanceResponseSchema = z.object({
   scenes: z.array(SceneEnhanceSchema),
-  characters: z.array(CharacterEnhanceSchema),
-  confidence: z.number().min(0).max(1),
+  characters: z.array(CharacterEnhanceSchema).catch([]),
+  confidence: z.number().min(0).max(1).catch(0.5),
 })
 
 type EnhanceResponse = z.infer<typeof EnhanceResponseSchema>
@@ -242,7 +253,7 @@ export async function enhanceWithLLM(
           ],
         },
       ],
-      temperature: 0,
+      ...samplingOptions(modelId),
       abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
     })
     return { response: EnhanceResponseSchema.parse(object), usage: toLlmUsage(usage) }

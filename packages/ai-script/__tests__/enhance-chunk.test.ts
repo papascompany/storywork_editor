@@ -140,6 +140,15 @@ describe('enhanceWithLLM — 묶음 병렬', () => {
     const { enhanceWithLLM } = await import('../src/llm/enhance.js')
     const result = await enhanceWithLLM('대본', makeBase(2), { seed: 0 })
     expect(result.modelVersion).toBe('claude-sonnet-5-5')
+    // Claude 5 세대는 temperature 를 400 으로 거부 → 보내지 않는다
+    expect(generateObject.mock.calls[0]?.[0]).not.toHaveProperty('temperature')
+  })
+
+  it('기본 모델(sonnet-4-6)은 temperature 0 을 보낸다', async () => {
+    generateObject.mockImplementation(respondFromRequest)
+    const { enhanceWithLLM } = await import('../src/llm/enhance.js')
+    await enhanceWithLLM('대본', makeBase(2), { seed: 0 })
+    expect(generateObject.mock.calls[0]?.[0]).toMatchObject({ temperature: 0 })
   })
 
   it('일부 묶음 실패 → 성공한 묶음만 병합, 실패 장면은 룰 메타 유지', async () => {
@@ -163,5 +172,42 @@ describe('enhanceWithLLM — 묶음 병렬', () => {
     generateObject.mockRejectedValue(new Error('down'))
     const { enhanceWithLLM } = await import('../src/llm/enhance.js')
     await expect(enhanceWithLLM('대본', makeBase(5), { seed: 0 })).rejects.toThrow('down')
+  })
+})
+
+describe('응답 관용 파싱 — Claude 5 세대 출력 차이', () => {
+  it('null·목록 밖 값은 그 필드만 버리고 장면은 살린다', async () => {
+    generateObject.mockResolvedValue({
+      usage: MOCK_USAGE,
+      object: {
+        scenes: [
+          {
+            index: 0,
+            cameraAngle: 'over-the-shoulder',
+            timeOfDay: null,
+            mood: 'calm',
+            view: 'side',
+          },
+          { index: 1, cameraAngle: 'wide', props: null },
+        ],
+        characters: [{ name: '철수', suggestedBodyType: null }],
+        confidence: 0.8,
+      },
+    })
+    const { enhanceWithLLM } = await import('../src/llm/enhance.js')
+    const result = await enhanceWithLLM('대본', makeBase(2), { seed: 0 })
+    expect(result.scenes[0]?.meta).toMatchObject({ mood: 'calm', view: 'side' })
+    expect(result.scenes[0]?.meta.cameraAngle).toBeUndefined()
+    expect(result.scenes[0]?.meta).not.toHaveProperty('timeOfDay')
+    expect(result.scenes[1]?.meta.cameraAngle).toBe('wide')
+    expect(result.llmUsage).toBeDefined()
+  })
+
+  it('모델에 보내는 JSON 스키마는 enum 목록을 그대로 담는다', async () => {
+    const { z } = await import('zod')
+    const { EnhanceResponseSchema } = await import('../src/llm/enhance.js')
+    const json = JSON.stringify(z.toJSONSchema(EnhanceResponseSchema, { io: 'input' }))
+    expect(json).toContain('"closeup"')
+    expect(json).toContain('"low-angle"')
   })
 })

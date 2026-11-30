@@ -453,6 +453,11 @@
   · **실측(코퍼스 21편/217장면, claude-sonnet-4-6, 대본당 호출 1회)**: 1건당 분석비 **평균 $0.0206 · 중앙 $0.0201 · 최대 $0.0271**(15장면 일기), 21편 총 $0.433. 입력 105,702 토큰 중 캐시읽기 36.2%. 캐시가 같은 대본 기준 $0.0251(콜드) → $0.0188(웜) — 입력비 약 25% 절감. 환산: 1,000건 ≈ $21, 월 한도 $50 ≈ 2,400건. 리포트 `data/eval/llm-cost-baseline.json`
   · **측정 도구**: `pnpm llm:cost`(기본 dry-run, `--live` 일 때만 과금 · `--model` 로 모델 비교). prod 는 LLM 호출 시 `SceneDoc.meta.llmUsage`·`llmCostUsd` 와 로그에 기록 → 실사용 분석비 누적
   · **CONTI-01 실호출 검증 겸**: cameraAngle 217/217 장면 부여, 분포 medium 105 · wide 68 · closeup 42 · low-angle 2 — 모든 장면 같은 값으로 채우지 않음 확인
+  · **모델 비교 — Claude Haiku 5.5 (2026-11-30, 대표 승인 측정)**: 코드 대응 먼저 — Claude 5 세대는 `temperature: 0` 을 400 으로 거부해 그대로 바꾸면 LLM 이 전부 실패한다 → `samplingOptions(modelId)`(이전 세대만 temperature 0) · 단가표 `claude-haiku-5-5`(0.1/0.5) · 화자 판정 전용 `STORYWORK_LLM_SPEAKER_MODEL` · 응답 관용 파싱(Haiku 는 "없음"을 null 로, 목록 밖 cameraAngle 도 냄 → 엄격 스키마가 묶음 전체를 버려 21편 중 2편 rule-only였다 → 필드 단위로만 버림, 재측정 2편 정상)
+    - 비용: 장면 메타 + 화자 판정 합쳐 대본당 **≈ $0.0014~0.002**(Sonnet 4.6 ≈ $0.035 의 1/17~1/25). 월 $50 ≈ 2.5만 건
+    - 화자 정확도(평가셋 277개): Haiku **86.3%** vs Sonnet 4.6 89.5%(−3.2%p) · 맥락 추론 대사 77.9% vs 83.1% · 청자 완전일치 64.6% vs 73.6% · light-novel 58.6~67.9%(가장 약함). 채점 비용 $0.0096 vs $0.213 — `data/eval/speaker-llm-haiku.json`
+    - cameraAngle 은 Haiku 도 장면별로 고르게 부여(재측정 2편 12장면 전부)
+    - 제안: 장면 메타는 Haiku 5.5, 화자 판정은 Haiku(−3%p 감수) 또는 Sonnet 유지 중 대표 결정. 기본값(`claude-sonnet-4-6`)은 바꾸지 않았다 — `STORYWORK_LLM_MODEL` / `STORYWORK_LLM_SPEAKER_MODEL` env 로 전환
   · 남은 결정(휴먼): prod `STORYWORK_LLM=1` 활성(과금 시작) · 모델 교체(`STORYWORK_LLM_MODEL`, sonnet-5-5 는 단가 2/10 — `--model` 비교 측정 후 결정). 주의: Claude Code 세션은 `ANTHROPIC_BASE_URL` 을 `/v1` 없이 넣어 둬 @ai-sdk/anthropic 이 404 — 측정 스크립트는 무시하도록 처리
 - [x] [AI-ACT-04] 자동배치 1차본 채택률 측정 체계 + baseline→target 리포트 — @layout-composer + @qa-tester ✅ 2026-08-05.
   · 평가 코퍼스 `data/eval/scripts/` **21편 / 217장면**(novel·screenplay·light-novel·diary·essay 5형식, 장면 수는 실제 analyze 로 실측 검증)
