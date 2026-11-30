@@ -1,0 +1,285 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/mixed-formats/light-novel-02-ninth-floor.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["세리", "카일", "도현"],
+  "aliases": {
+    "도현아": "도현",
+    "한도현": "도현"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 2,
+      "text": "먹어.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 3,
+      "text": "안 배고파.",
+      "speaker": "도현",
+      "addressees": ["세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q003",
+      "scene": 0,
+      "line": 4,
+      "text": "그럼 들고만 있어.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 0,
+      "text": "길이 하나 더 있어.",
+      "speaker": "카일",
+      "addressees": ["도현", "세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 2,
+      "text": "여긴 표시가 없는데.",
+      "speaker": "세리",
+      "addressees": ["카일"],
+      "quoteType": "implicit",
+      "note": "세리/도현 중 근거 약함. 턴테이킹만으로는 결정 불가, 세리로 추정"
+    },
+    {
+      "id": "q006",
+      "scene": 1,
+      "line": 3,
+      "text": "그러니까 하나 더 있다는 거지.",
+      "speaker": "카일",
+      "addressees": ["세리"],
+      "quoteType": "implicit",
+      "note": "수신자는 q005 화자를 따름"
+    },
+    {
+      "id": "q007",
+      "scene": 2,
+      "line": 0,
+      "text": "가자.",
+      "speaker": "세리",
+      "addressees": ["도현", "카일"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q008",
+      "scene": 2,
+      "line": 1,
+      "text": "위험해.",
+      "speaker": "도현",
+      "addressees": ["세리"],
+      "quoteType": "implicit",
+      "note": "카일일 가능성도 있음. q009 뒤 '그 말에 나는 대꾸하지 못했다'로 도현이 반대한 쪽으로 추정"
+    },
+    {
+      "id": "q009",
+      "scene": 2,
+      "line": 2,
+      "text": "우리가 안 가면 누가 가.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 1,
+      "text": "도현아.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q011",
+      "scene": 3,
+      "line": 3,
+      "text": "뒤에 소리 나.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "explicit",
+      "note": "'세리가 작게 불렀다' 절이 q010·q011 사이에 끼어 있어 양쪽에 인접 → explicit. implicit 해석도 가능"
+    },
+    {
+      "id": "q012",
+      "scene": 4,
+      "line": 0,
+      "text": "셋 셀게.",
+      "speaker": "카일",
+      "addressees": ["도현", "세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q013",
+      "scene": 4,
+      "line": 1,
+      "text": "둘에 뛰자.",
+      "speaker": "세리",
+      "addressees": ["카일", "도현"],
+      "quoteType": "implicit",
+      "note": "카일이 이어서 말한 것일 수도 있음(셋 세고 둘에 뛰기). 개그 리듬상 다른 화자로 보고 세리 추정"
+    },
+    {
+      "id": "q014",
+      "scene": 5,
+      "line": 1,
+      "text": "이게 다 몇 개야.",
+      "speaker": "카일",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "혼잣말"
+    },
+    {
+      "id": "q015",
+      "scene": 5,
+      "line": 2,
+      "text": "세지 마.",
+      "speaker": "세리",
+      "addressees": ["카일"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q016",
+      "scene": 5,
+      "line": 3,
+      "text": "세면 진짜 움직여.",
+      "speaker": "세리",
+      "addressees": ["카일"],
+      "quoteType": "explicit",
+      "note": "'세리가 말했다' 절이 q015·q016 사이에 인접 → explicit"
+    },
+    {
+      "id": "q017",
+      "scene": 6,
+      "line": 2,
+      "text": "뛰어!",
+      "speaker": "카일",
+      "addressees": ["도현", "세리"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q018",
+      "scene": 7,
+      "line": 1,
+      "text": "오래 못 버텨.",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q019",
+      "scene": 7,
+      "line": 2,
+      "text": "충분해.",
+      "speaker": "도현",
+      "addressees": ["세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q020",
+      "scene": 9,
+      "line": 0,
+      "text": "글씨가 우리말이야.",
+      "speaker": "카일",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q021",
+      "scene": 10,
+      "line": 1,
+      "text": "뭐라고 쓰여 있어?",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q022",
+      "scene": 10,
+      "line": 2,
+      "text": "9층에서 멈추라고.",
+      "speaker": "도현",
+      "addressees": ["세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q023",
+      "scene": 10,
+      "line": 3,
+      "text": "그다음은?",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q024",
+      "scene": 10,
+      "line": 5,
+      "text": "멈추지 말라고도 쓰여 있어.",
+      "speaker": "도현",
+      "addressees": ["세리"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q025",
+      "scene": 10,
+      "line": 7,
+      "text": "형제가 둘 다 성격이 똑같네.",
+      "speaker": "카일",
+      "addressees": ["도현"],
+      "quoteType": "implicit",
+      "note": "방 전체에 한 감상일 수도 있음"
+    },
+    {
+      "id": "q026",
+      "scene": 12,
+      "line": 1,
+      "text": "10층이 위에 있는 거 맞지?",
+      "speaker": "카일",
+      "addressees": ["세리"],
+      "quoteType": "explicit",
+      "note": "지도를 든 세리가 답하므로 세리를 수신자로 처리"
+    },
+    {
+      "id": "q027",
+      "scene": 12,
+      "line": 2,
+      "text": "지도에는 그렇게 돼 있어.",
+      "speaker": "세리",
+      "addressees": ["카일"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q028",
+      "scene": 13,
+      "line": 1,
+      "text": "우리 진짜 내려가?",
+      "speaker": "세리",
+      "addressees": ["도현"],
+      "quoteType": "explicit",
+      "note": "통신 마법 메시지(대본식 '세리:' 라벨). 직후 세리가 옆에 있다고 서술돼 상황이 다소 모순"
+    },
+    {
+      "id": "q029",
+      "scene": 13,
+      "line": 3,
+      "text": "내려가자.",
+      "speaker": "도현",
+      "addressees": ["세리", "카일"],
+      "quoteType": "implicit"
+    }
+  ]
+}

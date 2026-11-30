@@ -1,0 +1,193 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/daily-novel/03-family-boxes.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["엄마", "미래", "정우"],
+  "aliases": {
+    "오빠": "정우"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "오늘 온다며. 몇 시 차야?",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "implicit",
+      "note": "전화 통화, 직전 \"엄마였다.\" — 발화동사 없음"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 2,
+      "text": "아홉 시요.",
+      "speaker": "미래",
+      "addressees": ["엄마"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 4,
+      "text": "왔어?",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q004",
+      "scene": 2,
+      "line": 1,
+      "text": "오빠는?",
+      "speaker": "미래",
+      "addressees": ["엄마"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q005",
+      "scene": 2,
+      "line": 2,
+      "text": "점심때쯤 온대.",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q006",
+      "scene": 2,
+      "line": 4,
+      "text": "혼자 오는지 애들 데려오는지는 안 물어봤다.",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 3,
+      "line": 1,
+      "text": "짐이 왜 이렇게 많아.",
+      "speaker": "정우",
+      "addressees": ["엄마", "미래"],
+      "quoteType": "explicit",
+      "note": "방 전체에 하는 투정 — 엄마가 응답. 수신자 [엄마]만으로 볼 여지"
+    },
+    {
+      "id": "q008",
+      "scene": 3,
+      "line": 2,
+      "text": "네 고등학교 교과서까지 있다.",
+      "speaker": "엄마",
+      "addressees": ["정우"],
+      "quoteType": "anaphoric",
+      "note": "역할명사(이름 아님) + 발화동사 — anaphoric 처리"
+    },
+    {
+      "id": "q009",
+      "scene": 4,
+      "line": 2,
+      "text": "엄마 이때 몇 살이야?",
+      "speaker": "미래",
+      "addressees": ["엄마"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q010",
+      "scene": 4,
+      "line": 3,
+      "text": "스물여섯.",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "anaphoric",
+      "note": "역할명사(이름 아님) + 발화동사 — anaphoric 처리"
+    },
+    {
+      "id": "q011",
+      "scene": 5,
+      "line": 2,
+      "text": "엄마는 후회 안 해?",
+      "speaker": "미래",
+      "addressees": ["엄마"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q012",
+      "scene": 5,
+      "line": 4,
+      "text": "국 식겠다.",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "anaphoric",
+      "note": "\"엄마는 앨범을 덮었다. 그리고 ... 일어나며 말했다\" — 주어 생략 발화절 + 역할명사"
+    },
+    {
+      "id": "q013",
+      "scene": 6,
+      "line": 2,
+      "text": "짜다.",
+      "speaker": "정우",
+      "addressees": ["엄마"],
+      "quoteType": "implicit",
+      "note": "식탁 전체에 대한 맛 평가, 엄마가 응답 — 수신자 판단 불확실"
+    },
+    {
+      "id": "q014",
+      "scene": 6,
+      "line": 3,
+      "text": "안 짜.",
+      "speaker": "엄마",
+      "addressees": ["정우"],
+      "quoteType": "implicit",
+      "note": "\"정색했다\"는 발화동사 아님"
+    },
+    {
+      "id": "q015",
+      "scene": 7,
+      "line": 1,
+      "text": "내 방은 이제 없어지는데.",
+      "speaker": "미래",
+      "addressees": [],
+      "quoteType": "explicit",
+      "note": "중얼거림(혼잣말)으로 보아 수신자 없음. 엄마가 응답하므로 [엄마]로 볼 여지"
+    },
+    {
+      "id": "q016",
+      "scene": 7,
+      "line": 2,
+      "text": "새집에도 방 하나는 비워둘 거다.",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "anaphoric",
+      "note": "역할명사(이름 아님) + 발화동사 — anaphoric 처리"
+    },
+    {
+      "id": "q017",
+      "scene": 8,
+      "line": 1,
+      "text": "무거워서 못 가져가요.",
+      "speaker": "미래",
+      "addressees": ["엄마"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q018",
+      "scene": 8,
+      "line": 3,
+      "text": "그럼 버려?",
+      "speaker": "엄마",
+      "addressees": ["미래"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q019",
+      "scene": 9,
+      "line": 1,
+      "text": "다음 달에 또 와.",
+      "speaker": "정우",
+      "addressees": ["미래"],
+      "quoteType": "explicit"
+    }
+  ]
+}

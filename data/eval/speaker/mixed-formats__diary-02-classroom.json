@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/mixed-formats/diary-02-classroom.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["지우", "준서", "나"],
+  "aliases": {
+    "선생님": "나"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 1,
+      "line": 1,
+      "text": "선생님, 저 이제 어떡해요.",
+      "speaker": "준서",
+      "addressees": ["나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q002",
+      "scene": 3,
+      "line": 1,
+      "text": "선생님, 우리 잘했죠?",
+      "speaker": "지우",
+      "addressees": ["나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 6,
+      "line": 2,
+      "text": "야, 너 없으니까 심심했어.",
+      "speaker": "지우",
+      "addressees": ["준서"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q004",
+      "scene": 11,
+      "line": 2,
+      "text": "내가 신호 줄게. 하나, 둘, 셋에 뛰어.",
+      "speaker": "지우",
+      "addressees": ["준서"],
+      "quoteType": "implicit"
+    }
+  ]
+}

@@ -54,7 +54,8 @@
     "adoption:baseline": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --json data/eval/adoption-baseline.json",
     "adoption:report": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --json data/eval/adoption-latest.json",
     "adoption:webtoon": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --format webtoon --json data/eval/adoption-webtoon-baseline.json",
-    "llm:cost": "tsx --tsconfig tsconfig.scripts.json scripts/measure-llm-cost.ts"
+    "llm:cost": "tsx --tsconfig tsconfig.scripts.json scripts/measure-llm-cost.ts",
+    "speaker:eval": "tsx --tsconfig tsconfig.scripts.json scripts/measure-speaker.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",

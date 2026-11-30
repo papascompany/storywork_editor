@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/mixed-formats/diary-01-night-shift.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["아저씨", "태식", "점장님", "나", "여자애"],
+  "aliases": {
+    "태식이": "태식",
+    "형": "태식",
+    "교복을 입은 여자애": "여자애",
+    "교복 입은 애": "여자애",
+    "학생": "나"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 1,
+      "line": 1,
+      "text": "학생, 이거 진짜 매운 거 맞아?",
+      "speaker": "아저씨",
+      "addressees": ["나"],
+      "quoteType": "anaphoric"
+    },
+    {
+      "id": "q002",
+      "scene": 4,
+      "line": 1,
+      "text": "너도 곧 익숙해져.",
+      "speaker": "태식",
+      "addressees": ["나"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 7,
+      "line": 1,
+      "text": "안녕히 계세요.",
+      "speaker": "여자애",
+      "addressees": ["나"],
+      "quoteType": "anaphoric",
+      "note": "'애가 작게 인사했다' — 이름 없는 묘사어 + 발화성 동사로 anaphoric 판정"
+    },
+    {
+      "id": "q004",
+      "scene": 8,
+      "line": 2,
+      "text": "이건 폐기라서요.",
+      "speaker": "나",
+      "addressees": ["여자애"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 10,
+      "line": 2,
+      "text": "오늘 발주 잊지 말고 꼭 넣어라",
+      "speaker": "점장님",
+      "addressees": ["나"],
+      "quoteType": "explicit",
+      "note": "문자 메시지(대본식 '점장님:' 라벨). 직함 명사라 anaphoric으로 분류, explicit 해석도 가능 / 검수: \"이름:\" 라벨 형식은 전 파일 explicit 으로 통일"
+    },
+    {
+      "id": "q006",
+      "scene": 10,
+      "line": 4,
+      "text": "고마워요, 형.",
+      "speaker": "나",
+      "addressees": ["태식"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 12,
+      "line": 3,
+      "text": "저 다음 주부터 여기 못 와요.",
+      "speaker": "여자애",
+      "addressees": ["나"],
+      "quoteType": "anaphoric"
+    }
+  ]
+}

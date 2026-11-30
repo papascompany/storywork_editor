@@ -329,12 +329,37 @@ export function recordMentions(text: string, registry: CharacterRegistry): void 
   }
 }
 
+/**
+ * 화자 귀속 근거 (SCRIPT-KO-02) — PDNC 의 인용 유형(Explicit/Anaphoric/Implicit)에 맞춘 1층 룰의 근거.
+ *  - explicit    이름 + 발화동사 ("민지가 말했다") 또는 "이름: 대사"
+ *  - anaphoric   대명사 + 발화동사 ("그녀가 물었다") → 최근 언급 인물
+ *  - action      같은 단락 서술의 최근접 인물(행동 귀속) — 암시적
+ *  - alternation 인용 전용 단락의 A-B 교대 보정 — 암시적
+ */
+export type SpeakerAttribution = 'explicit' | 'anaphoric' | 'action' | 'alternation'
+
+/** 귀속 근거별 신뢰도 — 3층(LLM 폴백)이 다시 볼 대상을 고르는 기준 */
+export const ATTRIBUTION_CONFIDENCE: Readonly<Record<SpeakerAttribution, number>> = {
+  explicit: 0.95,
+  anaphoric: 0.7,
+  action: 0.6,
+  alternation: 0.5,
+}
+
 /** 창(window) 텍스트에서 이름+발화동사 귀속 시도 */
-function findSpeakerInWindow(window: string, registry: CharacterRegistry): string | undefined {
+function findSpeakerInWindow(
+  window: string,
+  registry: CharacterRegistry,
+): { speaker: string; attribution: SpeakerAttribution } | undefined {
   const m = NAME_SPEECH_RE.exec(window)
-  if (m && isLikelyName(m[1] ?? '')) return registry.confirmPerson(m[1] ?? '')
+  if (m && isLikelyName(m[1] ?? '')) {
+    return { speaker: registry.confirmPerson(m[1] ?? ''), attribution: 'explicit' }
+  }
   // 대명사 + 발화동사 → 최근 언급 인물
-  if (PRONOUN_SPEECH_RE.test(window)) return registry.mostRecent()
+  if (PRONOUN_SPEECH_RE.test(window)) {
+    const recent = registry.mostRecent()
+    if (recent) return { speaker: recent, attribution: 'anaphoric' }
+  }
   return undefined
 }
 
@@ -370,6 +395,8 @@ function isQuoteOnlyParagraph(para: string, quotes: ExtractedQuote[]): boolean {
 
 export interface AttributedQuote extends ExtractedQuote {
   speaker?: string
+  /** 화자를 정한 근거 — speaker 가 있을 때만 */
+  attribution?: SpeakerAttribution
 }
 
 /**
@@ -400,12 +427,15 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
     recordMentions(preWindow, registry)
 
     // 1) 후행 발화동사  2) 선행 발화동사
-    let speaker =
+    const found =
       findSpeakerInWindow(postWindow, registry) ?? findSpeakerInWindow(preWindow, registry)
+    let speaker = found?.speaker
+    let attribution: SpeakerAttribution | undefined = found?.attribution
 
     // 3) 선행 행동 귀속 (같은 단락 서사 창의 최근접 인물)
     if (!speaker && preWindow.trim().length > 0) {
       speaker = findNearestMention(preWindow, registry)
+      if (speaker) attribution = 'action'
     }
 
     // 4) 인용 전용 단락 + 직전 단락 화자 없음 → 직전 서사의 최근접 인물은
@@ -413,6 +443,7 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
     if (!speaker && quoteOnly && ctx.lastSpeaker) {
       if (ctx.prevSpeaker && ctx.prevSpeaker !== ctx.lastSpeaker) {
         speaker = ctx.prevSpeaker // A-B 교대: 마지막 화자의 상대
+        attribution = 'alternation'
       }
     }
 
@@ -423,7 +454,7 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
       }
     }
 
-    attributed.push({ ...q, speaker })
+    attributed.push(speaker ? { ...q, speaker, attribution } : { ...q, speaker })
     recordMentions(postWindow, registry)
   }
 

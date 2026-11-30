@@ -1,0 +1,279 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/mixed-formats/light-novel-01-crack-in-the-yard.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["하린", "강도훈", "서준"],
+  "aliases": {
+    "서준아": "서준",
+    "김서준": "서준",
+    "강도훈 교관": "강도훈",
+    "교관님": "강도훈",
+    "교관": "강도훈",
+    "검은 코트를 입은 남자": "강도훈"
+  },
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 0,
+      "text": "서준아, 진짜 안 갈 거야?",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 2,
+      "text": "3급이래.",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit",
+      "note": "부가 서술 없음. q003이 서준(어깨 으쓱)이므로 턴테이킹상 하린"
+    },
+    {
+      "id": "q003",
+      "scene": 0,
+      "line": 3,
+      "text": "그럼 우리 학년이랑은 상관없잖아.",
+      "speaker": "서준",
+      "addressees": ["하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 0,
+      "text": "상관없지 않아.",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 3,
+      "text": "야!",
+      "speaker": "서준",
+      "addressees": ["하린"],
+      "quoteType": "anaphoric"
+    },
+    {
+      "id": "q006",
+      "scene": 2,
+      "line": 2,
+      "text": "학생들은 뒤로.",
+      "speaker": "강도훈",
+      "addressees": ["서준", "하린"],
+      "quoteType": "implicit",
+      "note": "'목소리가 낮았다'는 발화 동사 아님. 아직 학생들을 보기 전이라 수신자는 현장 학생 전체로 처리"
+    },
+    {
+      "id": "q007",
+      "scene": 3,
+      "line": 1,
+      "text": "교관님, 저기 안에 사람이 있어요.",
+      "speaker": "하린",
+      "addressees": ["강도훈"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q008",
+      "scene": 3,
+      "line": 3,
+      "text": "몇 명.",
+      "speaker": "강도훈",
+      "addressees": ["하린", "서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q009",
+      "scene": 3,
+      "line": 4,
+      "text": "세 명이요.",
+      "speaker": "하린",
+      "addressees": ["강도훈"],
+      "quoteType": "implicit",
+      "note": "하린/서준 중 불확실. 안에 사람이 있다는 걸 아는 쪽이 하린이라 하린으로 추정"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 5,
+      "text": "급식실 조리사님들이에요.",
+      "speaker": "하린",
+      "addressees": ["강도훈"],
+      "quoteType": "implicit",
+      "note": "q009와 같은 이유로 하린 추정. 서준이 답했을 가능성도 있음"
+    },
+    {
+      "id": "q011",
+      "scene": 4,
+      "line": 0,
+      "text": "3급 판정 낸 놈 누구야.",
+      "speaker": "강도훈",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "혼잣말성 질책, 특정 수신자 없음"
+    },
+    {
+      "id": "q012",
+      "scene": 5,
+      "line": 0,
+      "text": "저게 3급이라고?",
+      "speaker": "하린",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "직전 '하린이 뒷걸음질을 쳤다'로 추정. 서준일 가능성도 있음"
+    },
+    {
+      "id": "q013",
+      "scene": 5,
+      "line": 3,
+      "text": "물러나 있어.",
+      "speaker": "강도훈",
+      "addressees": ["서준", "하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q014",
+      "scene": 6,
+      "line": 0,
+      "text": "서준아!",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q015",
+      "scene": 6,
+      "line": 3,
+      "text": "둘 다 뒤로 빠져.",
+      "speaker": "강도훈",
+      "addressees": ["서준", "하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q016",
+      "scene": 6,
+      "line": 4,
+      "text": "교관님 혼자서는 안 돼요.",
+      "speaker": "하린",
+      "addressees": ["강도훈"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q017",
+      "scene": 7,
+      "line": 0,
+      "text": "그건 내가 판단해.",
+      "speaker": "강도훈",
+      "addressees": ["하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q018",
+      "scene": 10,
+      "line": 1,
+      "text": "괜찮아?",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit",
+      "note": "'하린의 목소리였다'는 발화 동사 절 아님 → implicit"
+    },
+    {
+      "id": "q019",
+      "scene": 10,
+      "line": 2,
+      "text": "야, 정신 차려.",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit",
+      "note": "q018에 이어 하린으로 추정(서술상 들리는 목소리는 하린)"
+    },
+    {
+      "id": "q020",
+      "scene": 10,
+      "line": 5,
+      "text": "3급이 아니었네.",
+      "speaker": "강도훈",
+      "addressees": [],
+      "quoteType": "implicit",
+      "note": "혼잣말에 가까운 감탄. 서준에게 한 말로 볼 여지 있음"
+    },
+    {
+      "id": "q021",
+      "scene": 11,
+      "line": 0,
+      "text": "이름이 뭐야, 학생.",
+      "speaker": "강도훈",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q022",
+      "scene": 11,
+      "line": 1,
+      "text": "김서준입니다.",
+      "speaker": "서준",
+      "addressees": ["강도훈"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q023",
+      "scene": 12,
+      "line": 1,
+      "text": "협회 등록 안 할 거면 학교도 못 다녀.",
+      "speaker": "강도훈",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q024",
+      "scene": 12,
+      "line": 4,
+      "text": "쓸 거야?",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q025",
+      "scene": 12,
+      "line": 5,
+      "text": "모르겠어.",
+      "speaker": "서준",
+      "addressees": ["하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q026",
+      "scene": 12,
+      "line": 6,
+      "text": "거짓말.",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q027",
+      "scene": 13,
+      "line": 1,
+      "text": "같이 갈래?",
+      "speaker": "서준",
+      "addressees": ["하린"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q028",
+      "scene": 13,
+      "line": 4,
+      "text": "진작 그렇게 말했어야지.",
+      "speaker": "하린",
+      "addressees": ["서준"],
+      "quoteType": "implicit"
+    }
+  ]
+}

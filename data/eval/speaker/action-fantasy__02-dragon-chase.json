@@ -1,0 +1,269 @@
+{
+  "v": 1,
+  "schema": "pdnc-subset",
+  "source": "data/eval/scripts/action-fantasy/02-dragon-chase.txt",
+  "annotator": "claude-agent (1차)",
+  "reviewed": false,
+  "characters": ["무진", "하윤", "설란", "녹풍"],
+  "aliases": {},
+  "quotes": [
+    {
+      "id": "q001",
+      "scene": 0,
+      "line": 1,
+      "text": "더 높이!",
+      "speaker": "하윤",
+      "addressees": ["녹풍"],
+      "quoteType": "implicit",
+      "note": "청자 애매: 용(녹풍)에게 내리는 지시로 판단. 무진이 대신 답함"
+    },
+    {
+      "id": "q002",
+      "scene": 0,
+      "line": 2,
+      "text": "이 이상은 숨이 안 붙어!",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q003",
+      "scene": 1,
+      "line": 0,
+      "text": "추격대야?",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q004",
+      "scene": 1,
+      "line": 1,
+      "text": "설란의 부대.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q005",
+      "scene": 1,
+      "line": 2,
+      "text": "깃발이 검은색이야.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q006",
+      "scene": 1,
+      "line": 4,
+      "text": "몇이나 돼?",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q007",
+      "scene": 1,
+      "line": 5,
+      "text": "세 마리. 전부 비룡이야.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q008",
+      "scene": 2,
+      "line": 1,
+      "text": "설란이다.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit",
+      "note": "\"하윤의 목소리가 낮아졌다\"는 발화동사 없는 서술로 보고 implicit"
+    },
+    {
+      "id": "q009",
+      "scene": 2,
+      "line": 3,
+      "text": "하나.",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q010",
+      "scene": 3,
+      "line": 1,
+      "text": "미쳤어?",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit",
+      "note": "청자 애매: 급기동한 하윤 또는 급강하한 설란"
+    },
+    {
+      "id": "q011",
+      "scene": 3,
+      "line": 2,
+      "text": "잡아!",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q012",
+      "scene": 4,
+      "line": 0,
+      "text": "그 용은 원래 내 것이었다.",
+      "speaker": "설란",
+      "addressees": ["하윤"],
+      "quoteType": "explicit",
+      "note": "대본형 \"설란:\" 화자 표기"
+    },
+    {
+      "id": "q013",
+      "scene": 4,
+      "line": 1,
+      "text": "녹풍은 누구의 것도 아니야.",
+      "speaker": "하윤",
+      "addressees": ["설란"],
+      "quoteType": "explicit",
+      "note": "대본형 \"하윤:\" 화자 표기"
+    },
+    {
+      "id": "q014",
+      "scene": 4,
+      "line": 3,
+      "text": "무진, 왼쪽으로 붙어!",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q015",
+      "scene": 4,
+      "line": 4,
+      "text": "알아!",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q016",
+      "scene": 5,
+      "line": 1,
+      "text": "무진!",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q017",
+      "scene": 5,
+      "line": 2,
+      "text": "고삐만 잡고 있어!",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q018",
+      "scene": 6,
+      "line": 1,
+      "text": "떨어져라.",
+      "speaker": "설란",
+      "addressees": ["무진"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q019",
+      "scene": 6,
+      "line": 2,
+      "text": "너부터.",
+      "speaker": "무진",
+      "addressees": ["설란"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q020",
+      "scene": 7,
+      "line": 1,
+      "text": "하윤!",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q021",
+      "scene": 7,
+      "line": 2,
+      "text": "받을게!",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q022",
+      "scene": 8,
+      "line": 1,
+      "text": "그 여자, 안 죽었을 거야.",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "explicit"
+    },
+    {
+      "id": "q023",
+      "scene": 8,
+      "line": 2,
+      "text": "알아.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q024",
+      "scene": 8,
+      "line": 4,
+      "text": "그러니까 더 빨리 가야 해.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q025",
+      "scene": 9,
+      "line": 1,
+      "text": "저기가 관문이야.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit",
+      "note": "\"턱짓했다\"는 발화동사 아님"
+    },
+    {
+      "id": "q026",
+      "scene": 9,
+      "line": 3,
+      "text": "통행증은?",
+      "speaker": "무진",
+      "addressees": ["하윤"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q027",
+      "scene": 9,
+      "line": 4,
+      "text": "없어.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    },
+    {
+      "id": "q028",
+      "scene": 9,
+      "line": 6,
+      "text": "그래서 밤에 온 거야.",
+      "speaker": "하윤",
+      "addressees": ["무진"],
+      "quoteType": "implicit"
+    }
+  ]
+}
