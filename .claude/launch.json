@@ -9,6 +9,28 @@
       "autoPort": true
     },
     {
+      "name": "web-prod-dummy",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-visual-regression-dummy",
+        "SUPABASE_SERVICE_ROLE_KEY=ci-visual-regression-dummy",
+        "DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci",
+        "DIRECT_URL=postgresql://ci:ci@127.0.0.1:5432/ci",
+        "CRON_SECRET=ci-visual-regression-dummy",
+        "ADMIN_JWT_SECRET=ci-visual-regression-dummy-secret-32chars",
+        "pnpm",
+        "--filter",
+        "@storywork/web",
+        "exec",
+        "next",
+        "start",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
+    },
+    {
       "name": "admin",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@storywork/admin", "exec", "next", "dev"],

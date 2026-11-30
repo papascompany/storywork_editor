@@ -7,7 +7,8 @@
 
 로컬 모노레포로 복귀. **M9-01 Lighthouse 회귀 게이트(PR #27)** + **Anthropic API 키 등록**(로컬 3곳 + Vercel prod) +
 **CONTI-01 장면 메타(PR #29)** + **AI-ACT-03 프롬프트 캐싱 실적용·분석비 실측(PR #31·#32)** — 대본 1건당 평균 **$0.0206** +
-**SCRIPT-KO-02 화자·청자 평가셋 + Claude 폴백(PR #34·#35)** — 화자 정확도 61.4% → **89.5%**.
+**SCRIPT-KO-02 화자·청자 평가셋 + Claude 폴백(PR #34·#35)** — 화자 정확도 61.4% → **89.5%** +
+**PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99(`/login` 75→99).
 prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.67 만 사용).
 
 ## 1. 완료
@@ -73,12 +74,18 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 코드 1,289줄이라 PR 2개로 분할(1,000줄 규칙). 테스트로 청자 필터 버그 1건 발견·수정
 - ⚠ 평가셋도 Claude 계열 라벨 → 같은 계열 판단이 겹쳐 점수가 높게 나왔을 수 있음. light-novel 69~71% 가 약점
 
+### ⑦ PERF-WEB-05 Lighthouse 90 달성
+- 원인 ① Pretendard 원본 2.0MB 한 파일 → 시뮬레이션 4G 에서 폰트 교체 시점이 LCP(12.7s) ② 로그인 폼이 `useSearchParams` 로 클라이언트 렌더 전환 → 정적 HTML 에 폼 없음
+- 수정: 폰트 4단 조각(`scripts/split-pretendard-web.py`, 화면 문구 168KB 만 먼저) · `?next=` 는 제출 시 읽기(`lib/safe-next-path.ts`)
+- 결과: 공개 6페이지 perf 전부 99, `/login` LCP 0.91s. 예산 하한 갱신. 편집기 캔버스는 원본 폰트 그대로
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
 |---|---|---|
 | 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 실측 1건당 장면 메타 ≈ $0.021 + 화자 폴백 ≈ $0.014 = **≈ $0.035**. 켜는 법: Vercel prod env 추가 후 재배포 |
 | 1-c | **화자 평가셋 휴먼 검수** | `data/eval/speaker/*.json` 277개 — 확인 후 `reviewed:true`. 그 전 정확도 수치는 잠정 |
+| 1-a | **모델 교체 시 코드 대응 필요** | Haiku 5.5·Sonnet 5.5 는 `temperature: 0` 을 400 으로 거부 → 지금 코드로 바꾸면 LLM 호출이 전부 실패하고 룰 결과로 떨어진다. `temperature` 제거(+ 결정론은 파일 캐시로) 후 비교 측정 |
 | 1-b | **모델 교체 결정** | `claude-sonnet-5-5`(단가 2/10, 캐시읽기 0.1) — 먼저 `pnpm llm:cost -- --live --limit 21 --model claude-sonnet-5-5` 로 비교(≈ $0.3). 교체는 `STORYWORK_LLM_MODEL` env |
 | 2 | 웹툰 프리셋 시드 | `set -a; source .env.local; set +a; pnpm tsx scripts/seed-formats.ts` — prod DB 쓰기, 없는 행만 생성. **프리셋은 `isActive:false` 로 들어가 웹툰 모드를 열지 않음** |
 | 3 | PERF-ADMIN-03 인증 저장 | `pnpm perf:admin:save-auth --env prod` (headed 브라우저 로그인) |
@@ -91,14 +98,15 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
 - ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
 - 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure`) · ContiBoard 샷 라벨 UI(`/ui-spec`)
-- 🟢 **PERF-WEB-05** `/login` LCP · `/` TBT → 90 달성 시 `pnpm lighthouse:baseline` 으로 하한 상향
+- ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - 🟢 **M9-04** 부하/벤치
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
 
 ## 4. 환경/함정 노트 (신규 ★)
 
 - ★ **로컬 포트 3000 은 다른 프로젝트(Storige vite)가 쓰고 있을 수 있다** — apps/web `start` 는 `--port 3000`
-  하드코딩이라 PORT env 무시. 로컬 검증은 `pnpm --filter @storywork/web exec next start --port 3100`.
+  하드코딩이라 PORT env 무시. 로컬 prod 검증은 preview 구성 `web-prod-dummy`(더미 env · 3100, `.claude/launch.json`).
+  단 `scripts/visual-regression.ts` 는 3000 고정이라 로컬 시각 회귀는 3000 이 비어 있어야 한다
   남의 프로세스는 건드리지 말 것(첫 시도의 HTTP 200 은 Storige 서버였음)
 - ★ **web 단독 빌드 전 전체 `pnpm build`** — editor-export dist 가 오래되면 `createStoreZip` 누락으로 빌드 실패
 - ★ **`pnpm add` 는 lockfile 을 재해석해 무관한 의존성을 올린다** — 루트 devDep 추가 후 zod 가 올라갔다.
@@ -108,4 +116,6 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ★ 클립보드로 키를 붙일 때 다른 텍스트가 들어간 전례 — 등록 명령은 `sk-ant-` 접두 검사 후 쓰기
 - ★ **Claude Code 세션 env 의 `ANTHROPIC_BASE_URL` 은 `/v1` 이 없다** — `@ai-sdk/anthropic` 은 이 변수를 기본 baseURL 로
   읽고 `/v1` 을 기대해 404. `pnpm llm:cost` 는 무시하도록 처리됨. 다른 경로에서 로컬 실호출할 때는 `unset ANTHROPIC_BASE_URL`
+- ★ **화면 폰트는 조각(unicode-range)** — 화면 문구를 크게 바꾸면 `python3 scripts/split-pretendard-web.py` 재실행.
+  렌더 중 `useSearchParams()` 는 페이지를 클라이언트 렌더로 넘긴다(정적 HTML 에서 내용이 빠짐) — 이벤트 시점에 읽을 것
 - ★ **라이브 LLM 측정은 과금** — `pnpm llm:cost` 는 `--live` 없이는 호출하지 않는다. 실행 전 대표 승인
