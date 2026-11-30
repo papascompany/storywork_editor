@@ -1,12 +1,13 @@
-# 세션 핸드오프 — 2026-11-24 ~ 11-28 (로컬 세션 복귀)
+# 세션 핸드오프 — 2026-11-24 ~ 11-29 (로컬 세션 복귀)
 
 > 이전: [SESSION_HANDOFF_2026-11-16.md](SESSION_HANDOFF_2026-11-16.md) (PR #1~#25 · 클라우드 세션) ·
 > 누적 함정: [SESSION_HANDOFF_2026-08-08.md](SESSION_HANDOFF_2026-08-08.md) §5
 
 ## 0. 한 줄 상태
 
-로컬 모노레포로 복귀. **M9-01 Lighthouse 회귀 게이트(PR #27)** + **Anthropic API 키 등록** + **CONTI-01 장면 메타(PR #29)**
-(로컬 3곳 + Vercel prod). LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 아직 호출·과금 없음.
+로컬 모노레포로 복귀. **M9-01 Lighthouse 회귀 게이트(PR #27)** + **Anthropic API 키 등록**(로컬 3곳 + Vercel prod) +
+**CONTI-01 장면 메타(PR #29)** + **AI-ACT-03 프롬프트 캐싱 실적용·분석비 실측(PR #31·#32)** — 대본 1건당 평균 **$0.0206**.
+prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.46 만 사용).
 
 ## 1. 완료
 
@@ -47,13 +48,26 @@
   기존 구조였다면 LLM 활성 시 미리보기 1회 + 확정 4회(미사용 분석 대안 3회 포함) 호출이었다 → `maxAlternatives` 0
 - 마법사 `llmEnabled:false` 하드코딩 제거 — env 가 결정
 - **제외**: Inngest 비동기(prod Inngest 키 없음 = 휴먼 게이트) · ContiBoard 샷 라벨 UI(UI SOP 대상)
-- **미검증**: 실제 LLM 호출 품질 — `STORYWORK_LLM` 꺼짐. 모델 `claude-sonnet-4-6` 제공 중만 확인(최신 `claude-sonnet-5-5` 존재)
+- **미검증 → ⑤에서 일부 검증**: 로컬 실호출에서 cameraAngle 217/217 부여·분포 확인. page-split R2~R4 발화 빈도와 배치 품질 영향은 미측정
+
+### ⑤ AI-ACT-03 프롬프트 캐싱 실적용 + 분석비 실측 — [#31](https://github.com/papascompany/storywork_editor/pull/31) · [#32](https://github.com/papascompany/storywork_editor/pull/32)
+- **발견**: `enhance.ts` 주석은 프롬프트 캐싱을 적용했다고 했지만 요청에 `cacheControl` 이 없었다 →
+  시스템 프롬프트를 system 메시지 + `cacheControl: ephemeral` 로 전송(`allowSystemInMessages: true` 로 경고 끔)
+- 묶음별 usage 합산 → `AnalyzeResult.llmUsage` · `llm/cost.ts` 단가표(sonnet-4-6 / 5 / 5-5) · `llmUsageMeta`
+- prod 기록: analyze · full-pipeline 라우트가 LLM 호출 시 `SceneDoc.meta.llmUsage`·`llmCostUsd` 와 로그에 남김
+- 모델 스위치 `STORYWORK_LLM_MODEL` env(기본 `claude-sonnet-4-6`, 비기본 모델은 파일 캐시 키 분리)
+- 측정 스크립트 `pnpm llm:cost` — 기본 dry-run(호출 없음), `--live` 일 때만 과금, `--model` 로 모델 비교
+- **실측(대표 승인, 코퍼스 21편/217장면, 대본당 호출 1회)**: 1건당 평균 $0.0206 · 중앙 $0.0201 · 최대 $0.0271.
+  캐시 접두 1,820 토큰(최소 1,024 초과)이 매 호출 적중 — 같은 대본 $0.0251(콜드) → $0.0188(웜).
+  1,000건 ≈ $21, 월 한도 $50 ≈ 2,400건. cameraAngle medium 105 · wide 68 · closeup 42 · low-angle 2.
+  리포트 `data/eval/llm-cost-baseline.json`
 
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
 |---|---|---|
-| 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 켜면 CONTI-01 실호출 품질부터 확인. 모델 교체(`claude-sonnet-5-5`) 여부도 함께 |
+| 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 실측 1건당 ≈ $0.02. 켜는 법: Vercel prod env 추가 후 재배포 |
+| 1-b | **모델 교체 결정** | `claude-sonnet-5-5`(단가 2/10, 캐시읽기 0.1) — 먼저 `pnpm llm:cost -- --live --limit 21 --model claude-sonnet-5-5` 로 비교(≈ $0.3). 교체는 `STORYWORK_LLM_MODEL` env |
 | 2 | 웹툰 프리셋 시드 | `set -a; source .env.local; set +a; pnpm tsx scripts/seed-formats.ts` — prod DB 쓰기, 없는 행만 생성. **프리셋은 `isActive:false` 로 들어가 웹툰 모드를 열지 않음** |
 | 3 | PERF-ADMIN-03 인증 저장 | `pnpm perf:admin:save-auth --env prod` (headed 브라우저 로그인) |
 | 4 | prod 한글 PDF 육안 확인 | 편집기에서 publish 1회 |
@@ -62,9 +76,9 @@
 
 ## 3. 다음 코드 큐
 
-- ✅ ~~CONTI-01~~ (PR #29)
-- 🟢 **AI-ACT-03 → SCRIPT-KO-02** — 키 등록으로 착수 가능(실호출 검증은 1번 결정 후)
-- 🚦 CONTI-01 실호출 측정(코퍼스 몇 편 cameraAngle 분포·R2~R4 발화) — 1번 결정 후
+- ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
+- 🟢 **SCRIPT-KO-02** 한국어 화자·청자 평가셋 + Claude 폴백 계층 — 키 등록 완료로 착수 가능
+- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure`) · ContiBoard 샷 라벨 UI(`/ui-spec`)
 - 🟢 **PERF-WEB-05** `/login` LCP · `/` TBT → 90 달성 시 `pnpm lighthouse:baseline` 으로 하한 상향
 - 🟢 **M9-04** 부하/벤치
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
@@ -80,3 +94,6 @@
 - ★ **Lighthouse performance 는 공용 러너에서 ±25 흔들린다** — 정밀 추적은 로컬 실측(PERF-WEB-05)으로
 - ★ 셸은 zsh — `PIPESTATUS` 없음, `--include=*.ts` 는 따옴표 필요
 - ★ 클립보드로 키를 붙일 때 다른 텍스트가 들어간 전례 — 등록 명령은 `sk-ant-` 접두 검사 후 쓰기
+- ★ **Claude Code 세션 env 의 `ANTHROPIC_BASE_URL` 은 `/v1` 이 없다** — `@ai-sdk/anthropic` 은 이 변수를 기본 baseURL 로
+  읽고 `/v1` 을 기대해 404. `pnpm llm:cost` 는 무시하도록 처리됨. 다른 경로에서 로컬 실호출할 때는 `unset ANTHROPIC_BASE_URL`
+- ★ **라이브 LLM 측정은 과금** — `pnpm llm:cost` 는 `--live` 없이는 호출하지 않는다. 실행 전 대표 승인

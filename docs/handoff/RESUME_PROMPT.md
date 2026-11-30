@@ -1,4 +1,4 @@
-# 새 세션 시작 프롬프트 (2026-11-28 갱신 — PR #1~#29 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 반영)
+# 새 세션 시작 프롬프트 (2026-11-30 갱신 — PR #1~#32 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 · AI-ACT-03 반영)
 
 > 새 Claude Code 세션을 열 때 **"🚀 프롬프트" 섹션부터 끝까지 그대로 복사 붙여넣기** 하세요.
 > 이 파일은 세션 마무리 때마다 갱신됩니다 — 상단 날짜로 최신 여부 확인.
@@ -35,10 +35,15 @@
    - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-11-28 · PR #1~#29 머지 시점)
+### ✅ 현재 상태 (2026-11-29 · PR #1~#32 머지 시점)
+
+- **AI-ACT-03 분석비 실측(PR #31·#32)** — 프롬프트 캐싱 실적용(주석만 있고 코드엔 없었음) · 사용량·분석비를
+  `SceneDoc.meta.llmUsage`·`llmCostUsd` 에 기록 · `pnpm llm:cost`(기본 dry-run, `--live` 만 과금) · 모델 스위치
+  `STORYWORK_LLM_MODEL`. **실측: 대본 1건당 평균 $0.0206**(코퍼스 21편, sonnet-4-6, 캐시 매 호출 적중) — `data/eval/llm-cost-baseline.json`
 
 - **CONTI-01 장면 메타(PR #29)** — LLM 컨텍스트 확대 · view · 샷사이즈 규칙 · 묶음 병렬+타임아웃 ·
-  `SceneDoc.meta.sceneMeta` 영속화 · 콘티 힌트로 확정 단계 LLM 재호출 차단. **`STORYWORK_LLM` 꺼짐 → 실호출 미검증**
+  `SceneDoc.meta.sceneMeta` 영속화 · 콘티 힌트로 확정 단계 LLM 재호출 차단. 로컬 실호출로 cameraAngle 217/217 부여 확인
+  (prod 는 `STORYWORK_LLM` 꺼짐)
 
 - **M9-01 Lighthouse 회귀 게이트(PR #27)** — CI 에서 공개 6페이지 하한 검사. perf 는 러너 노이즈로 거친 하한
   (min(baseline,90)−25, 3회 중간값). 점수를 올리면 `pnpm lighthouse:baseline` 으로 예산 갱신 커밋
@@ -65,7 +70,8 @@
 ### 🔴 대표님 액션 — 세션 시작 시 진행 여부부터 물을 것
 
 1. ~~AI 키 등록~~ — ✅ 2026-11-28 `ANTHROPIC_API_KEY` 등록 완료
-2. **`STORYWORK_LLM=1` 켜기 결정** — = 과금 시작(워크스페이스 한도 $50). 모델 교체(`claude-sonnet-4-6` → `5-5`) 여부도
+2. **`STORYWORK_LLM=1` 켜기 결정** — = 과금 시작(워크스페이스 한도 $50, 실측 1건당 ≈ $0.02 → 월 ≈ 2,400건).
+   모델 교체(`claude-sonnet-4-6` → `5-5`)는 `pnpm llm:cost -- --live --limit 21 --model claude-sonnet-5-5`(≈ $0.3) 비교 후 `STORYWORK_LLM_MODEL` 로
 3. **PERF-ADMIN-03 인증 저장** — `pnpm perf:admin:save-auth --env prod` (비번은 어시 취급 불가)
 4. **prod 한글 PDF 육안 확인** — 편집기에서 publish 1회
 5. **웹툰 프리셋 시드 재실행** — prod DB 쓰기(없는 행만 생성). 프리셋은 `isActive:false` 로 들어감 → 개방은 6번:
@@ -82,11 +88,11 @@
 
 ### 🎯 다음 코드 큐 — 키 없이 바로 착수 가능
 
-- 🟢 **AI-ACT-03** → **SCRIPT-KO-02** — 키 등록 완료로 착수 가능(실호출은 `STORYWORK_LLM` 결정 후)
-- 🚦 CONTI-01 실호출 측정 · ContiBoard 샷 라벨 UI(`/ui-spec`) · Inngest 비동기(키 필요) — CONTI-01 후속
+- 🟢 **SCRIPT-KO-02** 한국어 화자·청자 평가셋 + Claude 폴백 계층 — 키 등록 완료로 착수 가능(라이브 호출 측정은 승인 후)
+- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정 · ContiBoard 샷 라벨 UI(`/ui-spec`) · 🚦 Inngest 비동기(키 필요)
 - 🟢 **PERF-WEB-05** `/login` LCP 12.7s · `/` TBT 493ms → 90 달성 시 `pnpm lighthouse:baseline`
 - 🟢 **M9-04** 부하/벤치(동시 편집 100)
-- ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28)
+- ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28) · ~~AI-ACT-03~~ (PR #31·#32, 11-29)
 - ✅ ~~키보드 잔여(모달 포커스 · RightPanel 탭)~~ — 11-19 PR #23 · #24
 - ✅ `.nvmrc` v25 → v24 (운영 Vercel 24.x 와 일치, 2026-11-17). `engines.node: >=20.0.0` 고정 여부는 별도 검토
 - 🟢 플랫폼별 웹툰 분할 높이 프리셋 — 규격 확인 후 `maxSliceHeightPx` 메뉴 노출
@@ -99,7 +105,8 @@
 - GitHub: `papascompany/storywork_editor` (PUBLIC, main). push = Vercel prod 자동배포
 - Supabase prod: `wjpyeqckuxyfeytuzgon` — 다른 계정이라 MCP 접근 불가. **로컬 `.env.local` 이 prod DB 를 가리킴**(스크립트 실행 주의)
 - 마이그레이션 이원화: 앱 스키마 `prisma/migrations/` · RLS/트리거 `supabase/migrations/`
-- AI 키: `ANTHROPIC_API_KEY` 등록(11-28) · VOYAGE/OPENAI 미등록 — 검색은 mock 임베딩, LLM 경로는 `STORYWORK_LLM=1` 스위치(꺼짐)
+- AI 키: `ANTHROPIC_API_KEY` 등록(11-28) · VOYAGE/OPENAI 미등록 — 검색은 mock 임베딩, LLM 경로는 `STORYWORK_LLM=1` 스위치(꺼짐),
+  모델은 `STORYWORK_LLM_MODEL`(기본 `claude-sonnet-4-6`)
 - 포즈 자산: `data/poses/raw/` 1,260 PNG(gitignored) + 25점 사이드카 1,058건(커밋됨) — 수치 정본 ADR-0019
 - PDF 폰트: `packages/pdf-engine/assets/fonts/PretendardVariable.ttf` 커밋됨 — cwd 자동 발견, env 불필요
 - 평가 자산: `data/eval/scripts/` 21편/217장면 + `data/eval/adoption-*.json`
@@ -118,6 +125,9 @@ pnpm turbo run typecheck lint test --concurrency=1
 pnpm adoption:measure
 # 웹툰(690px) 판형 + 화면 스크롤 품질 → data/eval/adoption-webtoon-baseline.json
 pnpm adoption:webtoon
+# LLM 분석비 측정 — 기본 dry-run(호출 없음). --live 는 과금(21편 ≈ $0.43) → 대표 승인 후
+pnpm llm:cost
+pnpm llm:cost -- --live --limit 21 --json data/eval/llm-cost-latest.json
 # 키보드 E2E 로컬 실행 (web 을 더미 Supabase URL 로 빌드·기동한 뒤 — CI 시각 회귀 단계와 동일 조건)
 #   env 값은 .github/workflows/ci.yml "Set dummy env for visual regression" 7개를 셸에 export 한 뒤
 #   pnpm --filter @storywork/web build && pnpm --filter @storywork/web start  (셸 env 가 .env.local 보다 우선)
@@ -132,6 +142,9 @@ bash scripts/ci-watch.sh
 - **`pnpm add` 는 lockfile 을 재해석해 무관한 의존성을 올린다** — 추가 후 `git diff pnpm-lock.yaml` 확인(zod 상향 전례)
 - **web 단독 빌드 전 전체 `pnpm build`** — 패키지 dist 가 오래되면 export 누락으로 실패
 - **Lighthouse perf 는 공용 러너에서 ±25 흔들린다** — CI 게이트는 큰 퇴보만, 정밀 측정은 로컬
+- **Claude Code 세션 env 의 `ANTHROPIC_BASE_URL` 에는 `/v1` 이 없다** — `@ai-sdk/anthropic` 이 404. `pnpm llm:cost` 는 처리됨,
+  그 외 로컬 실호출은 `unset ANTHROPIC_BASE_URL` 후
+- **"적용했다"는 주석을 믿지 말 것** — 프롬프트 캐싱이 주석에만 있고 요청엔 없었다(AI-ACT-03). 측정값(usage)으로 확인
 
 - **"보존" 지표는 대사만 센다** — 서술 손실 버그 2건이 수개월간 안 잡혔다. 파서를 바꿀 때는
   원문 글자 대비 보존율을 직접 확인할 것
@@ -177,6 +190,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **AI-ACT-03**(웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 CONTI-01 실호출 측정 먼저).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **SCRIPT-KO-02**(웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
