@@ -1,0 +1,410 @@
+{
+  "mode": "rule+llm",
+  "measuredAt": "2026-11-30T03:18:43.953Z",
+  "files": 15,
+  "speaker": {
+    "total": 277,
+    "attributed": 277,
+    "correct": 248,
+    "accuracy": 0.8953068592057761,
+    "precision": 0.8953068592057761,
+    "byQuoteType": {
+      "explicit": {
+        "total": 94,
+        "attributed": 94,
+        "correct": 94
+      },
+      "implicit": {
+        "total": 154,
+        "attributed": 154,
+        "correct": 128
+      },
+      "anaphoric": {
+        "total": 29,
+        "attributed": 29,
+        "correct": 26
+      }
+    },
+    "bySource": {
+      "explicit": {
+        "total": 118,
+        "attributed": 118,
+        "correct": 106
+      },
+      "llm": {
+        "total": 143,
+        "attributed": 143,
+        "correct": 127
+      },
+      "anaphoric": {
+        "total": 16,
+        "attributed": 16,
+        "correct": 15
+      }
+    }
+  },
+  "addressee": {
+    "total": 277,
+    "exact": 204,
+    "precision": 0.7709677419354839,
+    "recall": 0.8184931506849316,
+    "f1": 0.7940199335548174
+  },
+  "unlabeled": 0,
+  "llmCostUsd": 0.213248,
+  "perFile": [
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "total": 27,
+      "correct": 24,
+      "attributed": 27
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "total": 28,
+      "correct": 26,
+      "attributed": 28
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "total": 16,
+      "correct": 14,
+      "attributed": 16
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "total": 15,
+      "correct": 13,
+      "attributed": 15
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "total": 27,
+      "correct": 25,
+      "attributed": 27
+    },
+    {
+      "file": "daily-novel__01-school-seat.json",
+      "total": 18,
+      "correct": 18,
+      "attributed": 18
+    },
+    {
+      "file": "daily-novel__02-office-overtime.json",
+      "total": 24,
+      "correct": 24,
+      "attributed": 24
+    },
+    {
+      "file": "daily-novel__03-family-boxes.json",
+      "total": 19,
+      "correct": 19,
+      "attributed": 19
+    },
+    {
+      "file": "daily-novel__04-bookshop-rain.json",
+      "total": 21,
+      "correct": 21,
+      "attributed": 21
+    },
+    {
+      "file": "daily-novel__05-laundromat-tuesday.json",
+      "total": 13,
+      "correct": 13,
+      "attributed": 13
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "total": 7,
+      "correct": 6,
+      "attributed": 7
+    },
+    {
+      "file": "mixed-formats__diary-02-classroom.json",
+      "total": 4,
+      "correct": 4,
+      "attributed": 4
+    },
+    {
+      "file": "mixed-formats__essay-01-laundry-corner.json",
+      "total": 1,
+      "correct": 1,
+      "attributed": 1
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "total": 28,
+      "correct": 20,
+      "attributed": 28
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "total": 29,
+      "correct": 20,
+      "attributed": 29
+    }
+  ],
+  "misses": [
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q002",
+      "text": "불꽃 방벽.",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": "리안",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q017",
+      "text": "열쇠는 어디 있지?",
+      "quoteType": "implicit",
+      "gold": "리안",
+      "predicted": "카일",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__01-tower-siege.json",
+      "id": "q019",
+      "text": "없어.",
+      "quoteType": "implicit",
+      "gold": "세라",
+      "predicted": "리안",
+      "source": "llm"
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q019",
+      "text": "너부터.",
+      "quoteType": "implicit",
+      "gold": "무진",
+      "predicted": "설란",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__02-dragon-chase.json",
+      "id": "q023",
+      "text": "알아.",
+      "quoteType": "implicit",
+      "gold": "하윤",
+      "predicted": "무진",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q010",
+      "text": "사람 것이었던 적이 없다.",
+      "quoteType": "implicit",
+      "gold": "석운",
+      "predicted": "유나",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__03-ruin-gate.json",
+      "id": "q011",
+      "text": "그걸 어디서 났습니까.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "석운",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "id": "q002",
+      "text": "강우를 불러.",
+      "quoteType": "implicit",
+      "gold": "서린",
+      "predicted": "사내",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__04-blade-oath.json",
+      "id": "q004",
+      "text": "왜 죽였어.",
+      "quoteType": "anaphoric",
+      "gold": "서린",
+      "predicted": "강우",
+      "source": "anaphoric"
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q015",
+      "text": "내가 앞. 이레는 뒤.",
+      "quoteType": "implicit",
+      "gold": "한별",
+      "predicted": "무겸",
+      "source": "explicit"
+    },
+    {
+      "file": "action-fantasy__05-frost-wall.json",
+      "id": "q019",
+      "text": "쓸 수 있어.",
+      "quoteType": "implicit",
+      "gold": "한별",
+      "predicted": "무겸",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__diary-01-night-shift.json",
+      "id": "q003",
+      "text": "안녕히 계세요.",
+      "quoteType": "anaphoric",
+      "gold": "여자애",
+      "predicted": "교복 입은 여자애",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q002",
+      "text": "3급이래.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q003",
+      "text": "그럼 우리 학년이랑은 상관없잖아.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "하린",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q004",
+      "text": "상관없지 않아.",
+      "quoteType": "implicit",
+      "gold": "하린",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q005",
+      "text": "야!",
+      "quoteType": "anaphoric",
+      "gold": "서준",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q017",
+      "text": "그건 내가 판단해.",
+      "quoteType": "implicit",
+      "gold": "강도훈",
+      "predicted": "하린",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q022",
+      "text": "김서준입니다.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q025",
+      "text": "모르겠어.",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-01-crack-in-the-yard.json",
+      "id": "q027",
+      "text": "같이 갈래?",
+      "quoteType": "implicit",
+      "gold": "서준",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q002",
+      "text": "안 배고파.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q005",
+      "text": "여긴 표시가 없는데.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q008",
+      "text": "위험해.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q013",
+      "text": "둘에 뛰자.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q019",
+      "text": "충분해.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q022",
+      "text": "9층에서 멈추라고.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q024",
+      "text": "멈추지 말라고도 쓰여 있어.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q027",
+      "text": "지도에는 그렇게 돼 있어.",
+      "quoteType": "implicit",
+      "gold": "세리",
+      "predicted": "카일",
+      "source": "explicit"
+    },
+    {
+      "file": "mixed-formats__light-novel-02-ninth-floor.json",
+      "id": "q029",
+      "text": "내려가자.",
+      "quoteType": "implicit",
+      "gold": "도현",
+      "predicted": "나",
+      "source": "llm"
+    }
+  ]
+}
