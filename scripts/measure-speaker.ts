@@ -10,6 +10,7 @@
  *   pnpm speaker:eval                  # 1층 룰만 채점 (키·과금 없음, 결정론)
  *   pnpm speaker:eval -- --verbose     # 틀린 인용 상세
  *   pnpm speaker:eval -- --live        # 3층 Claude 폴백 포함 채점 (과금 — 대표 승인 후)
+ *   pnpm speaker:eval -- --live --model claude-haiku-5-5   # 화자 폴백 모델 비교
  *                                      #   화자 폴백만 호출한다(메타 보강 호출은 화자 판정과 무관해 생략)
  *   pnpm speaker:eval -- --json data/eval/speaker-baseline.json
  *   pnpm speaker:eval -- --init        # 평가셋 골격 생성(빈 라벨, 기존 파일은 덮어쓰지 않음)
@@ -80,6 +81,7 @@ function argValue(name: string): string | undefined {
 const live = process.argv.includes('--live')
 const init = process.argv.includes('--init')
 const verbose = process.argv.includes('--verbose')
+const modelArg = argValue('--model')
 const jsonOut = argValue('--json')
 
 // ─────────────────────────────────────────────
@@ -243,6 +245,7 @@ async function runScore(): Promise<void> {
   const misses: Miss[] = []
   const perFile: Array<{ file: string; total: number; correct: number; attributed: number }> = []
   let costUsd = 0
+  let usedModel = ''
 
   for (const gf of goldFiles) {
     const gold = JSON.parse(fs.readFileSync(path.join(GOLD_DIR, gf), 'utf-8')) as GoldFile
@@ -250,7 +253,11 @@ async function runScore(): Promise<void> {
     let result = await analyze(text, { seed: 0, maxAlternatives: 0, llmEnabled: false })
     if (live) {
       // 파이프라인(analyze.ts)과 같은 함수 — 1층 결과 위에 3층 패치를 얹는다
-      const spk = await refineSpeakersWithLLM(text, result.scenes, result.characters, { seed: 0 })
+      const spk = await refineSpeakersWithLLM(text, result.scenes, result.characters, {
+        seed: 0,
+        ...(modelArg !== undefined && { modelId: modelArg }),
+      })
+      usedModel = spk.modelId
       result = { ...result, scenes: applySpeakerPatches(result.scenes, spk.patches) }
       if (spk.llmUsage) costUsd += estimateLlmCostUsd(spk.llmUsage, spk.modelId) ?? 0
     }
@@ -348,7 +355,7 @@ async function runScore(): Promise<void> {
   }
   console.log(`청자 완전일치 ${pct(addrExact, addrTotal)} · 청자 F1 ${(addrF1 * 100).toFixed(1)}%`)
   if (unlabeled > 0) console.log(`라벨 없음(채점 제외) ${unlabeled}건`)
-  if (live) console.log(`LLM 비용 $${costUsd.toFixed(4)}`)
+  if (live) console.log(`모델 ${usedModel} · LLM 비용 $${costUsd.toFixed(4)}`)
 
   if (verbose) {
     console.log('\n── 틀린 인용 ──')
@@ -381,7 +388,7 @@ async function runScore(): Promise<void> {
         f1: addrF1,
       },
       unlabeled,
-      ...(live && { llmCostUsd: Math.round(costUsd * 1e6) / 1e6 }),
+      ...(live && { model: usedModel, llmCostUsd: Math.round(costUsd * 1e6) / 1e6 }),
       perFile,
       misses,
     }

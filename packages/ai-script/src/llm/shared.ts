@@ -19,6 +19,15 @@ export function resolveLlmModelId(opt?: string): string {
   return opt || process.env['STORYWORK_LLM_MODEL'] || DEFAULT_LLM_MODEL_ID
 }
 
+/**
+ * 샘플링 파라미터 — 받는 모델에만 `temperature: 0` 을 보낸다.
+ * Claude 5 세대(Haiku 5.5 · Sonnet 5/5.5 · Opus 5/5.5 · Fable 등)는 기본값이 아닌 temperature 를 400 으로 거부한다.
+ * 그 모델들에선 같은 입력 → 같은 출력을 파일 캐시(STORYWORK_LLM_CACHE=1)로만 보장한다(CLAUDE.md §5.1).
+ */
+export function samplingOptions(modelId: string): { temperature?: number } {
+  return /^claude-(?:3|sonnet-4|opus-4|haiku-4)/.test(modelId) ? { temperature: 0 } : {}
+}
+
 /** 캐시 키의 모델 부분 — 기본 모델은 기존 키 형식 유지(커밋된 캐시 호환), 다른 모델은 섞어 분리 */
 export function cacheModelPart(modelId: string): string {
   return modelId === DEFAULT_LLM_MODEL_ID ? '' : `:${modelId}`

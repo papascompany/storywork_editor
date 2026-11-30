@@ -22,6 +22,8 @@ export const LLM_PRICING: Readonly<Record<string, LlmPricing>> = {
   'claude-sonnet-4-6': { input: 3, output: 15, cacheWrite: 3.75, cacheRead: 0.3 },
   'claude-sonnet-5': { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.2 },
   'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+  // 프롬프트 100K 토큰 이하 단가(넘으면 5배) — 대본 분석 프롬프트는 이 범위 안이다
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
 }
 
 export const EMPTY_LLM_USAGE: Readonly<LlmUsage> = {

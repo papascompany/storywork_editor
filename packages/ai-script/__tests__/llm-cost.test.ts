@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { estimateLlmCostUsd, totalLlmUsage } from '../src/llm/cost.js'
 import { toLlmUsage } from '../src/llm/enhance.js'
+import { samplingOptions } from '../src/llm/shared.js'
 import type { AnalyzeResult, LlmUsage } from '../src/types.js'
 
 const usage: LlmUsage = {
@@ -23,6 +24,10 @@ describe('estimateLlmCostUsd', () => {
 
   it('claude-sonnet-5-5 — 캐시 읽기 0.1', () => {
     expect(estimateLlmCostUsd(usage, 'claude-sonnet-5-5')).toBe(14.6)
+  })
+
+  it('claude-haiku-5-5 — 입력 0.1 · 캐시읽기 0.01 · 캐시쓰기 0.125 · 출력 0.5', () => {
+    expect(estimateLlmCostUsd(usage, 'claude-haiku-5-5')).toBe(0.735)
   })
 
   it('단가표에 없는 모델은 null', () => {
@@ -103,5 +108,25 @@ describe('totalLlmUsage', () => {
       cacheWriteTokens: 0,
       outputTokens: 6,
     })
+  })
+})
+
+describe('samplingOptions — 모델별 temperature', () => {
+  it('샘플링을 받는 이전 세대는 temperature 0', () => {
+    for (const id of ['claude-sonnet-4-6', 'claude-opus-4-6', 'claude-haiku-4-5']) {
+      expect(samplingOptions(id)).toEqual({ temperature: 0 })
+    }
+  })
+
+  it('Claude 5 세대는 보내지 않는다 (400 방지)', () => {
+    for (const id of [
+      'claude-haiku-5-5',
+      'claude-sonnet-5-5',
+      'claude-sonnet-5',
+      'claude-opus-5-5',
+      'claude-fable-5-2',
+    ]) {
+      expect(samplingOptions(id)).toEqual({})
+    }
   })
 })

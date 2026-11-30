@@ -28,6 +28,7 @@ import {
   mapSettled,
   readJsonCache,
   resolveLlmModelId,
+  samplingOptions,
   writeJsonCache,
 } from './shared.js'
 import { SPEAKER_SYSTEM_PROMPT } from './speaker-system-prompt.js'
@@ -52,12 +53,13 @@ const CALL_TIMEOUT_MS = 40_000
 // 스키마
 // ─────────────────────────────────────────────
 
+// 관용 파싱 — null·범위 밖 값은 그 필드만 기본값으로(enhance.ts 의 lenient 와 같은 이유: Claude 5 세대 출력 차이)
 const SpeakerItemSchema = z.object({
   id: z.string(),
-  speaker: z.string().optional(),
-  confidence: z.number().min(0).max(1),
-  alternatives: z.array(z.string()).max(3),
-  addressees: z.array(z.string()),
+  speaker: z.string().optional().catch(undefined),
+  confidence: z.number().min(0).max(1).catch(0),
+  alternatives: z.array(z.string()).max(3).catch([]),
+  addressees: z.array(z.string()).catch([]),
 })
 
 const SpeakerResponseSchema = z.object({
@@ -232,7 +234,8 @@ export async function refineSpeakersWithLLM(
   characters: DetectedCharacter[],
   opts: { seed: number; modelId?: string },
 ): Promise<SpeakerFallbackResult> {
-  const modelId = resolveLlmModelId(opts.modelId)
+  // 화자 판정만 다른 모델로 돌릴 수 있다: 옵션 > STORYWORK_LLM_SPEAKER_MODEL > STORYWORK_LLM_MODEL > 기본값
+  const modelId = resolveLlmModelId(opts.modelId ?? process.env['STORYWORK_LLM_SPEAKER_MODEL'])
   if (!needsSpeakerFallback(scenes)) return { patches: [], modelId }
 
   // 대사 id 는 대본 전체 순서 — 묶음마다 시작 번호를 넘긴다
@@ -282,7 +285,7 @@ export async function refineSpeakersWithLLM(
             ],
           },
         ],
-        temperature: 0,
+        ...samplingOptions(modelId),
         abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       })
       return { quotes: SpeakerResponseSchema.parse(object).quotes, usage: toLlmUsage(usage) }

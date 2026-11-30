@@ -185,6 +185,20 @@ describe('refineSpeakersWithLLM', () => {
     expect(r.llmUsage).toMatchObject({ calls: 1, noCacheInputTokens: 1000, outputTokens: 200 })
   })
 
+  it('STORYWORK_LLM_SPEAKER_MODEL 로 화자 판정만 다른 모델', async () => {
+    process.env['STORYWORK_LLM_SPEAKER_MODEL'] = 'claude-haiku-5-5'
+    generateObject.mockResolvedValue({
+      usage: MOCK_USAGE,
+      object: {
+        quotes: [{ id: 'Q2', speaker: '준호', confidence: 0.8, alternatives: [], addressees: [] }],
+      },
+    })
+    const { refineSpeakersWithLLM } = await import('../src/llm/speaker.js')
+    const r = await refineSpeakersWithLLM('대본', makeScenes(), [], { seed: 0 })
+    expect(r.modelId).toBe('claude-haiku-5-5')
+    expect(generateObject.mock.calls[0]?.[0]).not.toHaveProperty('temperature')
+  })
+
   it('호출이 모두 실패하면 throw (analyze 가 1층 유지)', async () => {
     generateObject.mockRejectedValue(new Error('down'))
     const { refineSpeakersWithLLM } = await import('../src/llm/speaker.js')

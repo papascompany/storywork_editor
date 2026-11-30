@@ -61,6 +61,7 @@ export {
 } from './llm/cost.js'
 export type { LlmPricing } from './llm/cost.js'
 export { DEFAULT_LLM_MODEL_ID } from './llm/enhance.js'
+export { samplingOptions } from './llm/shared.js'
 // SCRIPT-KO-02: 3층 Claude 화자·청자 폴백
 export {
   applySpeakerPatches,
