@@ -50,13 +50,13 @@
 
   /* ── 마케팅 타이포그래피 스케일 ───────────────────────────────────────── */
   /* Pretendard: 한/영 균형, 가변 폰트. weight 축: 100~900 */
-  /* 화면 UI 스택 (PERF-WEB-05): 화면 문구 조각 → 기호 조각 → KS X 1001 조각 → 원본 전체 순서.
+  /* 화면 UI 스택 (PERF-WEB-05): 화면 문구 조각 → 기호 조각 → KS X 1001 조각 → 확장 조각 → 희귀 음절(원본 파일, 한글 범위만) 순서. 원본 전체(--font-pretendard)는 편집기 캔버스 전용.
      브라우저는 unicode-range 에 걸린 조각만 받으므로 대부분의 페이지는 첫 조각(≈170KB)만 받는다.
      원본(2.0MB)을 처음부터 받던 때는 시뮬레이션 4G 에서 LCP 가 12.7s 로 잡혔다. 조각 재생성: scripts/split-pretendard-web.py */
   --web-font-sans:
     var(--font-pretendard-ui), var(--font-pretendard-sym), var(--font-pretendard-ksx),
-    var(--font-pretendard, 'Pretendard Variable'), Pretendard, 'Apple SD Gothic Neo', -apple-system,
-    BlinkMacSystemFont, system-ui, sans-serif;
+    var(--font-pretendard-ext), var(--font-pretendard-rare), Pretendard, 'Apple SD Gothic Neo',
+    -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mkt-font-sans: var(--web-font-sans);
   --mkt-font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
 
