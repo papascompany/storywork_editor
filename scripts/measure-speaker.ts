@@ -9,6 +9,8 @@
  * 실행:
  *   pnpm speaker:eval                  # 1층 룰만 채점 (키·과금 없음, 결정론)
  *   pnpm speaker:eval -- --verbose     # 틀린 인용 상세
+ *   pnpm speaker:eval -- --live        # 3층 Claude 폴백 포함 채점 (과금 — 대표 승인 후)
+ *                                      #   화자 폴백만 호출한다(메타 보강 호출은 화자 판정과 무관해 생략)
  *   pnpm speaker:eval -- --json data/eval/speaker-baseline.json
  *   pnpm speaker:eval -- --init        # 평가셋 골격 생성(빈 라벨, 기존 파일은 덮어쓰지 않음)
  *
@@ -21,7 +23,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { analyze } from '@storywork/ai-script'
+import {
+  analyze,
+  applySpeakerPatches,
+  estimateLlmCostUsd,
+  refineSpeakersWithLLM,
+} from '@storywork/ai-script'
 import type { AnalyzeResult } from '@storywork/ai-script'
 
 // ─────────────────────────────────────────────
@@ -70,6 +77,7 @@ function argValue(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined
 }
 
+const live = process.argv.includes('--live')
 const init = process.argv.includes('--init')
 const verbose = process.argv.includes('--verbose')
 const jsonOut = argValue('--json')
@@ -118,6 +126,16 @@ function dialogueLines(result: AnalyzeResult): DialogueRef[] {
         ...(l.addressees !== undefined && { addressees: l.addressees }),
       })),
   )
+}
+
+function ensureKey(): void {
+  if (process.env['AI_GATEWAY_API_KEY'] || process.env['ANTHROPIC_API_KEY']) return
+  const envFile = path.join(ROOT, '.env.local')
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile)
+  if (!process.env['AI_GATEWAY_API_KEY'] && !process.env['ANTHROPIC_API_KEY']) {
+    console.error('API 키가 없습니다 (AI_GATEWAY_API_KEY 또는 ANTHROPIC_API_KEY).')
+    process.exit(1)
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -199,6 +217,14 @@ async function runScore(): Promise<void> {
     console.error(`평가셋이 없습니다: ${path.relative(ROOT, GOLD_DIR)} — 먼저 --init`)
     process.exit(1)
   }
+  if (live) {
+    ensureKey()
+    process.env['STORYWORK_LLM_CACHE'] = '0'
+    // @ai-sdk/anthropic 은 '/v1' 이 붙은 ANTHROPIC_BASE_URL 을 기대한다 — 없는 값(일부 실행 환경)은 무시
+    if (process.env['ANTHROPIC_BASE_URL'] && !process.env['ANTHROPIC_BASE_URL'].includes('/v1')) {
+      delete process.env['ANTHROPIC_BASE_URL']
+    }
+  }
 
   const goldFiles = fs
     .readdirSync(GOLD_DIR)
@@ -216,11 +242,18 @@ async function runScore(): Promise<void> {
   let unlabeled = 0
   const misses: Miss[] = []
   const perFile: Array<{ file: string; total: number; correct: number; attributed: number }> = []
+  let costUsd = 0
 
   for (const gf of goldFiles) {
     const gold = JSON.parse(fs.readFileSync(path.join(GOLD_DIR, gf), 'utf-8')) as GoldFile
     const text = fs.readFileSync(path.join(ROOT, gold.source), 'utf-8')
-    const result = await analyze(text, { seed: 0, maxAlternatives: 0, llmEnabled: false })
+    let result = await analyze(text, { seed: 0, maxAlternatives: 0, llmEnabled: false })
+    if (live) {
+      // 파이프라인(analyze.ts)과 같은 함수 — 1층 결과 위에 3층 패치를 얹는다
+      const spk = await refineSpeakersWithLLM(text, result.scenes, result.characters, { seed: 0 })
+      result = { ...result, scenes: applySpeakerPatches(result.scenes, spk.patches) }
+      if (spk.llmUsage) costUsd += estimateLlmCostUsd(spk.llmUsage, spk.modelId) ?? 0
+    }
     const predicted = new Map(dialogueLines(result).map((d) => [`${d.scene}:${d.line}`, d]))
     const norm = normalizer(gold)
     const file = emptyTally()
@@ -290,7 +323,9 @@ async function runScore(): Promise<void> {
   const addrR = addrTp + addrFn === 0 ? 0 : addrTp / (addrTp + addrFn)
   const addrF1 = addrP + addrR === 0 ? 0 : (2 * addrP * addrR) / (addrP + addrR)
 
-  console.log(`[1층 룰] 평가셋 ${goldFiles.length}편`)
+  console.log(
+    `[${live ? 'live: 1층 룰 + 3층 Claude 폴백' : '1층 룰만'}] 평가셋 ${goldFiles.length}편`,
+  )
   for (const f of perFile) {
     console.log(
       `  ${f.file.padEnd(48)} ${String(f.correct).padStart(3)}/${String(f.total).padStart(3)}  ${pct(f.correct, f.total)}`,
@@ -313,6 +348,7 @@ async function runScore(): Promise<void> {
   }
   console.log(`청자 완전일치 ${pct(addrExact, addrTotal)} · 청자 F1 ${(addrF1 * 100).toFixed(1)}%`)
   if (unlabeled > 0) console.log(`라벨 없음(채점 제외) ${unlabeled}건`)
+  if (live) console.log(`LLM 비용 $${costUsd.toFixed(4)}`)
 
   if (verbose) {
     console.log('\n── 틀린 인용 ──')
@@ -325,7 +361,7 @@ async function runScore(): Promise<void> {
 
   if (jsonOut) {
     const report = {
-      mode: 'rule',
+      mode: live ? 'rule+llm' : 'rule',
       measuredAt: new Date().toISOString(),
       files: goldFiles.length,
       speaker: {
@@ -345,6 +381,7 @@ async function runScore(): Promise<void> {
         f1: addrF1,
       },
       unlabeled,
+      ...(live && { llmCostUsd: Math.round(costUsd * 1e6) / 1e6 }),
       perFile,
       misses,
     }

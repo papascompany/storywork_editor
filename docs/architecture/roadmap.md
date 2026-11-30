@@ -142,10 +142,12 @@
 ## SCRIPT-KO — 한국어 화자귀속 3단 하이브리드 (research 2026-07-21 §4.1, 착수 승인 2026-07-30)
 
 - [x] [SCRIPT-KO-01] 1층 룰 강화 — 발화동사 어간 패턴(활용형 커버, 기존 11종 고정형→44 어간군) + 따옴표 delimiter 플러그인(곧은/굽은·「」·『』·대시) + BookNLP식 캐릭터 ID 레지스트리(애칭 '이'·호격·성+이름 병합) + 인물성(animacy) 술어 게이트 + 행동/대명사/교대 귀속 — golden novel 대사 13줄 기준 귀속 1→12(오귀속 0), scene F1 0.899·format 0.900 무회귀. Kiwi(LGPL v3)는 별도 프로세스 인프라 결정 필요로 어댑터 경계만 유지(SPEECH_VERB_RE 교체 지점 주석) — @scene-analyzer ✅ 2026-07-30
-- [ ] [SCRIPT-KO-02] 한국어 화자·청자 평가셋(PDNC 스키마) + Claude 폴백 계층 — 🚦 `AI_GATEWAY_API_KEY` — @scene-analyzer 🔄 2026-11-30 평가셋·1층 기준선 완료, 3층 폴백 진행 중.
+- [ ] [SCRIPT-KO-02] 한국어 화자·청자 평가셋(PDNC 스키마) + Claude 폴백 계층 — 🚦 `AI_GATEWAY_API_KEY` — @scene-analyzer 🔄 2026-11-30 평가셋·1층 기준선·3층 폴백 코드 완료, 라이브 채점 대기.
   · **평가셋** `data/eval/speaker/*.json` 15편 / 인용 277개(PDNC 부분집합: 화자·청자·인용 유형 explicit/anaphoric/implicit · 별칭). 인용 목록은 파이프라인 대사 라인 그대로(`pnpm speaker:eval -- --init`)라 채점이 파서 출력과 1:1. 라벨은 원문만 읽은 1차 어노테이션(에이전트 3명 분담, 예측 비공개로 앵커링 차단) — **휴먼 검수 전**(`reviewed:false`)
   · **1층 룰 기준선**(`pnpm speaker:eval` → `data/eval/speaker-baseline.json`): 화자 정확도 **61.4%**(170/277) · 귀속률 67.9% · 정밀도 90.4%. 유형별 explicit 95.7% · anaphoric 69.0% · implicit **39.0%**. 근거별 explicit 89.8% · action 90.6% · 무귀속 89건. 청자는 1층이 내지 않아 0%
   · **1층 근거·신뢰도**: `AnalyzedLine.speakerSource`(explicit/anaphoric/action/alternation) · `speakerConfidence`(0.95/0.7/0.6/0.5) — 3층 폴백이 다시 볼 대사를 고르는 기준
+  · **3층 Claude 폴백** `ai-script/src/llm/speaker.ts`: 저신뢰(<0.65)·무화자 대사가 있을 때만 대본당 1회(장면 12개 단위 병렬). 확신 화자는 유지, 저신뢰만 교체 + 모든 대사에 청자(`addressees`) · `speakerAlternatives`(confidence+alternatives 계약). analyze 에서 메타 보강과 병렬, 각각 실패해도 1층 유지. `STORYWORK_LLM` 꺼진 prod 는 동작 변화 없음, `STORYWORK_LLM_SPEAKER=0` 으로 화자 폴백만 끔. LLM 공용 도구는 `llm/shared.ts` 로 분리(enhance 와 공유)
+  · 남은 것: 라이브 채점(`pnpm speaker:eval -- --live`, 과금 승인 후) → 3층 개선폭 측정 · 평가셋 휴먼 검수
 - [ ] [SCRIPT-KO-03] CSN식 스코어러(klue/roberta) 자체 학습 — 🚦 말뭉치 약관·GPU
 
 ## BUBBLE — 말풍선 배치 정식화 (research 2026-07-21 §4.3, 착수 승인 2026-07-30)

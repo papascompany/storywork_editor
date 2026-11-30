@@ -35,23 +35,28 @@
  */
 
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
-import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateObject } from 'ai'
 import { z } from 'zod'
 
 import type { AnalyzedScene, AnalyzeResult, DetectedCharacter, LlmUsage } from '../types.js'
 
 import { addLlmUsage, EMPTY_LLM_USAGE } from './cost.js'
+import {
+  chunk,
+  DEFAULT_LLM_MODEL_ID,
+  createLlmProvider,
+  mapSettled,
+  readJsonCache,
+  writeJsonCache,
+} from './shared.js'
 import { ENHANCE_SYSTEM_PROMPT } from './system-prompt.js'
 
 // ─────────────────────────────────────────────
 // 상수
 // ─────────────────────────────────────────────
 
-export const DEFAULT_LLM_MODEL_ID = 'claude-sonnet-4-6'
+export { DEFAULT_LLM_MODEL_ID } from './shared.js'
 const DEFAULT_MODEL_ID = DEFAULT_LLM_MODEL_ID
 
 /**
@@ -71,18 +76,6 @@ const MAX_CONCURRENCY = 4
 
 /** LLM 호출 1건 타임아웃(ms) — full-pipeline maxDuration(60s) 안에서 폴백할 여유 */
 const CALL_TIMEOUT_MS = 40_000
-
-// LLM 응답 캐시 디렉토리
-// STORYWORK_LLM_CACHE_DIR 환경변수로 명시 설정 가능 (배포/CI 대비)
-// 미설정 시: process.cwd() + '__tests__/__llm-cache__'
-//   - vitest 실행 cwd = packages/ai-script → 올바른 경로
-//   - Next.js route handler 에서는 STORYWORK_LLM_CACHE_DIR 설정 권장
-function getCacheDir(): string {
-  if (process.env['STORYWORK_LLM_CACHE_DIR']) {
-    return process.env['STORYWORK_LLM_CACHE_DIR']
-  }
-  return join(process.cwd(), '__tests__/__llm-cache__')
-}
 
 // ─────────────────────────────────────────────
 // 출력 스키마
@@ -151,25 +144,12 @@ function inputHash(raw: string, seed: number, modelId: string): string {
     .slice(0, 16)
 }
 
-async function readCache(hash: string, seed: number): Promise<EnhanceResponse | null> {
-  try {
-    const cacheFile = join(getCacheDir(), `${hash}-${seed}.json`)
-    const data = await readFile(cacheFile, 'utf-8')
-    return JSON.parse(data) as EnhanceResponse
-  } catch {
-    return null
-  }
+function readCache(hash: string, seed: number): Promise<EnhanceResponse | null> {
+  return readJsonCache<EnhanceResponse>(`${hash}-${seed}.json`)
 }
 
-async function writeCache(hash: string, seed: number, data: EnhanceResponse): Promise<void> {
-  try {
-    const dir = getCacheDir()
-    await mkdir(dir, { recursive: true })
-    const cacheFile = join(dir, `${hash}-${seed}.json`)
-    await writeFile(cacheFile, JSON.stringify(data, null, 2), 'utf-8')
-  } catch {
-    // 캐시 쓰기 실패는 무시
-  }
+function writeCache(hash: string, seed: number, data: EnhanceResponse): Promise<void> {
+  return writeJsonCache(`${hash}-${seed}.json`, data)
 }
 
 // ─────────────────────────────────────────────
@@ -208,35 +188,6 @@ export function buildUserMessage(
   )
 }
 
-function chunk<T>(items: T[], size: number): T[][] {
-  const out: T[][] = []
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
-  return out
-}
-
-/** 동시성 상한을 지키며 순서대로 결과를 모은다 (settled — 개별 실패 허용) */
-async function mapSettled<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>,
-): Promise<PromiseSettledResult<R>[]> {
-  const results: PromiseSettledResult<R>[] = new Array<PromiseSettledResult<R>>(items.length)
-  let next = 0
-  async function worker(): Promise<void> {
-    while (next < items.length) {
-      const i = next++
-      const item = items[i] as T
-      try {
-        results[i] = { status: 'fulfilled', value: await fn(item) }
-      } catch (reason) {
-        results[i] = { status: 'rejected', reason }
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()))
-  return results
-}
-
 // ─────────────────────────────────────────────
 // 메인 LLM 보강 함수
 // ─────────────────────────────────────────────
@@ -260,13 +211,7 @@ export async function enhanceWithLLM(
   }
 
   // 2. LLM 호출 — 장면 묶음별 병렬
-  // AI_GATEWAY_API_KEY: Vercel AI Gateway, ANTHROPIC_API_KEY: 직접 연결 (빈 문자열은 미설정 취급)
-  const apiKey = process.env['AI_GATEWAY_API_KEY'] || process.env['ANTHROPIC_API_KEY']
-  const anthropic = createAnthropic({
-    apiKey,
-    // Vercel AI Gateway URL (설정 시 게이트웨이 경유)
-    baseURL: process.env['AI_GATEWAY_BASE_URL'] || undefined,
-  })
+  const anthropic = createLlmProvider()
 
   const chunks = chunk(baseResult.scenes, CHUNK_SIZE)
   const settled = await mapSettled(chunks, MAX_CONCURRENCY, async (chunkScenes) => {
