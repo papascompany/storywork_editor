@@ -5,6 +5,8 @@
  *  1. 형식 자동 감지 (format='auto' 일 때)
  *  2. 형식별 1차 파싱 (rule-based)
  *  3. (LLM 활성 시) Claude API 로 메타 보강 (감정/카메라/location)
+ *     + 3층 화자·청자 폴백 (SCRIPT-KO-02) — 1층 룰이 확신하지 못한 대사가 있을 때만, 두 호출은 병렬.
+ *       STORYWORK_LLM_SPEAKER=0 이면 화자 폴백만 끈다
  *  4. 캐릭터 dedupe + count
  *  5. alternatives K=maxAlternatives 생성 (시드 변경)
  *
@@ -14,7 +16,9 @@
  *  - opts.llmEnabled 로 명시 오버라이드 가능
  */
 
+import { addLlmUsage } from './llm/cost.js'
 import { enhanceWithLLM } from './llm/enhance.js'
+import { applySpeakerPatches, refineSpeakersWithLLM } from './llm/speaker.js'
 import { detectFormat } from './parsers/detect-format.js'
 import { parseNovel } from './parsers/parse-novel.js'
 import { parseScreenplay } from './parsers/parse-screenplay.js'
@@ -119,30 +123,42 @@ async function analyzeOnce(
     }
   }
 
-  // LLM 활성 시 enhanceWithLLM 에 위임 (graceful fallback 내장)
-  try {
-    const enriched = await enhanceWithLLM(
-      text,
-      { format, scenes, characters, seed, modelVersion: 'rule-only' },
-      { seed },
-    )
-    return {
-      format: enriched.format,
-      scenes: enriched.scenes,
-      characters: enriched.characters,
-      seed,
-      modelVersion: enriched.modelVersion,
-      ...(enriched.llmUsage !== undefined && { llmUsage: enriched.llmUsage }),
-    }
-  } catch (err) {
-    console.warn('[ai-script] LLM enhance 실패, 룰-only 결과 유지', err)
-    return {
-      format,
-      scenes,
-      characters,
-      seed,
-      modelVersion: 'rule-only',
-    }
+  // LLM 활성 시 메타 보강 + 화자 폴백을 병렬로. 각각 실패해도 1층 결과를 유지한다
+  const speakerOn = format !== 'screenplay' && process.env['STORYWORK_LLM_SPEAKER'] !== '0'
+  const [enhanced, speaker] = await Promise.allSettled([
+    enhanceWithLLM(text, { format, scenes, characters, seed, modelVersion: 'rule-only' }, { seed }),
+    speakerOn ? refineSpeakersWithLLM(text, scenes, characters, { seed }) : Promise.resolve(null),
+  ])
+  if (enhanced.status === 'rejected') {
+    console.warn('[ai-script] LLM enhance 실패, 룰 메타 유지', enhanced.reason)
+  }
+  if (speaker.status === 'rejected') {
+    console.warn('[ai-script] 화자 폴백 실패, 1층 화자 유지', speaker.reason)
+  }
+  const enh = enhanced.status === 'fulfilled' ? enhanced.value : null
+  const spk = speaker.status === 'fulfilled' ? speaker.value : null
+
+  // 화자 패치는 (장면, 라인) 키 기준 — enhance 는 라인을 바꾸지 않으므로 보강된 장면 위에 얹는다
+  const merged = applySpeakerPatches(enh?.scenes ?? scenes, spk?.patches ?? [])
+  // 새 화자(3층이 찾은 인물)를 등장인물에 반영하고, enhance 의 체형 추정은 이름으로 이어 붙인다
+  const bodyTypes = new Map((enh?.characters ?? []).map((c) => [c.name, c.suggestedBodyType]))
+  const mergedCharacters = extractCharacters(merged).map((c) => {
+    const bodyType = bodyTypes.get(c.name) ?? c.suggestedBodyType
+    return bodyType ? { ...c, suggestedBodyType: bodyType } : c
+  })
+
+  const usages = [enh?.llmUsage, spk?.llmUsage].filter((u) => u !== undefined)
+  const llmUsage = usages.length > 0 ? usages.reduce(addLlmUsage) : undefined
+  const speakerApplied = (spk?.patches.length ?? 0) > 0
+  const modelVersion = enh?.modelVersion ?? (speakerApplied && spk ? spk.modelId : 'rule-only')
+
+  return {
+    format,
+    scenes: merged,
+    characters: mergedCharacters,
+    seed,
+    modelVersion,
+    ...(llmUsage !== undefined && { llmUsage }),
   }
 }
 
