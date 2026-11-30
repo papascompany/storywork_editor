@@ -7,7 +7,14 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { CookieConsentBanner } from '../components/legal/CookieConsentBanner'
 
-import { pretendard, pretendardKsx, pretendardSym, pretendardUi } from './fonts'
+import {
+  pretendard,
+  pretendardExt,
+  pretendardKsx,
+  pretendardRare,
+  pretendardSym,
+  pretendardUi,
+} from './fonts'
 
 const BASE_URL = 'https://storywork-editor-web.vercel.app'
 
@@ -69,7 +76,7 @@ export default function RootLayout({
     <html
       lang="ko"
       suppressHydrationWarning
-      className={`${pretendard.variable} ${pretendardUi.variable} ${pretendardSym.variable} ${pretendardKsx.variable}`}
+      className={`${pretendard.variable} ${pretendardUi.variable} ${pretendardSym.variable} ${pretendardKsx.variable} ${pretendardExt.variable} ${pretendardRare.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
