@@ -1,4 +1,4 @@
-# 세션 핸드오프 — 2026-11-24 ~ 11-30 (로컬 세션 복귀)
+# 세션 핸드오프 — 2026-11-24 ~ 12-02 (로컬 세션 복귀)
 
 > 이전: [SESSION_HANDOFF_2026-11-16.md](SESSION_HANDOFF_2026-11-16.md) (PR #1~#25 · 클라우드 세션) ·
 > 누적 함정: [SESSION_HANDOFF_2026-08-08.md](SESSION_HANDOFF_2026-08-08.md) §5
@@ -9,7 +9,8 @@
 **CONTI-01 장면 메타(PR #29)** + **AI-ACT-03 프롬프트 캐싱 실적용·분석비 실측(PR #31·#32)** — 대본 1건당 평균 **$0.0206** +
 **SCRIPT-KO-02 화자·청자 평가셋 + Claude 폴백(PR #34·#35)** — 화자 정확도 61.4% → **89.5%** +
 **PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99(`/login` 75→99) +
-**prod 장애 2건 수정(PR #38 · #39)** — Aside 로 prod 를 직접 점검하다 발견 + **Haiku 5.5 대응(PR #40)**.
+**prod 장애 2건 수정(PR #38 · #39)** — Aside 로 prod 를 직접 점검하다 발견 + **Haiku 5.5 대응(PR #40)** +
+**감정 분류 결함 수정(PR #42)** + **비로그인 import 안내(PR #44)**.
 prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.67 만 사용).
 
 ## 1. 완료
@@ -94,6 +95,18 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   감정이 분명한 어간으로 교체 → 놀람 0 · 중립 166 · 기쁨 22 · 평온 14. 배치 품질 87.9% 그대로. prod 콘티에서 배지 사라짐 확인. 그 밖: 비로그인은 3단계 뒤에야 로그인 안내 · 캐릭터 매핑 화자 누락(은채) · 콘티 카드 문장 중복 ·
   **Preview 배포는 Supabase env 없어 전 페이지 실패**(검증 불가 — prod 에서만 확인 가능)
 
+### ⑨ 비로그인 import 안내 · ESM 수정 prod 재확인 · 브랜치 정리 — #44 (12-01 ~ 12-02)
+- **비로그인 안내(PR #44)** — `/editor/import` 첫 화면(진행 표시 아래)에 호박색 안내 + [로그인]·[회원가입].
+  로그인 여부는 서버(`page.tsx`)에서 확인해 첫 렌더부터 표시. 버튼을 누르면 입력 대본·판형을 localStorage `sw-import-draft`(24h, 1회용)에
+  저장 → 돌아오면 복원. 회원가입 인증 메일도 `?next=` 를 실어 돌아오게(`signup/page.tsx`). 비로그인이 이 화면에 오는 건 **데모 모드에서만**
+- prod 확인: 비로그인 데스크톱·모바일 표시 · 로그인 이동 시 저장 → 복원 후 삭제 · 로그인 사용자는 안내 없음.
+  **미확인**: 회원가입 → 인증 메일 → 복귀(실 메일 필요, 코드·테스트로만 검증). 모바일 진행 표시 라벨 줄바꿈은 기존 문제(미수정)
+- **ESM 수정(PR #38) prod 재확인(12-02)** — ai-script·pdf-engine 를 쓰는 6개 라우트(analyze · full-pipeline · compose · recommend ·
+  publish · preflight)에 비로그인 POST → 전부 **401**(모듈 로드 실패면 500). Vercel 런타임 오류(7일): 마지막 `ERR_REQUIRE_ESM` 은
+  11-30 06:31:46Z, PR #38 머지 06:34:10Z — **머지 뒤 0건**. 로그인 상태 analyze 200 도 12-02 화면 점검(Aside)에서 확인
+- **브랜치 정리** — 로컬 `wip/script-ko-02-full`(2ad480b, reflog 복구 가능) 삭제. `claude/jovial-roentgen-363ebe`(Desktop 세션 worktree)·
+  `claude/heuristic-dubinsky-735b19`·`stash@{0}` 보존. 보존하기로 했던 원격 `claude/eager-johnson-6rmo0m` 은 이미 없음(이 세션이 지운 것 아님)
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -115,7 +128,8 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure`) · ContiBoard 샷 라벨 UI(`/ui-spec`)
 - ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - ✅ ~~감정 분류 결함~~ (PR #42) — 룰은 중립 76% 로 보수적, LLM 활성 시 보강
-- 🟢 비로그인 사용자 import 진입 시 로그인 안내 · 캐릭터 매핑 화자 누락 · 콘티 카드 중복 문장
+- ✅ ~~비로그인 import 로그인 안내~~ (PR #44)
+- 🟢 캐릭터 매핑 화자 누락(은채) · 콘티 카드 중복 문장 · 모바일 진행 표시 라벨 줄바꿈
 - 🚦 Preview 배포 env(Supabase) 설정 — 대표님 결정(외부 설정)
 - 🟢 **M9-04** 부하/벤치
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
@@ -139,6 +153,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ★ **로컬 Node 는 `require(esm)` 를 허용해 Vercel 런타임과 다르다** — ESM 패키지를 next externals 로 빼지 말 것.
   CI `check-route-modules.cjs` 가 막는다
 - ★ **CSS 글꼴 이름은 대소문자 무시** — next/font 변수 이름이 @font-face 이름이 된다(`pretendard` ≡ `Pretendard`)
-- ★ **prod 화면 점검은 Aside** — REPL 은 시크릿(비로그인). 로그인 흐름은 대표님이 로그인한 탭에 `attachBrowserTab`.
+- ★ **prod 화면 점검은 Aside** — 대표님이 Aside 에서 로그인한 뒤로는 REPL 탭도 로그인 상태다. 비로그인 화면은 앱 내장 브라우저
+  (로그인 정보 없음)나 쿠키 없는 curl 로 확인. 로그인 흐름은 대표님이 로그인한 탭에 `attachBrowserTab`.
   긴 캡처는 `aside repl --json` 으로 받아야 출력이 안 잘린다
 - ★ **라이브 LLM 측정은 과금** — `pnpm llm:cost` 는 `--live` 없이는 호출하지 않는다. 실행 전 대표 승인
