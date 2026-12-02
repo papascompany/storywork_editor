@@ -22,10 +22,11 @@
  */
 
 import { useRouter } from 'next/navigation'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 
 import { CharacterMappingTable } from './CharacterMappingTable'
 import { ContiBoard } from './ContiBoard'
+import { ImportLoginNotice, takeImportDraft } from './ImportLoginNotice'
 import { PipelineWarnings } from './PipelineWarnings'
 import { PreviewPages } from './PreviewPages'
 import { ScriptInputArea } from './ScriptInputArea'
@@ -73,7 +74,12 @@ const STEP_ORDER: WizardStep[] = ['input', 'format-check', 'character-map', 'con
 
 // ─── ScriptImporterShell ─────────────────────────────────────────────────────
 
-export function ScriptImporterShell() {
+export type ScriptImporterShellProps = {
+  /** 서버에서 확인한 로그인 여부 — false 면 첫 화면부터 로그인 안내를 보인다(기본 true: 안내 없음) */
+  isAuthenticated?: boolean
+}
+
+export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterShellProps = {}) {
   const router = useRouter()
 
   const [state, setState] = useState<WizardState>({
@@ -98,6 +104,12 @@ export function ScriptImporterShell() {
   const updateState = useCallback((partial: Partial<WizardState>) => {
     setState((prev) => ({ ...prev, ...partial }))
   }, [])
+
+  // 로그인·회원가입에서 돌아오면, 넘어가기 전에 입력하던 대본과 판형을 한 번 복원한다
+  useEffect(() => {
+    const draft = takeImportDraft()
+    if (draft) updateState({ scriptRaw: draft.scriptRaw, selectedFormatId: draft.selectedFormatId })
+  }, [updateState])
 
   // ── Step 1 → 2: 판형 확인 ────────────────────────────────────────────────
   const handleStep1Next = useCallback(() => {
@@ -348,6 +360,12 @@ export function ScriptImporterShell() {
             </div>
           ))}
         </div>
+
+        {!isAuthenticated && (
+          <ImportLoginNotice
+            draft={{ scriptRaw: state.scriptRaw, selectedFormatId: state.selectedFormatId }}
+          />
+        )}
 
         {/* 카드 */}
         <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">

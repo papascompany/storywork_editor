@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { type CSSProperties, type FocusEvent, type FormEvent, useState } from 'react'
 
 import { ConsentCheckbox } from '@/components/legal/ConsentCheckbox'
+import { safeNextPath } from '@/lib/safe-next-path'
 import { createWebBrowserClient } from '@/lib/supabase/client'
 
 const INPUT_STYLE: CSSProperties = {
@@ -200,7 +201,8 @@ export default function SignupPage() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // ?next= 를 인증 링크에 실어 가입 후 원래 화면(예: 대본 가져오기)으로 돌아오게 한다
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNextPath(window.location.search))}`,
         },
       })
 
