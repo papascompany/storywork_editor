@@ -111,7 +111,11 @@ async function walkToConti(user: ReturnType<typeof userEvent.setup>): Promise<vo
   const textarea = screen.getByRole('textbox', { name: /대본 붙여넣기/ })
   await user.type(textarea, SAMPLE_SCRIPT)
   await user.click(screen.getByRole('button', { name: /다음/ }))
+  // 판형 확인 → 캐릭터 매핑: 여기서 콘티 분석(analyze)이 돈다
   await user.click(screen.getByRole('button', { name: /다음/ }))
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: /콘티 생성/ })).toBeDefined()
+  })
   await user.click(screen.getByRole('button', { name: /콘티 생성/ }))
   await waitFor(() => {
     expect(screen.getByRole('button', { name: /페이지 생성/ })).toBeDefined()
@@ -459,6 +463,7 @@ describe('ScriptImporterShell — Wizard 흐름', () => {
 
   it('Step 2 → 3: "다음" 클릭 → 캐릭터 매핑 단계', async () => {
     const user = userEvent.setup()
+    mockAnalyzeThenPipeline()
     render(<ScriptImporterShell />)
 
     // Step 1 통과
@@ -471,7 +476,46 @@ describe('ScriptImporterShell — Wizard 흐름', () => {
     await user.click(nextBtn)
 
     // "캐릭터 매핑" 텍스트가 step indicator + heading 2곳에 있음 → getAllByText
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /콘티 생성/ })).toBeDefined()
+    })
     expect(screen.getAllByText(/캐릭터 매핑/).length).toBeGreaterThan(0)
+  })
+
+  it('캐릭터 매핑 목록은 콘티 분석 결과에서 — 지문으로만 말하는 화자도 포함', async () => {
+    const user = userEvent.setup()
+    // 은채는 "이름: 대사" 줄이 없고 지문("…" 은채가 물었다)으로만 말한다 — 종전 클라이언트 정규식은 놓쳤다
+    const novel = '소연: 오늘 새로운 사람 왔어.\n"어떤 사람인데?" 은채가 물었다.'
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          ...MOCK_ANALYZE_RESULT,
+          characters: [
+            { name: '소연', mentionCount: 2 },
+            { name: '은채', mentionCount: 1 },
+          ],
+        }),
+    } as Response)
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    render(<ScriptImporterShell />)
+    await user.type(screen.getByRole('textbox', { name: /대본 붙여넣기/ }), novel)
+    await user.click(screen.getByRole('button', { name: /다음/ }))
+    await user.click(screen.getByRole('button', { name: /다음/ }))
+
+    await waitFor(() => {
+      expect(screen.getByText('은채')).toBeDefined()
+    })
+    expect(screen.getByText('소연')).toBeDefined()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // 매핑 → 콘티로 넘어갈 때는 같은 분석을 다시 쓰고 재호출하지 않는다
+    await user.click(screen.getByRole('button', { name: /콘티 생성/ }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /페이지 생성/ })).toBeDefined()
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('콘티 생성 → Step 4 콘티 확정 (무영속 분석 결과 표시)', async () => {
@@ -635,7 +679,7 @@ describe('ScriptImporterShell — Wizard 흐름', () => {
     })
   })
 
-  it('콘티 생성 실패 → 에러 메시지 표시', async () => {
+  it('분석 실패 → 판형 확인 화면에 에러 메시지 표시, 단계 유지', async () => {
     const user = userEvent.setup()
 
     global.fetch = vi.fn().mockResolvedValueOnce({
@@ -650,11 +694,12 @@ describe('ScriptImporterShell — Wizard 흐름', () => {
     await user.type(textarea, SAMPLE_SCRIPT)
     await user.click(screen.getByRole('button', { name: /다음/ }))
     await user.click(screen.getByRole('button', { name: /다음/ }))
-    await user.click(screen.getByRole('button', { name: /콘티 생성/ }))
 
     await waitFor(() => {
       expect(screen.getByText(/서버 오류가 발생했습니다./)).toBeDefined()
     })
+    // 분석은 판형 확인 → 캐릭터 매핑에서 돈다 — 실패하면 판형 확인에 머문다
+    expect(screen.getByText('대본 미리보기')).toBeDefined()
   })
 
   it('미리보기 "콘티로 돌아가기" → 콘티 단계 복귀 (시드·컷 유지)', async () => {
