@@ -39,25 +39,21 @@ import type {
   WizardStep,
 } from './types'
 
-// ─── 대본에서 화자 추출 ──────────────────────────────────────────────────────
+// ─── 캐릭터 매핑 행 ─────────────────────────────────────────────────────────
 
-function extractSpeakers(scriptRaw: string): string[] {
-  const seen = new Set<string>()
-  // screenplay: "이름: 대사" 패턴
-  const screenplayPattern = /^([가-힣a-zA-Z0-9_]{1,20})\s*:\s*\S/gm
-  // 소설: 따옴표 앞 화자 ("이름이 말했다")
-  const novelPattern = /"([가-힣a-zA-Z0-9_]{1,20})"\s*(이?라고|라며|하며|하고|했다|했습니다)/g
-
-  for (const m of scriptRaw.matchAll(screenplayPattern)) {
-    const name = m[1]?.trim()
-    if (name) seen.add(name)
-  }
-  for (const m of scriptRaw.matchAll(novelPattern)) {
-    const name = m[1]?.trim()
-    if (name) seen.add(name)
-  }
-
-  return [...seen].slice(0, 10) // 최대 10명
+/**
+ * 콘티 분석의 캐릭터(언급 많은 순) → 매핑 행. 재분석해도 이미 고른 매핑은 이름으로 이어받는다.
+ * (종전 클라이언트 정규식은 "이름: 대사" 줄만 잡아 지문 속 화자가 매핑에서 빠졌다)
+ */
+export function toCharacterEntries(
+  characters: ContiAnalyzeResponse['characters'],
+  previous: CharacterMapEntry[],
+): CharacterMapEntry[] {
+  const chosen = new Map(previous.map((e) => [e.scriptName, e.characterId]))
+  return characters.slice(0, 10).map(({ name }) => ({
+    scriptName: name,
+    characterId: chosen.get(name) ?? null, // null = 더미맨
+  }))
 }
 
 // ─── Wizard 스텝 레이블 ───────────────────────────────────────────────────────
@@ -116,19 +112,11 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
     updateState({ step: 'format-check' })
   }, [updateState])
 
-  // ── Step 2 → 3: 캐릭터 매핑 ─────────────────────────────────────────────
-  const handleStep2Next = useCallback(() => {
-    const speakers = extractSpeakers(state.scriptRaw)
-    const entries: CharacterMapEntry[] = speakers.map((name) => ({
-      scriptName: name,
-      characterId: null, // 더미맨 사용
-    }))
-    updateState({ step: 'character-map', characterEntries: entries })
-  }, [state.scriptRaw, updateState])
-
-  // ── Step 3 → 4: 콘티 생성 (무영속 분석 — DB 를 건드리지 않음) ────────────
+  // ── 콘티 분석 (무영속 — DB 를 건드리지 않음) ────────────────────────────
+  // 판형 확인 → 캐릭터 매핑으로 넘어갈 때 분석하고, 매핑할 캐릭터 목록도 이 결과에서 가져온다.
+  // 화자 목록과 콘티 컷 화자가 같은 분석에서 나와야 지문 속 화자("…" 은채가 물었다)가 빠지지 않는다
   const runAnalyze = useCallback(
-    async (seed: number) => {
+    async (seed: number, nextStep: 'character-map' | 'conti') => {
       updateState({ isGenerating: true, generationError: null })
 
       try {
@@ -173,7 +161,8 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
             seed,
             excludedSceneIndices: unchanged ? prev.excludedSceneIndices : [],
             sceneOrder: unchanged ? prev.sceneOrder : data.scenes.map((s) => s.index),
-            step: 'conti',
+            characterEntries: toCharacterEntries(data.characters, prev.characterEntries),
+            step: nextStep,
           }
         })
       } catch (err) {
@@ -186,20 +175,30 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
     [state.scriptRaw, updateState],
   )
 
-  // ── Step 3 진입 핸들러 — 동일 대본·시드면 재분석 없이 콘티로 복귀 ─────────
+  // ADR-0007: 같은 입력 + 같은 seed = 같은 콘티 — 이미 분석한 대본이면 네트워크 왕복과 제외 목록 초기화 없이 넘어간다
+  const isAnalyzed = state.conti !== null && state.analyzedScriptRaw === state.scriptRaw
+
+  // ── Step 2 → 3: 캐릭터 매핑 (여기서 분석) ───────────────────────────────
+  const handleStep2Next = useCallback(() => {
+    if (isAnalyzed) {
+      updateState({ step: 'character-map', generationError: null })
+      return
+    }
+    void runAnalyze(state.seed, 'character-map')
+  }, [isAnalyzed, state.seed, runAnalyze, updateState])
+
+  // ── Step 3 → 4: 콘티 확정 ───────────────────────────────────────────────
   const handleEnterConti = useCallback(() => {
-    if (state.conti && state.analyzedScriptRaw === state.scriptRaw) {
-      // ADR-0007: 같은 입력 + 같은 seed = 같은 콘티 — 네트워크 왕복과
-      // 제외 목록 초기화 없이 바로 복귀
+    if (isAnalyzed) {
       updateState({ step: 'conti', generationError: null })
       return
     }
-    void runAnalyze(state.seed)
-  }, [state.conti, state.analyzedScriptRaw, state.scriptRaw, state.seed, runAnalyze, updateState])
+    void runAnalyze(state.seed, 'conti')
+  }, [isAnalyzed, state.seed, runAnalyze, updateState])
 
   // ── 콘티 재생성 (시드 +1 — ADR-0007 결정론 유지) ─────────────────────────
   const handleRegenerate = useCallback(() => {
-    void runAnalyze(state.seed + 1)
+    void runAnalyze(state.seed + 1, 'conti')
   }, [runAnalyze, state.seed])
 
   // ── 컷 제외/복원 토글 ─────────────────────────────────────────────────────
@@ -285,7 +284,7 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
             sceneOrder: [],
             generationError: '콘티가 최신 분석과 달라 다시 분석했습니다. 순서를 확인해 주세요.',
           }))
-          void runAnalyze(state.seed)
+          void runAnalyze(state.seed, 'conti')
           return
         }
         updateState({
@@ -410,22 +409,40 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
                 </div>
               </div>
 
+              {state.generationError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {state.generationError}
+                </div>
+              )}
+
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => updateState({ step: 'input' })}
-                  className="text-sm text-neutral-500 hover:text-neutral-700"
+                  onClick={() => updateState({ step: 'input', generationError: null })}
+                  disabled={state.isGenerating}
+                  className="text-sm text-neutral-500 hover:text-neutral-700 disabled:opacity-50"
                 >
                   ← 이전
                 </button>
                 <button
                   type="button"
                   onClick={handleStep2Next}
-                  className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                  disabled={state.isGenerating}
+                  className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   다음 →
                 </button>
               </div>
+
+              {state.isGenerating && (
+                <div className="flex items-center justify-center gap-2 text-sm text-neutral-500">
+                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-blue-600" />
+                  대본에서 등장인물과 장면을 분석 중입니다…
+                </div>
+              )}
             </div>
           )}
 
