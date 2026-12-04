@@ -29,7 +29,7 @@ vi.mock('next/navigation', () => ({
 
 // ─── Import (vi.mock 호이스팅 이후 — eslint-disable 유지) ─────────────────────
 
-import { ContiBoard } from '../../components/editor/script-importer/ContiBoard'
+import { ContiBoard, isEchoSummary } from '../../components/editor/script-importer/ContiBoard'
 import { PipelineWarnings } from '../../components/editor/script-importer/PipelineWarnings'
 import { PreviewPages } from '../../components/editor/script-importer/PreviewPages'
 import { ScriptImporterShell } from '../../components/editor/script-importer/ScriptImporterShell'
@@ -413,6 +413,43 @@ describe('ContiBoard — 콘티 확정 단계 (CONTI-03)', () => {
     expect(screen.queryByText(/대사 5/)).toBeNull()
     await user.click(screen.getByRole('button', { name: /대사 2개 더 보기/ }))
     expect(screen.getByText(/대사 5/)).toBeDefined()
+  })
+
+  it('대사를 그대로 자른 룰 요약은 숨김 — 같은 문장이 두 번 보이지 않는다', () => {
+    const baseScene = MOCK_ANALYZE_RESULT.scenes[0]
+    if (!baseScene) throw new Error('fixture scene missing')
+    const echoConti = {
+      ...MOCK_ANALYZE_RESULT,
+      scenes: [{ ...baseScene, summary: '안녕하세요! 반갑…' }],
+    }
+    const { container } = render(<ContiBoard {...baseProps} conti={echoConti} />)
+    expect(screen.queryByText('안녕하세요! 반갑…')).toBeNull()
+    expect(container.textContent?.match(/안녕하세요!/g)?.length).toBe(1)
+  })
+})
+
+describe('isEchoSummary', () => {
+  const lines = [
+    { text: '목요일 저녁의 책방은 손님이 없었다.' },
+    { text: '문이   열리고\n처음 보는 사람이 들어왔다.' },
+  ]
+
+  it('대사 앞부분을 자른 요약(… 포함·공백 차이 무시)은 중복', () => {
+    expect(isEchoSummary('목요일 저녁의 책방은 손님이 없었다. 문이 열리고 처음…', lines)).toBe(true)
+    expect(
+      isEchoSummary(
+        '목요일 저녁의 책방은 손님이 없었다. 문이 열리고 처음 보는 사람이 들어왔다.',
+        lines,
+      ),
+    ).toBe(true)
+  })
+
+  it('빈 요약도 숨김 대상', () => {
+    expect(isEchoSummary('  ', lines)).toBe(true)
+  })
+
+  it('대사와 다른 요약(LLM 요약)은 보인다', () => {
+    expect(isEchoSummary('소연이 비 오는 책방에서 낯선 손님을 맞는다', lines)).toBe(false)
   })
 })
 
