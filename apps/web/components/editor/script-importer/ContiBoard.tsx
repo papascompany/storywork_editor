@@ -57,6 +57,19 @@ export interface ContiBoardProps {
 
 // ─── 컷 카드 ─────────────────────────────────────────────────────────────────
 
+const normalize = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * 요약이 대사 앞부분을 그대로 자른 것인지 — 룰 파서(buildSummary 등)는 대사를 이어 붙여
+ * 80자에서 자르므로, 카드에 그대로 두면 바로 아래 대사 목록과 같은 문장이 두 번 보인다.
+ * LLM 이 따로 쓴 요약은 대사와 달라 계속 보인다.
+ */
+export function isEchoSummary(summary: string, lines: ReadonlyArray<{ text: string }>): boolean {
+  const head = normalize(summary).replace(/…$/, '').trimEnd()
+  if (head.length === 0) return true
+  return normalize(lines.map((l) => l.text).join(' ')).startsWith(head)
+}
+
 const MAX_VISIBLE_LINES = 3
 const MAX_LINE_CHARS = 60
 
@@ -176,8 +189,10 @@ function ContiCutCard({
         </div>
       </div>
 
-      {/* 지문 — 제외 상태에서도 복원 판단을 위해 AA 대비 유지 */}
-      <p className="mt-2 text-xs leading-relaxed text-neutral-600">{scene.summary}</p>
+      {/* 요약 — 대사를 반복하는 룰 요약은 숨김. 제외 상태에서도 복원 판단을 위해 AA 대비 유지 */}
+      {!isEchoSummary(scene.summary, scene.lines) && (
+        <p className="mt-2 text-xs leading-relaxed text-neutral-600">{scene.summary}</p>
+      )}
 
       {/* 대사 */}
       {visibleLines.length > 0 && (
