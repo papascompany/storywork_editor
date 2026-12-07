@@ -333,32 +333,45 @@ export function ScriptImporterShell({ isAuthenticated = true }: ScriptImporterSh
           </p>
         </div>
 
-        {/* 진행 표시 */}
-        <div className="mb-6 flex items-center gap-2">
+        {/* 진행 표시 — 640px 미만에서는 현재 단계만 라벨을 보이고, 연결선이 남는 폭을 나눠 가진다 */}
+        <ol aria-label="진행 단계" className="mb-6 flex items-center gap-2">
           {STEP_ORDER.map((step, idx) => (
-            <div key={step} className="flex items-center gap-2">
-              <div
-                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  idx < currentStepIndex
-                    ? 'bg-blue-600 text-white'
-                    : idx === currentStepIndex
-                      ? 'bg-blue-600 text-white ring-2 ring-blue-200'
-                      : 'bg-neutral-200 text-neutral-400'
-                }`}
+            <React.Fragment key={step}>
+              <li
+                aria-current={idx === currentStepIndex ? 'step' : undefined}
+                className="flex shrink-0 items-center gap-2"
               >
-                {idx < currentStepIndex ? '✓' : idx + 1}
-              </div>
-              <span
-                className={`text-xs ${
-                  idx === currentStepIndex ? 'font-semibold text-neutral-800' : 'text-neutral-400'
-                }`}
-              >
-                {STEP_LABELS[step]}
-              </span>
-              {idx < STEP_ORDER.length - 1 && <div className="h-px w-4 bg-neutral-200" />}
-            </div>
+                <div
+                  aria-hidden="true"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    idx < currentStepIndex
+                      ? 'bg-blue-600 text-white'
+                      : idx === currentStepIndex
+                        ? 'bg-blue-600 text-white ring-2 ring-blue-200'
+                        : 'bg-neutral-200 text-neutral-400'
+                  }`}
+                >
+                  {idx < currentStepIndex ? '✓' : idx + 1}
+                </div>
+                <span
+                  className={`whitespace-nowrap text-xs ${
+                    idx === currentStepIndex
+                      ? 'font-semibold text-neutral-800'
+                      : 'sr-only text-neutral-400 sm:not-sr-only'
+                  }`}
+                >
+                  {STEP_LABELS[step]}
+                </span>
+              </li>
+              {idx < STEP_ORDER.length - 1 && (
+                <li
+                  aria-hidden="true"
+                  className="h-px min-w-2 flex-1 bg-neutral-200 sm:w-4 sm:flex-none"
+                />
+              )}
+            </React.Fragment>
           ))}
-        </div>
+        </ol>
 
         {!isAuthenticated && (
           <ImportLoginNotice
