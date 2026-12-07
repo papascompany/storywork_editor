@@ -11,7 +11,7 @@
  *   - 편집기 진입 (router.push)
  */
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/navigation'
 import React from 'react'
@@ -480,6 +480,21 @@ describe('ScriptImporterShell — Wizard 흐름', () => {
     expect(screen.getByText(/캐릭터 매핑/)).toBeDefined()
     expect(screen.getByText(/콘티 확정/)).toBeDefined()
     expect(screen.getByText(/미리보기/)).toBeDefined()
+  })
+
+  it('진행 표시 — 현재 단계만 모바일에서 라벨 노출, 나머지는 sr-only, 줄바꿈 금지', () => {
+    render(<ScriptImporterShell />)
+    const steps = within(screen.getByRole('list', { name: '진행 단계' }))
+    const current = steps.getByText('대본 입력')
+    expect(current.closest('li')?.getAttribute('aria-current')).toBe('step')
+    expect(current.className).not.toContain('sr-only')
+    expect(current.className).toContain('whitespace-nowrap')
+    for (const label of ['판형 확인', '캐릭터 매핑', '콘티 확정', '미리보기']) {
+      const el = steps.getByText(label)
+      expect(el.className).toContain('sr-only')
+      expect(el.className).toContain('sm:not-sr-only')
+      expect(el.closest('li')?.getAttribute('aria-current')).toBeNull()
+    }
   })
 
   it('Step 1 → 2: 대본 입력 후 "다음" 클릭 → 판형 확인 단계', async () => {
