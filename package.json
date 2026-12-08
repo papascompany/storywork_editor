@@ -47,6 +47,7 @@
     "perf:admin:prod": "tsx --tsconfig tsconfig.scripts.json scripts/perf-admin-measure.ts --env prod",
     "perf:admin:save-auth": "tsx --tsconfig tsconfig.scripts.json scripts/perf-admin-save-auth.ts",
     "perf:web": "tsx --tsconfig tsconfig.scripts.json scripts/perf-web-measure.ts --env local",
+    "bench:save": "tsx --tsconfig tsconfig.scripts.json scripts/bench/save-load.ts",
     "perf:web:prod": "tsx --tsconfig tsconfig.scripts.json scripts/perf-web-measure.ts --env prod",
     "lighthouse:gate": "tsx --tsconfig tsconfig.scripts.json scripts/lighthouse-gate.ts",
     "lighthouse:baseline": "tsx --tsconfig tsconfig.scripts.json scripts/lighthouse-gate.ts --update-baseline",
