@@ -31,6 +31,7 @@ import {
   useTheme,
 } from '@storywork/ui'
 import {
+  AlertCircle,
   Check,
   Eye,
   HelpCircle,
@@ -173,6 +174,11 @@ export function TopBar({
       icon = <Check className={mobile ? 'size-5' : 'size-4'} aria-hidden="true" />
       label = '저장됨'
       tooltip = '저장됨'
+    } else if (serverSaveStatus === 'error') {
+      // 서버 저장 실패(용량 초과 포함) — 다시 누르면 재시도
+      icon = <AlertCircle className={mobile ? 'size-5' : 'size-4'} aria-hidden="true" />
+      label = '저장 실패'
+      tooltip = '저장 실패 — 다시 시도'
     } else if (!isAuthenticated) {
       // 미인증 — 자물쇠 힌트
       icon = (
@@ -209,6 +215,7 @@ export function TopBar({
             'disabled:opacity-50 disabled:pointer-events-none',
             'min-h-[2.75rem]',
             serverSaveStatus === 'saved' && 'text-[var(--color-success-500)]',
+            serverSaveStatus === 'error' && 'text-[var(--color-error-500)]',
           )}
         >
           {icon}
@@ -228,6 +235,7 @@ export function TopBar({
           className={cn(
             'size-9 [&_svg]:size-4',
             serverSaveStatus === 'saved' && 'text-[var(--color-success-500)]',
+            serverSaveStatus === 'error' && 'text-[var(--color-error-500)]',
           )}
           data-testid="topbar-save"
         >

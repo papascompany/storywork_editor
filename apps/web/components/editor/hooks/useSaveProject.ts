@@ -7,6 +7,7 @@
  *  1. 저장 클릭 시 인증 상태 확인
  *  2. 미인증 → sessionStorage 백업 + 로그인 게이트 모달 트리거
  *  3. 인증 → POST /api/projects/save → projectId 받아 URL 업데이트
+ *  4. 보내기 전 본문 크기 확인 — Vercel 4.5MB 한도 근처면 경고, 넘으면 전송 안 함 (save-payload)
  *
  * 자동저장(로그인):
  *  - 30초 디바운스로 백그라운드 저장 (로그인 상태일 때만)
@@ -15,9 +16,19 @@
  * sessionStorage 키: 'editor-pending-save'
  */
 
+import { showToast } from '@storywork/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ProjectData } from '../store/usePageStore'
+
+import {
+  classifyPayloadSize,
+  measureBodyBytes,
+  PAYLOAD_WARN_MESSAGE,
+  PayloadTooLargeError,
+  SERVER_413_MESSAGE,
+  type PayloadSizeLevel,
+} from './save-payload'
 
 import { createWebBrowserClient } from '@/lib/supabase/client'
 
@@ -103,14 +114,33 @@ type SavePayload = {
   }>
 }
 
-async function callSaveApi(payload: SavePayload): Promise<{ projectId: string; savedAt: string }> {
+function buildSavePayload(project: ProjectData, projectId: string | null): SavePayload {
+  return {
+    projectId: projectId ?? undefined,
+    title: project.title,
+    formatId: project.formatId,
+    cover: project.cover ?? null,
+    pages: project.pages.map((p) => ({
+      index: p.index,
+      fabricJson: p.fabricJson,
+      thumbnail: p.thumbnail,
+    })),
+  }
+}
+
+/**
+ * 직렬화한 본문을 보낸다. 크기 판정은 호출 전에 끝나 있어야 한다.
+ * Vercel 이 본문 한도 초과로 거절하면(413) JSON 이 아닐 수 있어 전용 안내로 바꾼다.
+ */
+async function postSaveBody(body: string): Promise<{ projectId: string; savedAt: string }> {
   const res = await fetch('/api/projects/save', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body,
   })
 
   if (!res.ok) {
+    if (res.status === 413) throw new Error(SERVER_413_MESSAGE)
     const data = (await res.json().catch(() => ({ error: 'unknown' }))) as { error?: string }
     throw new Error(data.error ?? `저장 실패 (${res.status})`)
   }
@@ -128,6 +158,31 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
 
   // 서버 자동저장 타이머 ref
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // 마지막으로 안내한 용량 단계 — 자동저장마다 같은 토스트가 반복되지 않게 단계가 바뀔 때만 알린다
+  const sizeLevelRef = useRef<PayloadSizeLevel>('ok')
+
+  /**
+   * 저장 요청을 직렬화하고 크기를 확인한 뒤 보낸다.
+   *  - 한도 근처(warn): 단계가 바뀔 때 경고 토스트 1회 후 전송
+   *  - 한도 초과(over): 보내지 않고 PayloadTooLargeError (manual 이면 매번, 자동이면 단계 변경 시 토스트)
+   */
+  const sendSave = useCallback(async (payload: SavePayload, manual: boolean) => {
+    const body = JSON.stringify(payload)
+    const bytes = measureBodyBytes(body)
+    const level = classifyPayloadSize(bytes)
+    const changed = level !== sizeLevelRef.current
+    sizeLevelRef.current = level
+
+    if (level === 'over') {
+      const err = new PayloadTooLargeError(bytes)
+      if (manual || changed) showToast(err.message, 'error', 6000)
+      throw err
+    }
+    if (level === 'warn' && changed) {
+      showToast(PAYLOAD_WARN_MESSAGE(bytes), 'warning', 6000)
+    }
+    return postSaveBody(body)
+  }, [])
 
   // ── 인증 상태 초기 확인 ───────────────────────────────────────────────────
   useEffect(() => {
@@ -178,18 +233,7 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
     // 인증됨 → 서버 저장
     setServerSaveStatus('saving')
     try {
-      const payload: SavePayload = {
-        projectId: serverProjectId ?? undefined,
-        title: project.title,
-        formatId: project.formatId,
-        cover: project.cover ?? null,
-        pages: project.pages.map((p) => ({
-          index: p.index,
-          fabricJson: p.fabricJson,
-          thumbnail: p.thumbnail,
-        })),
-      }
-      const result = await callSaveApi(payload)
+      const result = await sendSave(buildSavePayload(project, serverProjectId), true)
       setServerProjectId(result.projectId)
       setServerSaveStatus('saved')
 
@@ -203,8 +247,12 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
     } catch (err) {
       console.error('[useSaveProject] 서버 저장 실패:', err)
       setServerSaveStatus('error')
+      // 용량 초과는 sendSave 가 이미 안내했다
+      if (!(err instanceof PayloadTooLargeError)) {
+        showToast(err instanceof Error ? err.message : '저장에 실패했습니다.', 'error')
+      }
     }
-  }, [project, serverProjectId])
+  }, [project, serverProjectId, sendSave])
 
   // ── 로그인 상태일 때 서버 자동저장 (30초 디바운스) ──────────────────────
   useEffect(() => {
@@ -216,21 +264,12 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
     }
 
     autoSaveTimerRef.current = setTimeout(() => {
-      // 백그라운드 자동저장 — 실패해도 UI 방해 안 함
-      const payload: SavePayload = {
-        projectId: serverProjectId ?? undefined,
-        title: project.title,
-        formatId: project.formatId,
-        cover: project.cover ?? null,
-        pages: project.pages.map((p) => ({
-          index: p.index,
-          fabricJson: p.fabricJson,
-          thumbnail: p.thumbnail,
-        })),
-      }
-      void callSaveApi(payload)
+      // 백그라운드 자동저장 — 일반 실패는 UI 방해 안 함. 용량 초과만 알린다(sendSave)
+      void sendSave(buildSavePayload(project, serverProjectId), false)
         .then((result) => {
           setServerProjectId(result.projectId)
+          // 용량을 줄여 다시 성공했으면 이전 실패 표시를 지운다
+          setServerSaveStatus((prev) => (prev === 'error' ? 'idle' : prev))
           // URL 반영
           const url = new URL(window.location.href)
           url.searchParams.set('projectId', result.projectId)
@@ -238,6 +277,8 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
         })
         .catch((err) => {
           console.warn('[useSaveProject] 백그라운드 자동저장 실패:', err)
+          // 용량 초과는 다음 자동저장에서도 반복 실패하므로 저장 버튼에 실패 상태를 남긴다
+          if (err instanceof PayloadTooLargeError) setServerSaveStatus('error')
         })
     }, SERVER_AUTOSAVE_DEBOUNCE_MS)
 
@@ -246,7 +287,7 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
         clearTimeout(autoSaveTimerRef.current)
       }
     }
-  }, [isAuthenticated, project, serverProjectId])
+  }, [isAuthenticated, project, serverProjectId, sendSave])
 
   const closeLoginGate = useCallback(() => {
     setShowLoginGate(false)
