@@ -1,0 +1,121 @@
+name: Bench
+
+# M9-04 부하/벤치 — 동시 편집 100 (작품 저장 경로).
+# 빈 Postgres(pgvector) + web production 빌드 + 다중 사용자 가짜 Supabase 인증으로
+# `POST /api/projects/save` 에 사용자 100명의 autosave 를 흘려 지연·오류·DB 연결 수를 잰다.
+# prod 와 무관(러너 안에서만 돈다). 결과는 Job Summary 표 + artifact(JSON).
+# 실제 Supabase(인증 왕복·커넥션 풀러)·Vercel 서버리스와 다르다 — 앱+DB 경로의 상대 지표로 읽을 것.
+#
+# 실행: Actions → Bench → Run workflow (BENCH_AUTH_LATENCY_MS 로 인증 왕복 지연 흉내 가능).
+# 저장 경로·벤치 코드가 바뀐 PR 에서도 자동으로 돈다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      auth_latency_ms:
+        description: '가짜 Supabase 인증 응답 지연(ms) — 실제 Supabase 왕복 흉내'
+        required: false
+        default: '0'
+      steady_sec:
+        description: '30초 주기 시나리오 길이(초)'
+        required: false
+        default: '180'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/bench/**'
+      - '.github/workflows/bench.yml'
+      - 'apps/web/app/api/projects/save/**'
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+
+jobs:
+  save-load:
+    name: Save load (100 concurrent editors)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: swbench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/swbench
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/swbench
+      # NEXT_PUBLIC_* 는 빌드에 인라인된다 — 인증은 scripts/bench/fake-supabase-multi 가 54321 에서 대신한다
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-bench-dummy
+      SUPABASE_SERVICE_ROLE_KEY: ci-bench-dummy
+      CRON_SECRET: ci-bench-dummy
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate + seed formats
+        run: |
+          pnpm prisma migrate deploy
+          pnpm tsx --tsconfig tsconfig.scripts.json scripts/seed-formats.ts
+
+      - name: Build web (production)
+        run: pnpm turbo run build --filter=@storywork/web
+
+      - name: Start web server (port 3000)
+        run: pnpm --filter @storywork/web start > /tmp/web.log 2>&1 &
+
+      - name: Wait for server
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/login > /dev/null 2>&1 && echo ready && exit 0
+            sleep 2
+          done
+          echo "::error::web 이 정상 응답하지 않음 (HTTP $(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/login))"
+          tail -50 /tmp/web.log
+          exit 1
+
+      - name: Bench — save load
+        run: pnpm bench:save
+        env:
+          BENCH_BASE_URL: http://localhost:3000
+          BENCH_AUTH_LATENCY_MS: ${{ inputs.auth_latency_ms || '0' }}
+          BENCH_STEADY_SEC: ${{ inputs.steady_sec || '180' }}
+          BENCH_OUT: tmp/bench/save-load.json
+
+      - name: Web server log (tail)
+        if: always()
+        run: tail -80 /tmp/web.log
+
+      - name: Upload bench result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-save-load
+          path: tmp/bench/
+          retention-days: 30
