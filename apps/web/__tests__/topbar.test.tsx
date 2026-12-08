@@ -398,3 +398,34 @@ describe('TopBar 모바일 더보기 메뉴', () => {
     expect(onRedo).toHaveBeenCalledOnce()
   })
 })
+
+// ─── 6. 서버 저장 실패 표시 ─────────────────────────────────────────────────
+
+describe('TopBar 저장 버튼 실패 상태', () => {
+  it("serverSaveStatus='error' → '저장 실패 — 다시 시도' 라벨 + 오류 색", async () => {
+    const { TopBar } = await import('../components/editor/TopBar')
+
+    render(
+      <TopBar
+        fileName="테스트"
+        saveStatus="clean"
+        lastSavedAt={null}
+        failReason={null}
+        canUndo={false}
+        canRedo={false}
+        onUndo={() => {}}
+        onRedo={() => {}}
+        canvas={null}
+        layerTree={null}
+        isAuthenticated
+        serverSaveStatus="error"
+      />,
+    )
+
+    const saveBtn = screen.getByTestId('topbar-save')
+    expect(saveBtn).toHaveAttribute('aria-label', '저장 실패 — 다시 시도')
+    expect(saveBtn.className).toContain('text-[var(--color-error-500)]')
+    // 실패 후에도 다시 누를 수 있어야 한다
+    expect(saveBtn).not.toBeDisabled()
+  })
+})

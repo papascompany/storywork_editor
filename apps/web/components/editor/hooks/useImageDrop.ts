@@ -5,7 +5,7 @@
 //
 // 캔버스 영역 전체에 onDragOver/onDragEnter/onDragLeave/onDrop 핸들러를 제공.
 // 드래그 활성 시: isDragging = true → 호출자가 시각 안내 렌더.
-// 이미지 파일 드롭 시: FileReader → dataURL → fabric Image → addObject.
+// 이미지 파일 드롭 시: 긴 변 2400px 로 축소·재인코딩(image-downscale) → dataURL → fabric Image → addObject.
 // 제한: 데스크톱 10MB / 모바일 4MB (Storige BUG-006 기준)
 // ─────────────────────────────────────────────
 
@@ -16,6 +16,8 @@ import { FabricImage } from 'fabric'
 import { useCallback, useRef, useState } from 'react'
 
 import type { HistoryRef as History } from '../types'
+
+import { prepareImageDataUrl } from './image-downscale'
 
 const ACCEPTED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const MAX_SIZE_DESKTOP = 10 * 1024 * 1024 // 10MB
@@ -103,13 +105,10 @@ export function useImageDrop({ canvas, history }: UseImageDropOptions): UseImage
           continue
         }
 
-        // 파일 읽기 + 캔버스 추가
-        const reader = new FileReader()
-        reader.onload = async (ev) => {
-          const dataUrl = ev.target?.result
-          if (typeof dataUrl !== 'string') return
-
+        // 파일 읽기(필요하면 축소·재인코딩) + 캔버스 추가
+        void (async () => {
           try {
+            const dataUrl = await prepareImageDataUrl(file)
             const img = await loadImageFromDataUrl(dataUrl)
 
             // 캔버스 중앙에 배치 (최대 너비/높이 60% 제한)
@@ -161,8 +160,7 @@ export function useImageDrop({ canvas, history }: UseImageDropOptions): UseImage
             console.error('[useImageDrop] 이미지 로드 실패:', err)
             showToast(`"${file.name}" 을 불러오는 데 실패했습니다.`, 'error')
           }
-        }
-        reader.readAsDataURL(file)
+        })()
       }
     },
     [canvas, history],
