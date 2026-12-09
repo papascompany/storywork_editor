@@ -190,6 +190,14 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   이제 불러온 작품 id 로 갱신. prod 읽기 전용 집계 — 작품 4개가 모두 한 사용자·같은 제목(이 버그로 생긴 중복으로 보임, 정리는 데이터 삭제라 대표 결정)
 - 벤치에 `burst-100-incremental` 시나리오 추가(같은 몰림, 바뀐 페이지 1장)
 
+### ⑲ 저장 인증 왕복 3회 → 1회 — #61 (12-09)
+- 미들웨어가 `/api/projects(/*)` 는 Supabase 를 부르지 않고 통과. 이 경로 route.ts 5개가 모두 `getUser()` → 401 · Prisma User → `guardDeletedUser` 403(실패 시 500 = fail-closed)을 데이터 접근 전에 한다.
+  미들웨어 탈퇴 확인(REST)은 fail-open 이라 더 약했다. 페이지(`/editor`·`/mypage`) 보호·데모 모드·탈퇴 리다이렉트는 그대로
+- 동작 차이: 미인증·탈퇴자의 API 호출이 `/login`·`/goodbye` 리다이렉트 대신 401·403 JSON
+- 독립 보안 검토 GO + 발견 2건 반영: preflight·publish 의 `req.json()` 을 인증 뒤로 이동, 라우트 감사 테스트 강화
+- ★ **`/api/projects` 아래 새 라우트는 반드시 `export async function METHOD` 안에서 `getUser` → 401 → `guardDeletedUser(dbUser)` 를 데이터·body 접근보다 먼저** — `__tests__/middleware.test.ts` 감사가 막는다(route group 포함)
+- 벤치(인증 지연 50ms): 평시 p50 208→98ms, p95 224→116ms
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -218,7 +226,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~콘티 카드 중복 문장~~ (PR #48)
 - ✅ ~~모바일 진행 표시 라벨 줄바꿈~~ (PR #50)
 - 🚦 Preview 배포 env(Supabase) 설정 — 대표님 결정(외부 설정)
-- ✅ ~~M9-04 부하/벤치~~ (PR #52) · ~~후속 측정~~ (#58) · ~~증분 저장~~ (§⑱) — 남은 것: 인증 왕복 3회 줄이기(보안 경계 검토) · prod `connection_limit` 결정
+- ✅ ~~M9-04 부하/벤치~~ (PR #52) · ~~후속 측정~~ (#58) · ~~증분 저장~~ (§⑱) · ~~인증 왕복 3→1회~~ (§⑲) — 남은 것: prod `connection_limit` 결정 · 남은 인증 1회(`getClaims`, 비대칭 키 여부 확인 필요)
 - ✅ ~~저장 4.5MB 한도~~ (PR #53) · ~~사진 Storage 업로드~~ (PR #54) · ~~사진 복원 검은 사각형~~ (PR #55)
 - ✅ ~~사진 후속: 고아 파일 정리 · 업로드 용량 한도 · 탈퇴 PDF 파기~~ (§⑰) — 남은 것: 레거시 작품 data URL 로 무거운 로컬 자동저장
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
