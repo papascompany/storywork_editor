@@ -198,6 +198,11 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ★ **`/api/projects` 아래 새 라우트는 반드시 `export async function METHOD` 안에서 `getUser` → 401 → `guardDeletedUser(dbUser)` 를 데이터·body 접근보다 먼저** — `__tests__/middleware.test.ts` 감사가 막는다(route group 포함)
 - 벤치(인증 지연 50ms): 평시 p50 208→98ms, p95 224→116ms
 
+### ⑳ 콘티 카드 샷 라벨 — CONTI-01 후속 (12-10)
+- `/ui-spec` 명세 동의 후 구현: 컷 번호 오른쪽에 각진 칩(CU·MS·WS·BEV·LA, 고정폭 11px), hover·스크린리더용 한글 풀이(클로즈업·미디엄 샷·와이드 샷·부감·앙각)
+- 약어는 출판 PDF 콘티 시트 `cameraAngleToShotLabel` 과 같다 — 클라이언트는 ai-layout 을 가져오지 않고 `SHOT_LABELS` 로 복제, 일치는 테스트가 확인
+- ⚠️ 룰 분석은 `cameraAngle` 을 채우지 않아 **prod 는 `STORYWORK_LLM=1` 전까지 라벨이 안 보인다**(값 없으면 숨김). 확인은 Storybook `Shot labels` 스토리
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -218,7 +223,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
 - ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
-- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure`) · ContiBoard 샷 라벨 UI(`/ui-spec`)
+- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure` — 커밋된 LLM 캐시는 프롬프트 v1 이라 재호출 필요, 21편 Sonnet 4.6 ≈ $0.43 · Haiku 5.5 ≈ $0.04, **대표 승인 대기**) · ~~ContiBoard 샷 라벨 UI~~ (§⑳)
 - ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - ✅ ~~감정 분류 결함~~ (PR #42) — 룰은 중립 76% 로 보수적, LLM 활성 시 보강
 - ✅ ~~비로그인 import 로그인 안내~~ (PR #44)

@@ -57,6 +57,16 @@ const SAMPLE_CONTI: ContiAnalyzeResponse = {
   modelVersion: 'rule-only',
 }
 
+/** LLM 분석 결과처럼 장면마다 cameraAngle 이 있는 콘티 — 샷 라벨(CU/MS/WS) 표시 */
+const SAMPLE_CONTI_LLM: ContiAnalyzeResponse = {
+  ...SAMPLE_CONTI,
+  scenes: SAMPLE_CONTI.scenes.map((scene, i) => ({
+    ...scene,
+    meta: { ...scene.meta, cameraAngle: (['wide', 'medium', 'closeup'] as const)[i] },
+  })),
+  modelVersion: 'claude-sonnet-4-6',
+}
+
 // ─── 메타 ────────────────────────────────────────────────────────────────────
 
 const meta: Meta<typeof ContiBoard> = {
@@ -73,9 +83,11 @@ type Story = StoryObj<typeof ContiBoard>
 function InteractiveTemplate({
   isGenerating = false,
   showRegenerate = false,
+  conti = SAMPLE_CONTI,
 }: {
   isGenerating?: boolean
   showRegenerate?: boolean
+  conti?: ContiAnalyzeResponse
 }) {
   const [excluded, setExcluded] = React.useState<number[]>([])
   const [order, setOrder] = React.useState<number[]>(SAMPLE_CONTI.scenes.map((s) => s.index))
@@ -93,7 +105,7 @@ function InteractiveTemplate({
   return (
     <div className="mx-auto max-w-2xl rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
       <ContiBoard
-        conti={SAMPLE_CONTI}
+        conti={conti}
         excludedSceneIndices={excluded}
         sceneOrder={order}
         onReorder={reorder}
@@ -121,6 +133,11 @@ export const Default: Story = {
 export const WithRegenerate: Story = {
   name: 'Regenerate — LLM 분석 모드 (재생성 노출)',
   render: () => <InteractiveTemplate showRegenerate />,
+}
+
+export const WithShotLabels: Story = {
+  name: 'Shot labels — LLM 장면 메타의 샷 라벨(WS/MS/CU)',
+  render: () => <InteractiveTemplate showRegenerate conti={SAMPLE_CONTI_LLM} />,
 }
 
 export const WithExcluded: Story = {
