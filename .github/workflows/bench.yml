@@ -30,6 +30,7 @@ on:
       - 'scripts/bench/**'
       - '.github/workflows/bench.yml'
       - 'apps/web/app/api/projects/save/**'
+      - 'apps/web/middleware.ts'
 
 concurrency:
   group: bench-${{ github.ref }}
