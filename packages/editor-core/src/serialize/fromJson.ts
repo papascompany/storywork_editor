@@ -7,6 +7,9 @@ import { mmToPx } from '../canvas/coords.js'
 import { layerKindToKind } from '../data/object-meta.js'
 import type { ObjectData, ObjectKind } from '../types.js'
 
+/** 이미지를 불러오지 못했을 때 그 자리에 두는 사각형 색 */
+export const IMAGE_PLACEHOLDER_FILL = 'rgba(148,163,184,0.35)'
+
 /**
  * PageJsonV1 → fabric 객체 배열.
  * 반환된 객체들은 Canvas.add() 로 추가한다.
@@ -73,11 +76,14 @@ async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<Fabri
     return group
   }
 
-  // fabric.type 이 'image' 이거나 kind 가 'pose' 인 경우 FabricImage 로 복원
-  const fabricType = typeof fabricDef['type'] === 'string' ? fabricDef['type'] : ''
-  const src = typeof fabricDef['src'] === 'string' ? fabricDef['src'] : ''
+  // fabric v6 은 type 을 'Image' 로 직렬화한다 (v5 이전은 'image') — 대소문자 무시
+  const fabricType = typeof fabricDef['type'] === 'string' ? fabricDef['type'].toLowerCase() : ''
+  // 이전에 로드 실패로 자리표시 Rect 가 됐던 이미지는 meta.src 에 원래 주소가 남아 있다
+  const metaSrc = typeof objectData.meta?.['src'] === 'string' ? objectData.meta['src'] : ''
+  const src = typeof fabricDef['src'] === 'string' && fabricDef['src'] ? fabricDef['src'] : metaSrc
+  const isImage = fabricType === 'image' || kind === 'pose' || metaSrc !== ''
 
-  if ((fabricType === 'image' || kind === 'pose') && src) {
+  if (isImage && src) {
     try {
       const img = await FabricImage.fromURL(src, { crossOrigin: 'anonymous' })
       img.set({
@@ -97,8 +103,26 @@ async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<Fabri
       img.data = objectData
       return img
     } catch {
-      // 이미지 로드 실패 시 Rect 폴백 (콘솔 경고 없이 무음 처리)
-      console.warn(`[editor-core] 이미지 복원 실패 (src=${src.slice(0, 60)}...) → Rect 폴백`)
+      console.warn(`[editor-core] 이미지 복원 실패 (src=${src.slice(0, 60)}...) → 자리표시 Rect`)
+      // 다시 저장해도 사진 주소가 사라지지 않도록 meta.src 에 보존한다 (다음 복원 때 재시도, PDF 도 meta.src 를 읽는다).
+      // fabric Image 의 기본 fill(rgb(0,0,0))을 물려받으면 검은 사각형이 되므로 옅은 회색으로 표시한다.
+      const placeholder = new Rect({
+        left: mmToPx(leftMm, dpi),
+        top: mmToPx(topMm, dpi),
+        width: mmToPx(widthMm, dpi) / scaleX,
+        height: mmToPx(heightMm, dpi) / scaleY,
+        scaleX,
+        scaleY,
+        angle: typeof fabricDef['angle'] === 'number' ? fabricDef['angle'] : 0,
+        visible: typeof fabricDef['visible'] === 'boolean' ? fabricDef['visible'] : true,
+        selectable: !objectData.locked,
+        evented: !objectData.locked,
+        fill: IMAGE_PLACEHOLDER_FILL,
+        strokeWidth: 0,
+      })
+      // @ts-expect-error fabric data property
+      placeholder.data = { ...objectData, meta: { ...objectData.meta, src } }
+      return placeholder
     }
   }
 
