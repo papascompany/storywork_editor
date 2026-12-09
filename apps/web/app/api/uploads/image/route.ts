@@ -2,7 +2,8 @@
  * POST /api/uploads/image — 편집기에서 드롭한 사진을 Storage 에 올리고 공개 URL 을 돌려준다
  *
  * 요청: 본문 = 이미지 바이트(PNG/JPEG), Content-Type 은 참고만 하고 매직바이트로 판별
- * 응답: 200 { url } · 400 형식 오류 · 401 미로그인 · 413 용량 초과 · 429 과다 요청
+ * 응답: 200 { url } · 400 형식 오류 · 401 미로그인 · 413 용량 초과(파일 1장) ·
+ *       413 { code: 'quota_exceeded' } 사용자 업로드 한도 초과 · 429 과다 요청
  *
  * 보안(CLAUDE.md §5.4): 매직바이트 검증 → sharp 재인코딩(EXIF 등 메타데이터 제거, 방향 보정)
  * → service role 로만 업로드. 클라이언트에는 Storage 쓰기 권한을 주지 않는다.
@@ -20,6 +21,7 @@ import {
   USER_IMAGE_MAX_EDGE_PX,
   userImagePath,
 } from '@/lib/uploads/user-image'
+import { checkUploadQuota, formatMb } from '@/lib/uploads/user-image-quota'
 import { getPrismaClient } from '../../_lib/prisma'
 import { checkRateLimit } from '../../_lib/rate-limit'
 import { guardDeletedUser } from '../../_lib/require-active-user'
@@ -85,7 +87,23 @@ export async function POST(req: Request): Promise<NextResponse> {
     return jsonError('사진을 읽을 수 없습니다.', 400)
   }
 
-  // 5. 업로드
+  // 5. 사용자별 용량 한도 — 재인코딩 뒤 실제 크기로 확인. 조회 실패는 업로드를 막지 않는다(로그만)
+  try {
+    const quota = await checkUploadQuota(getPrismaClient(), dbUser.id, output.byteLength)
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error: `사진 저장 공간(${formatMb(quota.quotaBytes)})이 가득 찼습니다. 쓰지 않는 사진을 캔버스에서 지우면 올린 지 30일 뒤 정리됩니다.`,
+          code: 'quota_exceeded',
+        },
+        { status: 413 },
+      )
+    }
+  } catch (err) {
+    console.error('[uploads/image] 용량 조회 실패 — 한도 확인 없이 진행:', err)
+  }
+
+  // 6. 업로드
   const path = userImagePath(dbUser.id, randomUUID(), kind)
   const storage = getAdminClient().storage.from(USER_IMAGE_BUCKET)
   const { error: uploadError } = await storage.upload(path, output, {

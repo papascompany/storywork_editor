@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase-admin', () => ({
   getAdminClient: () => ({ storage: { from: M.from } }),
 }))
 
-import { purgeUserImages } from '../lib/uploads/purge-user-images'
+import { purgeUserImages, purgeUserPdfs } from '../lib/uploads/purge-user-images'
 
 describe('purgeUserImages', () => {
   beforeEach(() => {
@@ -45,5 +45,15 @@ describe('purgeUserImages', () => {
       .mockResolvedValueOnce({ data: [{ name: 'x.png' }], error: null })
     expect(await purgeUserImages('u1')).toBe(1001)
     expect(M.remove).toHaveBeenCalledTimes(2)
+  })
+
+  it('출판 PDF 는 storywork 버킷 pdfs/{userId}/ 를 지운다', async () => {
+    M.list
+      .mockResolvedValueOnce({ data: [{ name: 'p1-1.pdf' }], error: null })
+      .mockResolvedValueOnce({ data: [], error: null })
+    expect(await purgeUserPdfs('u1')).toBe(1)
+    expect(M.from).toHaveBeenCalledWith('storywork')
+    expect(M.list).toHaveBeenCalledWith('pdfs/u1', { limit: 1000 })
+    expect(M.remove).toHaveBeenCalledWith(['pdfs/u1/p1-1.pdf'])
   })
 })

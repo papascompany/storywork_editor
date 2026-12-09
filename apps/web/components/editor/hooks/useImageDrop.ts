@@ -20,7 +20,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { HistoryRef as History } from '../types'
 
 import { prepareImageDataUrl } from './image-downscale'
-import { ImageUploadError, uploadDataUrl } from './image-upload'
+import { ImageUploadError, isQuotaExceeded, uploadDataUrl } from './image-upload'
 
 const ACCEPTED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const MAX_SIZE_DESKTOP = 10 * 1024 * 1024 // 10MB
@@ -39,11 +39,18 @@ async function loadImage(src: string): Promise<FabricImage> {
   return FabricImage.fromURL(src, { crossOrigin: 'anonymous' })
 }
 
-/** 업로드한 URL 을, 실패하면 data URL 을 돌려준다 */
-async function resolveImageSrc(dataUrl: string, fileName: string): Promise<string> {
+/**
+ * 업로드한 URL 을, 실패하면 data URL 을 돌려준다.
+ * 업로드 한도 초과면 null — data URL 로 넣으면 저장 요청이 다시 커지므로 넣지 않고 안내한다
+ */
+async function resolveImageSrc(dataUrl: string, fileName: string): Promise<string | null> {
   try {
     return await uploadDataUrl(dataUrl)
   } catch (err) {
+    if (isQuotaExceeded(err)) {
+      showToast(err.message, 'error', 8000)
+      return null
+    }
     if (!(err instanceof ImageUploadError && err.status === 401)) {
       console.warn('[useImageDrop] 업로드 실패 — 작품 안에 직접 넣습니다:', err)
       showToast(
@@ -128,7 +135,9 @@ export function useImageDrop({ canvas, history }: UseImageDropOptions): UseImage
         void (async () => {
           try {
             const dataUrl = await prepareImageDataUrl(file)
-            const img = await loadImage(await resolveImageSrc(dataUrl, file.name))
+            const src = await resolveImageSrc(dataUrl, file.name)
+            if (src === null) return
+            const img = await loadImage(src)
 
             // 캔버스 중앙에 배치 (최대 너비/높이 60% 제한)
             const canvasWidth = canvas._fabricCanvas.getWidth()

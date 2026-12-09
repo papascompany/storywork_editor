@@ -162,6 +162,8 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // 마지막으로 안내한 용량 단계 — 자동저장마다 같은 토스트가 반복되지 않게 단계가 바뀔 때만 알린다
   const sizeLevelRef = useRef<PayloadSizeLevel>('ok')
+  // 업로드 한도 초과 안내 — 자동저장마다 반복하지 않게 세션당 1회(수동 저장은 매번)
+  const quotaNoticeShownRef = useRef(false)
 
   /**
    * 저장 요청을 직렬화하고 크기를 확인한 뒤 보낸다.
@@ -170,8 +172,12 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
    */
   const sendSave = useCallback(async (rawPayload: SavePayload, manual: boolean) => {
     // 작품 안에 남은 사진을 먼저 올린다. 실패분은 data URL 로 남고 아래 크기 검사가 판단한다
-    const { value: payload, failed } = await replaceDataImages(rawPayload)
+    const { value: payload, failed, quotaMessage } = await replaceDataImages(rawPayload)
     if (failed > 0) console.warn(`[useSaveProject] 사진 ${failed}장 업로드 실패 — 작품 안에 남김`)
+    if (quotaMessage && (manual || !quotaNoticeShownRef.current)) {
+      quotaNoticeShownRef.current = true
+      showToast(quotaMessage, 'warning', 8000)
+    }
 
     const body = JSON.stringify(payload)
     const bytes = measureBodyBytes(body)

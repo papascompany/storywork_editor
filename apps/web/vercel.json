@@ -11,6 +11,10 @@
       "schedule": "0 18 * * *"
     },
     {
+      "path": "/api/cron/purge-orphan-images",
+      "schedule": "30 18 * * *"
+    },
+    {
       "path": "/api/cron/freeze-seasons",
       "schedule": "0 1 * * *"
     }

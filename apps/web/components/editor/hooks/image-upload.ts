@@ -11,14 +11,23 @@
 
 import { USER_IMAGE_MAX_BYTES } from '@/lib/uploads/user-image'
 
-/** 업로드 실패 — status 401 이면 비로그인(조용히 data URL 로 폴백) */
+/**
+ * 업로드 실패 — status 401 이면 비로그인(조용히 data URL 로 폴백).
+ * code 'quota_exceeded' 면 사용자 업로드 한도 초과(data URL 로 넣지 않고 안내한다)
+ */
 export class ImageUploadError extends Error {
   readonly status: number
-  constructor(message: string, status: number) {
+  readonly code: string | undefined
+  constructor(message: string, status: number, code?: string) {
     super(message)
     this.name = 'ImageUploadError'
     this.status = status
+    this.code = code
   }
+}
+
+export function isQuotaExceeded(err: unknown): err is ImageUploadError {
+  return err instanceof ImageUploadError && err.code === 'quota_exceeded'
 }
 
 const DATA_IMAGE_PREFIX_RE = /^data:image\/(png|jpeg|jpg|webp);base64,/i
@@ -92,8 +101,8 @@ export async function uploadImageBlob(blob: Blob): Promise<string> {
     body: blob,
   })
   if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ImageUploadError(data.error ?? `업로드 실패 (${res.status})`, res.status)
+    const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string }
+    throw new ImageUploadError(data.error ?? `업로드 실패 (${res.status})`, res.status, data.code)
   }
   const data = (await res.json()) as { url?: unknown }
   if (typeof data.url !== 'string')
@@ -147,6 +156,9 @@ export type ReplaceDataImagesResult<T> = {
   failed: number
   /** 401 — 로그인 만료 등. 이후 업로드를 시도하지 않았다 */
   unauthorized: boolean
+  /** 업로드 한도 초과 — 이후 업로드를 시도하지 않았다. 안내 문구는 quotaMessage */
+  quotaExceeded: boolean
+  quotaMessage?: string
 }
 
 /**
@@ -159,16 +171,18 @@ export async function replaceDataImages<T>(
 ): Promise<ReplaceDataImagesResult<T>> {
   const found = new Set<string>()
   collectDataImages(value, found)
-  if (found.size === 0) return { value, replaced: 0, failed: 0, unauthorized: false }
+  if (found.size === 0)
+    return { value, replaced: 0, failed: 0, unauthorized: false, quotaExceeded: false }
 
   const map = new Map<string, string>()
   const queue = [...found]
   let failed = 0
   let unauthorized = false
+  let quotaMessage: string | undefined
 
   const worker = async () => {
     for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-      if (unauthorized) {
+      if (unauthorized || quotaMessage !== undefined) {
         failed++
         continue
       }
@@ -177,6 +191,7 @@ export async function replaceDataImages<T>(
       } catch (err) {
         failed++
         if (err instanceof ImageUploadError && err.status === 401) unauthorized = true
+        if (isQuotaExceeded(err)) quotaMessage = err.message
       }
     }
   }
@@ -187,5 +202,7 @@ export async function replaceDataImages<T>(
     replaced: map.size,
     failed,
     unauthorized,
+    quotaExceeded: quotaMessage !== undefined,
+    ...(quotaMessage !== undefined ? { quotaMessage } : {}),
   }
 }

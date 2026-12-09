@@ -272,8 +272,12 @@
 - **기각**: 비공개 버킷 + 서명 URL — URL 이 만료돼 편집기 로드·PDF 빌드·갤러리마다 재서명이 필요(작업량 대비 이득 작음).
   클라이언트 직접 업로드(서명 업로드 URL) — sharp 재인코딩·EXIF 제거를 서버에서 보장할 수 없음.
 - **트레이드오프**: URL 을 아는 사람은 로그인 없이 사진을 볼 수 있다(추측 불가 경로로 완화, 포즈·PDF 와 동일 모델).
-- **남은 일**: 캔버스에서 지운 사진의 고아 파일 정리, 사용자별 업로드 용량 한도(크리에이터 플랜 연동),
-  탈퇴 cron 의 `storywork/pdfs/{userId}/` PDF 파기(기존부터 누락).
+- **후속 (2026-12-09, 대표 결정: 무료 100MB · 유예 30일)**:
+  - 업로드 용량 한도 — 활성 구독(active·trialing, 기간 내)이면 `Subscription.uploadQuotaMb`, 없으면 100MB(큰 쪽).
+    사용량은 `storage.objects` 합계. 넘으면 413 `quota_exceeded` — 클라이언트는 data URL 로 넣지 않고 안내.
+  - 고아 파일 정리 cron(`/api/cron/purge-orphan-images`, 매일) — 올린 지 30일 지났고 `Page`·`Template`·`Project.settings`
+    어디에도 주소가 없는 파일 삭제(소유자 무관 전체 참조). 저장하지 않은 로컬 초안의 사진도 30일 뒤 지워진다.
+  - 탈퇴 cron 이 `storywork/pdfs/{userId}/` 출판 PDF 도 DB 파기 전에 지운다.
 - **결정일**: 2026-12-09 (대표 승인: 공개 읽기)
 
 ---

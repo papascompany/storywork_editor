@@ -168,6 +168,16 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 영향: prod DB 읽기 전용 집계 — 작품 페이지에 `prop` 레이어 0개라 기존 작품 피해 없음. PDF 는 `kind` 기준이라 무관
 - prod 확인(Aside, 저장·업로드 차단): 드롭 후 새로고침해도 `image` 로 복원. 테스트 프로젝트(`storywork:project:4e14991a…`)는 확인 후 삭제
 
+### ⑰ 사진 후속 — 업로드 용량 한도 · 고아 파일 정리 · 탈퇴 PDF 파기 (12-09)
+- 대표 결정: 무료 한도 **100MB**(구독은 `uploadQuotaMb`, 큰 쪽) · 고아 유예 **30일**
+- 한도: 업로드 API 가 재인코딩 뒤 `storage.objects` 합계로 확인 → 413 `quota_exceeded`. 드롭은 사진을 넣지 않고 안내,
+  저장 시 남은 data URL 은 업로드를 멈추고 안내 1회. 조회 실패는 업로드를 막지 않음(로그)
+- 고아 정리: `GET /api/cron/purge-orphan-images`(매일 18:30 UTC, 1회 최대 1000개, `?dryRun=1` 지원).
+  참조는 `Page.fabricJson`·`Template.fabricJson`·`Project.settings` 전체에서 정규식으로 추출. 주소를 담은 문서가 있는데
+  추출 0건이면 지우지 않고 500(주소 형식 변경 대비)
+- 탈퇴 cron: `purgeUserPdfs` 추가(사진 → PDF → DB 순, 실패 시 DB 파기 연기)
+- prod 읽기 전용 확인: 같은 SQL 문법·정규식 추출 정상(59ms), 현재 `user-images`·`pdfs/` 파일 0개 · 구독 0행 → 기존 데이터 영향 없음
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -196,7 +206,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 🚦 Preview 배포 env(Supabase) 설정 — 대표님 결정(외부 설정)
 - ✅ ~~M9-04 부하/벤치~~ (PR #52) — 후속: 몰림 병목 분리(Prisma `connection_limit`·Supabase 풀러) · 인증 지연 50ms 재측정 · 증분 저장(PATCH)
 - ✅ ~~저장 4.5MB 한도~~ (PR #53) · ~~사진 Storage 업로드~~ (PR #54) · ~~사진 복원 검은 사각형~~ (PR #55)
-- 🟢 사진 후속: 고아 파일 정리 · 사용자별 업로드 용량 한도 · 탈퇴 cron 의 PDF 삭제 누락
+- ✅ ~~사진 후속: 고아 파일 정리 · 업로드 용량 한도 · 탈퇴 PDF 파기~~ (§⑰) — 남은 것: 레거시 작품 data URL 로 무거운 로컬 자동저장
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
 
 ## 4. 환경/함정 노트 (신규 ★)
