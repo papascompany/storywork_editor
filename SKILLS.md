@@ -14,7 +14,7 @@
 ### `bootstrap-monorepo`
 - **주체**: `architect` + Claude Code
 - **목적**: pnpm + Turborepo 모노레포 초기화, 기본 패키지/앱 스캐폴드
-- **입력**: `CLAUDE.md` 의 §3 모노레포 구조
+- **입력**: `AGENTS.md` 의 §3 모노레포 구조
 - **출력**: `pnpm-workspace.yaml`, `turbo.json`, 각 `package.json` 스텁
 - **DoD**: `pnpm i && pnpm build` 무오류
 

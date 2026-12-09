@@ -29,5 +29,6 @@ yarn.lock
 
 # Markdown (preserve manual formatting)
 CLAUDE.md
+AGENTS.md
 SKILLS.md
 docs/**/*.md

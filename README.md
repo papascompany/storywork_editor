@@ -4,7 +4,8 @@
 
 ## 📚 문서
 
-- **[CLAUDE.md](CLAUDE.md)** — 마스터 사양서 (단일 진실 원천)
+- **[AGENTS.md](AGENTS.md)** — 마스터 사양서 (단일 진실 원천 · 모든 도구 공통)
+- **[CLAUDE.md](CLAUDE.md)** — Claude Code 전용 사항 + AGENTS.md 포인터
 - **[SKILLS.md](SKILLS.md)** — 스킬/슬래시 커맨드 카탈로그
 - **[docs/architecture/decisions.md](docs/architecture/decisions.md)** — ADR
 - **[docs/architecture/roadmap.md](docs/architecture/roadmap.md)** — 마일스톤 작업 큐
