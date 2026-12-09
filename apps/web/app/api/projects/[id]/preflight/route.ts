@@ -62,22 +62,6 @@ export async function POST(
     return jsonError('projectId 가 누락되었습니다.', 400)
   }
 
-  // body 파싱 (선택)
-  let profileId: string | undefined = undefined
-  let embedFonts = true
-  try {
-    const contentType = req.headers.get('content-type') ?? ''
-    if (contentType.includes('application/json')) {
-      const body = (await req.json()) as { profileId?: string; embedFonts?: boolean }
-      profileId = body.profileId
-      if (typeof body.embedFonts === 'boolean') {
-        embedFonts = body.embedFonts
-      }
-    }
-  } catch {
-    // body 파싱 실패 → 기본값
-  }
-
   // 1. 인증 확인
   const supabase = await createWebServerClient()
   const {
@@ -100,6 +84,23 @@ export async function POST(
   // FOLLOWUP-69: 탈퇴(soft-deleted) 심층방어 — 미들웨어 fail-open 대비 서버 재검증
   const deletedGuard = guardDeletedUser(dbUser)
   if (deletedGuard) return deletedGuard
+
+  // body 파싱(선택) — 인증·탈퇴 확인 뒤에만 읽는다
+  // (미들웨어가 /api/projects 를 인증하지 않으므로 익명 요청의 body 는 읽지 않는다)
+  let profileId: string | undefined = undefined
+  let embedFonts = true
+  try {
+    const contentType = req.headers.get('content-type') ?? ''
+    if (contentType.includes('application/json')) {
+      const body = (await req.json()) as { profileId?: string; embedFonts?: boolean }
+      profileId = body.profileId
+      if (typeof body.embedFonts === 'boolean') {
+        embedFonts = body.embedFonts
+      }
+    }
+  } catch {
+    // body 파싱 실패 → 기본값
+  }
 
   // 3. 프로젝트 + 포맷 + 페이지 로드
   let project: Awaited<ReturnType<typeof prisma.project.findUnique>>
