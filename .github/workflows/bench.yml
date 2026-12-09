@@ -6,7 +6,7 @@ name: Bench
 # prod 와 무관(러너 안에서만 돈다). 결과는 Job Summary 표 + artifact(JSON).
 # 실제 Supabase(인증 왕복·커넥션 풀러)·Vercel 서버리스와 다르다 — 앱+DB 경로의 상대 지표로 읽을 것.
 #
-# 실행: Actions → Bench → Run workflow (BENCH_AUTH_LATENCY_MS 로 인증 왕복 지연 흉내 가능).
+# 실행: Actions → Bench → Run workflow (auth_latency_ms 로 인증 왕복 지연 흉내, connection_limit 으로 연결 풀 크기 변경).
 # 저장 경로·벤치 코드가 바뀐 PR 에서도 자동으로 돈다.
 
 on:
@@ -20,6 +20,10 @@ on:
         description: '30초 주기 시나리오 길이(초)'
         required: false
         default: '180'
+      connection_limit:
+        description: 'web 의 Prisma connection_limit (비우면 Prisma 기본값 = CPU×2+1) — 몰림 병목 분리용'
+        required: false
+        default: ''
   pull_request:
     branches: [main]
     paths:
@@ -89,6 +93,9 @@ jobs:
 
       - name: Start web server (port 3000)
         run: pnpm --filter @storywork/web start > /tmp/web.log 2>&1 &
+        env:
+          # connection_limit 입력이 있으면 web 프로세스의 연결 풀 크기만 바꾼다(벤치 스크립트의 DB 관측은 그대로)
+          DATABASE_URL: ${{ inputs.connection_limit && format('{0}?connection_limit={1}', env.DATABASE_URL, inputs.connection_limit) || env.DATABASE_URL }}
 
       - name: Wait for server
         run: |
@@ -106,6 +113,7 @@ jobs:
           BENCH_BASE_URL: http://localhost:3000
           BENCH_AUTH_LATENCY_MS: ${{ inputs.auth_latency_ms || '0' }}
           BENCH_STEADY_SEC: ${{ inputs.steady_sec || '180' }}
+          BENCH_CONNECTION_LIMIT: ${{ inputs.connection_limit || 'default' }}
           BENCH_OUT: tmp/bench/save-load.json
 
       - name: Web server log (tail)

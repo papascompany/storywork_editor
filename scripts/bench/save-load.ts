@@ -22,7 +22,7 @@
  * 평시 작품은 16페이지 × 20레이어(≈370KB)로 둔다.
  *
  * 실행: pnpm bench:save  (옵션 env: BENCH_BASE_URL, BENCH_USERS, BENCH_STEADY_SEC, BENCH_HEADROOM_SEC,
- *       BENCH_AUTH_LATENCY_MS, BENCH_OUT)
+ *       BENCH_AUTH_LATENCY_MS, BENCH_CONNECTION_LIMIT(기록용 — web 쪽 풀 크기), BENCH_OUT)
  * 판정: 5xx·네트워크 오류가 1건이라도 있으면 exit 1. 지연은 리포트만(공용 러너 편차가 커서 게이트로 안 씀).
  */
 /* eslint-disable no-console -- CLI 벤치 스크립트: 진행 상황과 결과를 표준 출력으로 보고한다 */
@@ -396,6 +396,7 @@ async function main(): Promise<void> {
         baseUrl: BASE_URL,
         users: USERS,
         authLatencyMs: AUTH_LATENCY_MS,
+        connectionLimit: process.env['BENCH_CONNECTION_LIMIT'] ?? 'default',
         node: process.version,
         runner: process.env['RUNNER_NAME'] ?? 'local',
         commit: process.env['GITHUB_SHA'] ?? null,
