@@ -6,6 +6,8 @@
  * 2. 보호 라우트 (/mypage/*, /api/projects/*, /editor/*) 미인증 → /login?next=...
  * 3. 탈퇴(soft-deleted) 사용자 → /goodbye 리다이렉트 (LEGAL-OPS-03)
  * 4. 일반 공개 라우트는 세션 갱신만 하고 통과
+ * 5. /api/projects/* 는 미들웨어에서 인증하지 않는다 — 각 라우트가 스스로 인증(401)·탈퇴 확인(403)을 한다
+ *    (M9-04 후속: 요청마다 붙던 인증 왕복 3회 → 1회. 라우트 감사 테스트: __tests__/middleware.test.ts)
  *
  * 참조: admin 패턴 (apps/admin/middleware.ts)
  */
@@ -16,11 +18,21 @@ import { isDemoModeEnabled } from './lib/feature-flags'
 import { createMiddlewareClient } from './lib/supabase/middleware'
 
 // 인증이 필요한 보호 경로 prefix 목록
-const PROTECTED_PREFIXES = ['/mypage', '/api/projects', '/editor']
+const PROTECTED_PREFIXES = ['/mypage', '/editor']
+
+// 스스로 인증하는 API — 미들웨어는 Supabase 를 부르지 않고 통과시킨다.
+// 이 경로의 모든 route.ts 는 auth.getUser() → 401, Prisma User 조회 → guardDeletedUser(403) 를 거친다.
+// 미들웨어 탈퇴 확인은 조회 실패 시 통과(fail-open)라 라우트 확인(fail-closed)보다 약하고,
+// API 응답을 /login·/goodbye HTML 로 리다이렉트하는 것도 fetch 호출자에게 맞지 않다.
+const SELF_AUTH_API_PREFIX = '/api/projects'
+
+function isSelfAuthApiPath(pathname: string): boolean {
+  return pathname === SELF_AUTH_API_PREFIX || pathname.startsWith(`${SELF_AUTH_API_PREFIX}/`)
+}
 
 // 데모 모드(admin 토글) 시 익명 허용 경로 — 편집기 시연용.
-// /mypage 는 제외(로그인 본인 데이터 전제). DB 쓰기(/api/projects/save)는 route 에서 401 유지.
-const DEMO_BYPASS_PREFIXES = ['/editor', '/api/projects']
+// /mypage 는 제외(로그인 본인 데이터 전제). /api/projects 는 위 SELF_AUTH 로 라우트가 401 을 낸다.
+const DEMO_BYPASS_PREFIXES = ['/editor']
 
 function isDemoBypassPath(pathname: string): boolean {
   return DEMO_BYPASS_PREFIXES.some((prefix) => pathname.startsWith(prefix))
@@ -28,7 +40,7 @@ function isDemoBypassPath(pathname: string): boolean {
 
 // 탈퇴된 사용자 접근 시 /goodbye 로 리다이렉트할 경로 (인증 필요 경로와 동일)
 // /mypage/account 는 탈퇴 절차 페이지이므로 제외하지 않음 (이미 탈퇴 시 goodbye 행)
-const DELETED_BLOCK_PREFIXES = ['/mypage', '/editor', '/api/projects']
+const DELETED_BLOCK_PREFIXES = ['/mypage', '/editor']
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
@@ -55,7 +67,12 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return NextResponse.next({ request })
   }
 
-  // 세션 쿠키 갱신 (모든 경로 공통)
+  // 스스로 인증하는 API — 세션 갱신도 라우트의 getUser() 가 한다(Route Handler 는 쿠키 쓰기 가능)
+  if (isSelfAuthApiPath(pathname)) {
+    return NextResponse.next({ request })
+  }
+
+  // 세션 쿠키 갱신 (자기 인증 API 를 제외한 모든 경로)
   const { supabase, response } = createMiddlewareClient(request)
 
   // 보호 경로가 아니면 세션 갱신만 하고 통과
