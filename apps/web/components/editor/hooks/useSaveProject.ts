@@ -7,7 +7,8 @@
  *  1. 저장 클릭 시 인증 상태 확인
  *  2. 미인증 → sessionStorage 백업 + 로그인 게이트 모달 트리거
  *  3. 인증 → POST /api/projects/save → projectId 받아 URL 업데이트
- *  4. 보내기 전 본문 크기 확인 — Vercel 4.5MB 한도 근처면 경고, 넘으면 전송 안 함 (save-payload)
+ *  4. 보내기 전 작품 안의 사진(data URL)을 Storage 에 올리고 URL 로 바꾼다 (image-upload)
+ *  5. 보내기 전 본문 크기 확인 — Vercel 4.5MB 한도 근처면 경고, 넘으면 전송 안 함 (save-payload)
  *
  * 자동저장(로그인):
  *  - 30초 디바운스로 백그라운드 저장 (로그인 상태일 때만)
@@ -21,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ProjectData } from '../store/usePageStore'
 
+import { replaceDataImages } from './image-upload'
 import {
   classifyPayloadSize,
   measureBodyBytes,
@@ -166,7 +168,11 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
    *  - 한도 근처(warn): 단계가 바뀔 때 경고 토스트 1회 후 전송
    *  - 한도 초과(over): 보내지 않고 PayloadTooLargeError (manual 이면 매번, 자동이면 단계 변경 시 토스트)
    */
-  const sendSave = useCallback(async (payload: SavePayload, manual: boolean) => {
+  const sendSave = useCallback(async (rawPayload: SavePayload, manual: boolean) => {
+    // 작품 안에 남은 사진을 먼저 올린다. 실패분은 data URL 로 남고 아래 크기 검사가 판단한다
+    const { value: payload, failed } = await replaceDataImages(rawPayload)
+    if (failed > 0) console.warn(`[useSaveProject] 사진 ${failed}장 업로드 실패 — 작품 안에 남김`)
+
     const body = JSON.stringify(payload)
     const bytes = measureBodyBytes(body)
     const level = classifyPayloadSize(bytes)

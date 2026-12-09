@@ -29,6 +29,7 @@ import { NextResponse } from 'next/server'
 
 import { verifyCronSecret } from '@/lib/cron-auth'
 import { prisma } from '@/lib/prisma'
+import { purgeUserImages } from '@/lib/uploads/purge-user-images'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +63,10 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   for (const user of targets) {
     try {
+      // 업로드 사진(Storage)을 DB 보다 먼저 지운다. DB 를 먼저 지우면 실패 시 재시도할 대상이 사라져
+      // 사진이 영구 잔존한다. 사진 삭제가 실패하면 DB 파기도 미루고 다음 실행에서 재시도한다.
+      await purgeUserImages(user.id)
+
       // 개인 콘텐츠 파기 + User 삭제 + 감사 로그를 단일 트랜잭션으로 원자 처리.
       // RESTRICT 자식(Subscription/Comment/Showcase/Project/Notice)을 자식→부모 순으로 먼저
       // 명시 삭제해야 user.delete 가 FK violation 없이 통과한다. 하나라도 실패하면 전체 롤백되어
