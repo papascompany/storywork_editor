@@ -31,6 +31,13 @@ import {
   SERVER_413_MESSAGE,
   type PayloadSizeLevel,
 } from './save-payload'
+import {
+  baselineFromPages,
+  buildIncrementalPayload,
+  type SaveBaseline,
+  type SavePage,
+  type SavePayload,
+} from './save-sync'
 
 import { createWebBrowserClient } from '@/lib/supabase/client'
 
@@ -103,19 +110,6 @@ export function hasPendingSave(): boolean {
 
 // ─── 서버 저장 함수 ──────────────────────────────────────────────────────────
 
-type SavePayload = {
-  projectId?: string
-  title: string
-  formatId: string
-  /** FOLLOWUP-COVER-02: 표지 설정 (Project.settings.cover 영속화) */
-  cover?: { widthMm: number; heightMm: number } | null
-  pages: Array<{
-    index: number
-    fabricJson: Record<string, unknown>
-    thumbnail?: string
-  }>
-}
-
 function buildSavePayload(project: ProjectData, projectId: string | null): SavePayload {
   return {
     projectId: projectId ?? undefined,
@@ -134,7 +128,17 @@ function buildSavePayload(project: ProjectData, projectId: string | null): SaveP
  * 직렬화한 본문을 보낸다. 크기 판정은 호출 전에 끝나 있어야 한다.
  * Vercel 이 본문 한도 초과로 거절하면(413) JSON 이 아닐 수 있어 전용 안내로 바꾼다.
  */
-async function postSaveBody(body: string): Promise<{ projectId: string; savedAt: string }> {
+/** 증분 저장 409 — 다른 곳에서 먼저 저장됨. 전체 저장으로 다시 보낸다 */
+export class SaveConflictError extends Error {
+  constructor() {
+    super('save conflict')
+    this.name = 'SaveConflictError'
+  }
+}
+
+type SaveResult = { projectId: string; savedAt: string }
+
+async function postSaveBody(body: string): Promise<SaveResult> {
   const res = await fetch('/api/projects/save', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -143,16 +147,28 @@ async function postSaveBody(body: string): Promise<{ projectId: string; savedAt:
 
   if (!res.ok) {
     if (res.status === 413) throw new Error(SERVER_413_MESSAGE)
+    if (res.status === 409) throw new SaveConflictError()
     const data = (await res.json().catch(() => ({ error: 'unknown' }))) as { error?: string }
     throw new Error(data.error ?? `저장 실패 (${res.status})`)
   }
 
-  return res.json() as Promise<{ projectId: string; savedAt: string }>
+  return res.json() as Promise<SaveResult>
 }
 
 // ─── useSaveProject ───────────────────────────────────────────────────────────
 
-export function useSaveProject(project: ProjectData | null): UseSaveProjectReturn {
+/** 서버에서 불러온 순간의 작품 — 증분 저장 기준선과 서버 projectId 의 출처 */
+export type LoadedServerSnapshot = {
+  projectId: string
+  /** Project.updatedAt ISO */
+  revision: string
+  pages: SavePage[]
+}
+
+export function useSaveProject(
+  project: ProjectData | null,
+  loadedSnapshot: LoadedServerSnapshot | null = null,
+): UseSaveProjectReturn {
   const [serverSaveStatus, setServerSaveStatus] = useState<ServerSaveStatus>('idle')
   const [serverProjectId, setServerProjectId] = useState<string | null>(null)
   const [showLoginGate, setShowLoginGate] = useState(false)
@@ -164,21 +180,21 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
   const sizeLevelRef = useRef<PayloadSizeLevel>('ok')
   // 업로드 한도 초과 안내 — 자동저장마다 반복하지 않게 세션당 1회(수동 저장은 매번)
   const quotaNoticeShownRef = useRef(false)
+  // 증분 저장 기준선 — 서버에 확실히 있는 페이지 내용 (save-sync.ts)
+  const baselineRef = useRef<SaveBaseline | null>(null)
 
-  /**
-   * 저장 요청을 직렬화하고 크기를 확인한 뒤 보낸다.
-   *  - 한도 근처(warn): 단계가 바뀔 때 경고 토스트 1회 후 전송
-   *  - 한도 초과(over): 보내지 않고 PayloadTooLargeError (manual 이면 매번, 자동이면 단계 변경 시 토스트)
-   */
-  const sendSave = useCallback(async (rawPayload: SavePayload, manual: boolean) => {
-    // 작품 안에 남은 사진을 먼저 올린다. 실패분은 data URL 로 남고 아래 크기 검사가 판단한다
-    const { value: payload, failed, quotaMessage } = await replaceDataImages(rawPayload)
-    if (failed > 0) console.warn(`[useSaveProject] 사진 ${failed}장 업로드 실패 — 작품 안에 남김`)
-    if (quotaMessage && (manual || !quotaNoticeShownRef.current)) {
-      quotaNoticeShownRef.current = true
-      showToast(quotaMessage, 'warning', 8000)
-    }
+  // 서버에서 작품을 불러왔으면 그 작품을 갱신하도록 projectId 를 잡고 기준선을 만든다.
+  // (이전에는 serverProjectId 가 null 로 시작해, 불러온 작품을 저장하면 새 작품이 생겼다)
+  useEffect(() => {
+    if (!loadedSnapshot) return
+    setServerProjectId(loadedSnapshot.projectId)
+    baselineRef.current = !loadedSnapshot.revision
+      ? null
+      : baselineFromPages(loadedSnapshot.projectId, loadedSnapshot.revision, loadedSnapshot.pages)
+  }, [loadedSnapshot])
 
+  /** 직렬화 → 크기 확인 → 전송 */
+  const checkedPost = useCallback(async (payload: SavePayload, manual: boolean) => {
     const body = JSON.stringify(payload)
     const bytes = measureBodyBytes(body)
     const level = classifyPayloadSize(bytes)
@@ -195,6 +211,37 @@ export function useSaveProject(project: ProjectData | null): UseSaveProjectRetur
     }
     return postSaveBody(body)
   }, [])
+
+  /**
+   * 사진 업로드 → (가능하면) 증분 → 전송. 크기 확인은 실제로 보내는 본문 기준(checkedPost).
+   *  - 한도 근처(warn): 단계가 바뀔 때 경고 토스트 1회 후 전송
+   *  - 한도 초과(over): 보내지 않고 PayloadTooLargeError (manual 이면 매번, 자동이면 단계 변경 시 토스트)
+   */
+  const sendSave = useCallback(
+    async (rawPayload: SavePayload, manual: boolean) => {
+      // 작품 안에 남은 사진을 먼저 올린다. 실패분은 data URL 로 남고 아래 크기 검사가 판단한다
+      const { value: payload, failed, quotaMessage } = await replaceDataImages(rawPayload)
+      if (failed > 0) console.warn(`[useSaveProject] 사진 ${failed}장 업로드 실패 — 작품 안에 남김`)
+      if (quotaMessage && (manual || !quotaNoticeShownRef.current)) {
+        quotaNoticeShownRef.current = true
+        showToast(quotaMessage, 'warning', 8000)
+      }
+
+      // 바뀐 페이지만 보낸다. 기준선이 없거나(첫 저장 등) 서버가 409 면 전체 저장
+      const incremental = buildIncrementalPayload(payload, baselineRef.current)
+      let result: SaveResult
+      try {
+        result = await checkedPost(incremental ?? payload, manual)
+      } catch (err) {
+        if (!(incremental && err instanceof SaveConflictError)) throw err
+        baselineRef.current = null
+        result = await checkedPost(payload, manual)
+      }
+      baselineRef.current = baselineFromPages(result.projectId, result.savedAt, payload.pages)
+      return result
+    },
+    [checkedPost],
+  )
 
   // ── 인증 상태 초기 확인 ───────────────────────────────────────────────────
   useEffect(() => {

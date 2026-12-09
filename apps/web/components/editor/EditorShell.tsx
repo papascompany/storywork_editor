@@ -152,7 +152,7 @@ export function EditorShell() {
   )
 
   // ── M4-04: URL projectId query param 로드 (자동생성 페이지 → 편집기 진입) ──
-  const { loadedProjectId } = useProjectImport(
+  const { loadedProjectId, loadedSnapshot } = useProjectImport(
     canvasRef as React.RefObject<{ loadJson: (json: PageJsonV1) => Promise<void> } | null>,
     loadProject,
     showToast,
@@ -294,7 +294,7 @@ export function EditorShell() {
 
   // PR7: 서버 저장 게이트
   const { serverSaveStatus, triggerSave, showLoginGate, closeLoginGate, isAuthenticated } =
-    useSaveProject(project)
+    useSaveProject(project, loadedSnapshot)
 
   // 프로젝트 이름을 파일명 상태에 동기화
   const [fileName, setFileName] = useState(project?.title ?? '새 콘티')

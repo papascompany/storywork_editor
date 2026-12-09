@@ -6,8 +6,12 @@
  *     pages: Array<{ index: number, fabricJson: object, thumbnail?: string }> }
  *
  * 동작:
- *   - projectId 있으면 update + Page upsert
+ *   - projectId 있으면 update + 페이지 전체 재생성
  *   - 없으면 create (새 Project)
+ *   - 증분 저장(M9-04 후속): `incremental: { baseRevision, pageCount }` 를 보내면 pages 에는 **바뀐 페이지만** 담는다.
+ *     서버는 작품 버전(updatedAt)이 baseRevision 과 같을 때만 반영한다(바뀐 페이지 upsert · pageCount 이후 삭제).
+ *     다르면 409 — 다른 탭·기기에서 먼저 저장된 것이므로 클라이언트는 전체 저장으로 다시 보낸다.
+ *   - 응답 savedAt 은 저장된 작품 버전(Project.updatedAt)과 같다 — 다음 증분 저장의 baseRevision
  *
  * 인증:
  *   - Supabase 세션 확인 → 미인증 401
@@ -49,7 +53,14 @@ const SaveProjectBodySchema = z.object({
     })
     .nullable()
     .optional(),
-  pages: z.array(PageInputSchema).min(1).max(100),
+  pages: z.array(PageInputSchema).max(100),
+  /** 증분 저장 — 있으면 pages 는 바뀐 페이지만 */
+  incremental: z
+    .object({
+      baseRevision: z.string().datetime(),
+      pageCount: z.number().int().min(1).max(100),
+    })
+    .optional(),
 })
 
 type SaveProjectBody = z.infer<typeof SaveProjectBodySchema>
@@ -112,7 +123,18 @@ export async function POST(req: Request): Promise<NextResponse> {
     return jsonError('요청 형식이 올바르지 않습니다.', 400)
   }
 
-  const { projectId, title, pages } = body
+  const { projectId, title, pages, incremental } = body
+  if (!incremental && pages.length === 0) return jsonError('요청 형식이 올바르지 않습니다.', 400)
+  if (incremental) {
+    if (!projectId) return jsonError('요청 형식이 올바르지 않습니다.', 400)
+    const seen = new Set<number>()
+    for (const p of pages) {
+      if (p.index >= incremental.pageCount || seen.has(p.index)) {
+        return jsonError('요청 형식이 올바르지 않습니다.', 400)
+      }
+      seen.add(p.index)
+    }
+  }
   // preset:b5-novel 형태의 클라이언트 ID → DB ID (preset-b5-novel) 로 정규화
   const formatId = resolveFormatId(body.formatId)
   const prisma = getPrismaClient()
@@ -165,6 +187,39 @@ export async function POST(req: Request): Promise<NextResponse> {
         return jsonError('이 프로젝트에 접근할 권한이 없습니다.', 403)
       }
 
+      if (incremental) {
+        // ── 증분 저장: 버전이 맞을 때만 바뀐 페이지만 반영 ────────────────────
+        const applied = await prisma.$transaction(async (tx) => {
+          // 버전 확인과 갱신을 한 문장으로 — 사이에 다른 저장이 끼면 count 0
+          const updated = await tx.project.updateMany({
+            where: { id: projectId, updatedAt: new Date(incremental.baseRevision) },
+            data: { title, formatId, mode: projectMode, settings, updatedAt: now },
+          })
+          if (updated.count === 0) return false
+          await tx.page.deleteMany({
+            where: { projectId, index: { gte: incremental.pageCount } },
+          })
+          for (const p of pages) {
+            const fabricJson = p.fabricJson as Parameters<
+              typeof prisma.page.create
+            >[0]['data']['fabricJson']
+            await tx.page.upsert({
+              where: { projectId_index: { projectId, index: p.index } },
+              create: { projectId, index: p.index, fabricJson, thumbnail: p.thumbnail ?? null },
+              update: { fabricJson, thumbnail: p.thumbnail ?? null },
+            })
+          }
+          return true
+        })
+        if (!applied) {
+          return jsonError('다른 곳에서 먼저 저장된 작품입니다. 전체를 다시 저장합니다.', 409)
+        }
+        return NextResponse.json({
+          projectId,
+          savedAt: now.toISOString(),
+        } satisfies SaveProjectResponse)
+      }
+
       // 프로젝트 메타 업데이트 + 페이지 재생성을 단일 트랜잭션으로 원자 처리.
       // (비원자 처리 시 deleteMany 성공 후 createMany 실패하면 작품 페이지가 전멸 →
       //  사용자 창작물 조용한 영구 소실. audit: projects/save 비원자적 저장 수정.)
@@ -207,6 +262,8 @@ export async function POST(req: Request): Promise<NextResponse> {
           mode: projectMode,
           status: 'drafting',
           settings,
+          // 응답 savedAt 과 같은 값으로 — 다음 증분 저장의 baseRevision 이 된다
+          updatedAt: now,
           pages: {
             create: pages.map((p) => ({
               index: p.index,

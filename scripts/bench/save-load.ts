@@ -114,16 +114,38 @@ function makeLayer(page: number, i: number) {
 
 const THUMBNAIL = `data:image/jpeg;base64,${'A'.repeat(1450)}`
 
+function makePage(p: number, layers: number, edit = 0) {
+  const fabricJson = {
+    v: 1,
+    format: PAGE_FORMAT,
+    layers: Array.from({ length: layers }, (_, i) => makeLayer(p, i)),
+  }
+  // 편집 흉내 — 첫 레이어 위치만 바꾼다(크기는 그대로)
+  const first = fabricJson.layers[0]
+  if (edit && first) first.fabric.left += edit
+  return { index: p, fabricJson, ...(p === 0 ? { thumbnail: THUMBNAIL } : {}) }
+}
+
+/** 증분 저장 본문 — 페이지 1장만 바뀐 경우 (useSaveProject 의 증분 페이로드와 같은 모양) */
+function makeIncrementalBody(
+  shape: { pages: number; layers: number },
+  projectId: string,
+  baseRevision: string,
+  editedPage: number,
+  edit: number,
+) {
+  return JSON.stringify({
+    projectId,
+    title: '벤치 작품',
+    formatId: FORMAT_ID,
+    cover: null,
+    pages: [makePage(editedPage, shape.layers, edit)],
+    incremental: { baseRevision, pageCount: shape.pages },
+  })
+}
+
 function makeProjectBody(shape: { pages: number; layers: number }, projectId?: string) {
-  const pages = Array.from({ length: shape.pages }, (_, p) => ({
-    index: p,
-    fabricJson: {
-      v: 1,
-      format: PAGE_FORMAT,
-      layers: Array.from({ length: shape.layers }, (_, i) => makeLayer(p, i)),
-    },
-    ...(p === 0 ? { thumbnail: THUMBNAIL } : {}),
-  }))
+  const pages = Array.from({ length: shape.pages }, (_, p) => makePage(p, shape.layers))
   return JSON.stringify({
     ...(projectId ? { projectId } : {}),
     title: '벤치 작품',
@@ -153,7 +175,10 @@ function pct(sorted: number[], p: number): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] ?? 0
 }
 
-async function save(user: number, body: string): Promise<Sample & { projectId?: string }> {
+async function save(
+  user: number,
+  body: string,
+): Promise<Sample & { projectId?: string; savedAt?: string }> {
   const t0 = performance.now()
   try {
     const res = await fetch(`${BASE_URL}/api/projects/save`, {
@@ -165,10 +190,12 @@ async function save(user: number, body: string): Promise<Sample & { projectId?: 
     const text = await res.text()
     const ms = performance.now() - t0
     let projectId: string | undefined
-    if (res.ok) projectId = (JSON.parse(text) as { projectId?: string }).projectId
+    let savedAt: string | undefined
+    if (res.ok)
+      ({ projectId, savedAt } = JSON.parse(text) as { projectId?: string; savedAt?: string })
     else if (res.status >= 500)
       console.error(`  ! user ${user} HTTP ${res.status}: ${text.slice(0, 200)}`)
-    return { ms, status: res.status, projectId }
+    return { ms, status: res.status, projectId, savedAt }
   } catch (err) {
     console.error(`  ! user ${user} 네트워크 오류: ${String(err)}`)
     return { ms: performance.now() - t0, status: 0 }
@@ -343,6 +370,46 @@ async function main(): Promise<void> {
     conn.reset()
     r = await burst(projectIds, 5, typicalBody)
     results.push(summarize('burst-100', r.samples, r.durationSec, typicalBytes, conn.read()))
+
+    // 4-b. burst incremental — 같은 몰림을 증분 저장(바뀐 페이지 1장)으로
+    console.log('4b) burst-incremental — 100명 동시 × 5회, 바뀐 페이지 1장만 전송')
+    // 기준 버전 확보(측정 제외): 전체 저장 1회
+    const revisions = (
+      await Promise.all(projectIds.map((pid, idx) => save(idx + 1, typicalBody(pid))))
+    ).map((x) => x.savedAt ?? '')
+    conn.reset()
+    {
+      const samples: Sample[] = []
+      const t0 = performance.now()
+      let bytes = 0
+      for (let round = 0; round < 5; round++) {
+        const res = await Promise.all(
+          projectIds.map((pid, idx) => {
+            const body = makeIncrementalBody(
+              TYPICAL,
+              pid,
+              revisions[idx] ?? '',
+              round % TYPICAL.pages,
+              round + 1,
+            )
+            bytes = Buffer.byteLength(body)
+            return save(idx + 1, body)
+          }),
+        )
+        res.forEach((x, idx) => {
+          if (x.savedAt) revisions[idx] = x.savedAt
+        })
+        samples.push(...res)
+        await new Promise((r2) => setTimeout(r2, 2000))
+      }
+      const sec = (performance.now() - t0) / 1000 - 5 * 2
+      results.push(summarize('burst-100-incremental', samples, sec, bytes, conn.read()))
+      const conflicts = samples.filter((x) => x.status === 409).length
+      if (conflicts > 0) {
+        console.error(`  ! 증분 저장 409 ${conflicts}건 — 버전 추적이 어긋남`)
+        exitCode = 1
+      }
+    }
 
     // 5. heavy
     const heavyN = Math.min(25, projectIds.length)
