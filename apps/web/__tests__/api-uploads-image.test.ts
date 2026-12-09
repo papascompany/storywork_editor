@@ -11,13 +11,19 @@ const M = vi.hoisted(() => ({
   upload: vi.fn(),
   getPublicUrl: vi.fn(),
   from: vi.fn(),
+  queryRaw: vi.fn(),
+  findSub: vi.fn(),
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
   createWebServerClient: vi.fn().mockResolvedValue({ auth: { getUser: M.getUser } }),
 }))
 vi.mock('../app/api/_lib/prisma', () => ({
-  getPrismaClient: () => ({ user: { findUnique: M.findUser } }),
+  getPrismaClient: () => ({
+    user: { findUnique: M.findUser },
+    subscription: { findFirst: M.findSub },
+    $queryRaw: M.queryRaw,
+  }),
 }))
 vi.mock('@/lib/supabase-admin', () => ({
   getAdminClient: () => ({ storage: { from: M.from } }),
@@ -59,6 +65,8 @@ describe('POST /api/uploads/image', () => {
     M.getUser.mockResolvedValue({ data: { user: { email: 'a@test.dev' } }, error: null })
     M.findUser.mockResolvedValue({ id: 'user_1', email: 'a@test.dev', deletedAt: null })
     M.upload.mockResolvedValue({ error: null })
+    M.queryRaw.mockResolvedValue([{ bytes: 0n }])
+    M.findSub.mockResolvedValue(null)
     M.getPublicUrl.mockImplementation((path: string) => ({
       data: { publicUrl: `https://x.supabase.co/storage/v1/object/public/user-images/${path}` },
     }))
@@ -129,5 +137,29 @@ describe('POST /api/uploads/image', () => {
     M.upload.mockResolvedValue({ error: { message: 'Bucket not found' } })
     const res = await call(req(await png()))
     expect(res.status).toBe(502)
+  })
+
+  it('무료 한도(100MB)를 넘으면 413 quota_exceeded, 업로드하지 않는다', async () => {
+    M.queryRaw.mockResolvedValue([{ bytes: BigInt(100 * 1024 * 1024) }])
+    const res = await call(req(await png()))
+    expect(res.status).toBe(413)
+    const body = (await res.json()) as { code?: string; error: string }
+    expect(body.code).toBe('quota_exceeded')
+    expect(body.error).toContain('100MB')
+    expect(M.upload).not.toHaveBeenCalled()
+  })
+
+  it('활성 구독의 한도가 더 크면 그 한도를 쓴다', async () => {
+    M.queryRaw.mockResolvedValue([{ bytes: BigInt(150 * 1024 * 1024) }])
+    M.findSub.mockResolvedValue({ uploadQuotaMb: 500 })
+    const res = await call(req(await png()))
+    expect(res.status).toBe(200)
+  })
+
+  it('용량 조회가 실패해도 업로드는 진행한다', async () => {
+    M.queryRaw.mockRejectedValue(new Error('db down'))
+    const res = await call(req(await png()))
+    expect(res.status).toBe(200)
+    expect(M.upload).toHaveBeenCalled()
   })
 })

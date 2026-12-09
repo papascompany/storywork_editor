@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   fitBlobForUpload,
   ImageUploadError,
+  isQuotaExceeded,
   replaceDataImages,
   resetImageUploadCache,
   uploadDataUrl,
@@ -86,6 +87,23 @@ describe('replaceDataImages', () => {
     // 동시 3개까지만 출발하고 이후는 건너뛴다
     expect(upload.mock.calls.length).toBeLessThanOrEqual(3)
   })
+
+  it('업로드 한도 초과면 나머지는 시도하지 않고 안내 문구를 돌려준다', async () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ src: `${A}${i}` }))
+    const upload = vi.fn(async () => {
+      throw new ImageUploadError('저장 공간이 가득 찼습니다', 413, 'quota_exceeded')
+    })
+    const result = await replaceDataImages({ objects: many }, upload)
+    expect(result.quotaExceeded).toBe(true)
+    expect(result.quotaMessage).toBe('저장 공간이 가득 찼습니다')
+    expect(result.failed).toBe(10)
+    expect(upload.mock.calls.length).toBeLessThanOrEqual(3)
+  })
+
+  it('파일 1장 용량 초과(413)는 한도 초과로 보지 않는다', async () => {
+    expect(isQuotaExceeded(new ImageUploadError('big', 413))).toBe(false)
+    expect(isQuotaExceeded(new ImageUploadError('full', 413, 'quota_exceeded'))).toBe(true)
+  })
 })
 
 describe('fitBlobForUpload', () => {
@@ -138,5 +156,12 @@ describe('uploadDataUrl', () => {
       status: 401,
       message: '로그인이 필요합니다.',
     })
+  })
+
+  it('한도 초과 응답의 code 를 전달한다', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ error: '가득 찼습니다', code: 'quota_exceeded' }, { status: 413 }),
+    )
+    await expect(uploadDataUrl(B)).rejects.toMatchObject({ status: 413, code: 'quota_exceeded' })
   })
 })

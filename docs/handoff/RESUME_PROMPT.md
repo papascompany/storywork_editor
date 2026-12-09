@@ -35,7 +35,7 @@
    - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-12-09 · PR #1~#55 머지 시점)
+### ✅ 현재 상태 (2026-12-09 · PR #1~#57 머지 시점)
 
 - **prod 장애 2건 수정(PR #38 · #39)** — 대본→콘티·PDF 출판 500(ai-script ESM require) · 랜딩 2MB 원본 폰트(이름 충돌).
   Aside 브라우저로 prod 직접 점검 → 보고 https://claude.ai/artifact/1buttjX7kH3xBza962kzKZ
@@ -49,6 +49,7 @@
 - **저장 4.5MB 한도 대응(PR #53)** — 저장 전 크기 확인·경고·차단 + 드롭 사진 2400px 축소
 - **사진 Storage 업로드(PR #54, ADR-0020)** — 공개 버킷 `user-images`(prod 생성 완료) · 작품엔 URL 만. 저장 요청 수 MB → 수 KB
 - **사진 복원 검은 사각형 수정(PR #55)** — fromJson 이 `type:'Image'` 를 못 알아보던 문제. 기존 작품 피해 없음
+- **사진 후속(PR #57)** — 업로드 용량 한도(무료 100MB) · 고아 사진 정리 cron(30일 유예) · 탈퇴 cron 의 출판 PDF 파기
 - ESM 수정 prod 재확인(12-02): 해당 6개 라우트 401(500 아님) · 머지 뒤 `ERR_REQUIRE_ESM` 0건
 
 - **PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99. Pretendard 를 4단 조각(unicode-range)으로 나눠 화면 문구 조각(168KB)만 먼저 받고,
@@ -113,7 +114,7 @@
 - 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정 · ContiBoard 샷 라벨 UI(`/ui-spec`) · 🚦 Inngest 비동기(키 필요)
 - ✅ ~~PERF-WEB-05~~ (11-30) · ~~prod 장애 2건~~ (PR #38·#39) · ~~Haiku 대응~~ (PR #40) · ~~감정 결함~~ (PR #42) · ~~비로그인 안내~~ (PR #44) · ~~캐릭터 매핑 화자 누락~~ (PR #46) · ~~콘티 카드 중복 문장~~ (PR #48) · ~~모바일 진행 표시~~ (PR #50) · ~~사진 저장·복원~~ (PR #53·#54·#55) — 후속: prod Speed Insights 실측 · admin 폰트 조각화
 - ✅ ~~M9-04 부하/벤치~~ (PR #52) — 후속: 몰림 병목 분리 · 증분 저장(PATCH)
-- 🟢 사진 후속: 고아 파일 정리 · 사용자별 업로드 용량 한도 · 탈퇴 cron PDF 삭제 누락
+- ✅ ~~사진 후속~~ (PR #57) — 남은 것: 레거시 작품 data URL 로 무거운 로컬 자동저장
 - ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28) · ~~AI-ACT-03~~ (PR #31·#32, 11-29) · ~~SCRIPT-KO-02~~ (PR #34·#35, 11-30) · ~~PERF-WEB-05~~ (11-30)
 - ✅ ~~키보드 잔여(모달 포커스 · RightPanel 탭)~~ — 11-19 PR #23 · #24
 - ✅ `.nvmrc` v25 → v24 (운영 Vercel 24.x 와 일치, 2026-11-17). `engines.node: >=20.0.0` 고정 여부는 별도 검토
@@ -215,6 +216,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **사진 후속(고아 파일 정리·업로드 용량 한도)** · M9-04 후속(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **M9-04 후속(몰림 병목 분리·인증 지연 재측정·증분 저장)**(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
