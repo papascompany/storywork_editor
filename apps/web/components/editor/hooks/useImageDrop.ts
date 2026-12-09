@@ -5,7 +5,9 @@
 //
 // 캔버스 영역 전체에 onDragOver/onDragEnter/onDragLeave/onDrop 핸들러를 제공.
 // 드래그 활성 시: isDragging = true → 호출자가 시각 안내 렌더.
-// 이미지 파일 드롭 시: 긴 변 2400px 로 축소·재인코딩(image-downscale) → dataURL → fabric Image → addObject.
+// 이미지 파일 드롭 시: 긴 변 2400px 로 축소·재인코딩(image-downscale) → Storage 업로드(image-upload)
+//   → 공개 URL → fabric Image → addObject.
+// 비로그인(401)이면 조용히, 그 밖의 업로드 실패면 안내 후 data URL 을 그대로 넣는다(저장 직전에 다시 업로드 시도).
 // 제한: 데스크톱 10MB / 모바일 4MB (Storige BUG-006 기준)
 // ─────────────────────────────────────────────
 
@@ -18,6 +20,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { HistoryRef as History } from '../types'
 
 import { prepareImageDataUrl } from './image-downscale'
+import { ImageUploadError, uploadDataUrl } from './image-upload'
 
 const ACCEPTED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const MAX_SIZE_DESKTOP = 10 * 1024 * 1024 // 10MB
@@ -32,8 +35,24 @@ function getMaxSize(): number {
   return isCoarsePointer() ? MAX_SIZE_MOBILE : MAX_SIZE_DESKTOP
 }
 
-async function loadImageFromDataUrl(dataUrl: string): Promise<FabricImage> {
-  return FabricImage.fromURL(dataUrl, { crossOrigin: 'anonymous' })
+async function loadImage(src: string): Promise<FabricImage> {
+  return FabricImage.fromURL(src, { crossOrigin: 'anonymous' })
+}
+
+/** 업로드한 URL 을, 실패하면 data URL 을 돌려준다 */
+async function resolveImageSrc(dataUrl: string, fileName: string): Promise<string> {
+  try {
+    return await uploadDataUrl(dataUrl)
+  } catch (err) {
+    if (!(err instanceof ImageUploadError && err.status === 401)) {
+      console.warn('[useImageDrop] 업로드 실패 — 작품 안에 직접 넣습니다:', err)
+      showToast(
+        `"${fileName}" 을 서버에 올리지 못해 작품 안에 넣었습니다. 저장할 때 다시 올립니다.`,
+        'warning',
+      )
+    }
+    return dataUrl
+  }
 }
 
 type UseImageDropOptions = {
@@ -109,7 +128,7 @@ export function useImageDrop({ canvas, history }: UseImageDropOptions): UseImage
         void (async () => {
           try {
             const dataUrl = await prepareImageDataUrl(file)
-            const img = await loadImageFromDataUrl(dataUrl)
+            const img = await loadImage(await resolveImageSrc(dataUrl, file.name))
 
             // 캔버스 중앙에 배치 (최대 너비/높이 60% 제한)
             const canvasWidth = canvas._fabricCanvas.getWidth()
