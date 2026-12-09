@@ -7,7 +7,8 @@
  * EditorShell 의 기존 localStorage 복구 로직보다 우선 실행된다.
  *
  * 반환:
- *   { isLoading, error, loadedProjectId }
+ *   { isLoading, error, loadedProjectId, loadedSnapshot }
+ *   loadedSnapshot — 불러온 순간의 서버 작품(버전·페이지). useSaveProject 의 증분 저장 기준선
  *
  * 사용:
  *   const { isLoading } = useProjectImport(canvasRef, loadProject, showToast)
@@ -23,6 +24,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ProjectData } from '../store/usePageStore'
 
+import type { LoadedServerSnapshot } from './useSaveProject'
+
 // ─── API 응답 타입 ────────────────────────────────────────────────────────────
 
 interface ApiProjectPage {
@@ -36,6 +39,8 @@ interface ApiProjectResponse {
   project: {
     id: string
     title: string
+    /** 작품 버전 — 증분 저장 기준 */
+    updatedAt?: string
     formatId: string
     status: string
     /** 산출물 모드 (MODE-04c) — 구버전 응답에는 없을 수 있어 optional */
@@ -80,6 +85,7 @@ export interface UseProjectImportResult {
   isLoading: boolean
   error: string | null
   loadedProjectId: string | null
+  loadedSnapshot: LoadedServerSnapshot | null
 }
 
 export function useProjectImport(
@@ -97,6 +103,7 @@ export function useProjectImport(
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null)
+  const [loadedSnapshot, setLoadedSnapshot] = useState<LoadedServerSnapshot | null>(null)
 
   // 중복 실행 방지
   const loadingRef = useRef(false)
@@ -147,6 +154,16 @@ export function useProjectImport(
         }
 
         setLoadedProjectId(id)
+        // 버전이 없는 구버전 응답이면 기준선 없이(전체 저장) — projectId 만 넘긴다
+        setLoadedSnapshot({
+          projectId: data.project.id,
+          revision: data.project.updatedAt ?? '',
+          pages: projectData.pages.map((p) => ({
+            index: p.index,
+            fabricJson: p.fabricJson,
+            thumbnail: p.thumbnail,
+          })),
+        })
         showToast(`"${data.project.title}" 불러오기 완료`, 'success')
       } catch (err) {
         const msg = err instanceof Error ? err.message : '프로젝트 로드 중 오류가 발생했습니다.'
@@ -172,5 +189,5 @@ export function useProjectImport(
     void load(projectId)
   }, [readyTick, projectId, loadedProjectId, load])
 
-  return { isLoading, error, loadedProjectId }
+  return { isLoading, error, loadedProjectId, loadedSnapshot }
 }

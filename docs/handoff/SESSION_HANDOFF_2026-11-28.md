@@ -178,6 +178,18 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 탈퇴 cron: `purgeUserPdfs` 추가(사진 → PDF → DB 순, 실패 시 DB 파기 연기)
 - prod 읽기 전용 확인: 같은 SQL 문법·정규식 추출 정상(59ms), 현재 `user-images`·`pdfs/` 파일 0개 · 구독 0행 → 기존 데이터 영향 없음
 
+### ⑱ M9-04 후속 — 인증 지연·몰림 병목 측정(#58) · 증분 저장 (12-09)
+- 측정(#58, CI 러너): 인증 50ms 면 평시 p50 57→208ms(요청당 인증 3회 순차). 몰림 처리량은 연결 풀 3·기본·20 에서 34·34.5·27건/초 —
+  병목은 DB 풀이 아니라 Node CPU(본문 파싱·검증). prod `connection_limit` 명시는 권고만(대표 결정)
+- **증분 저장**: 클라이언트가 바뀐 페이지만 `incremental: { baseRevision, pageCount }` 와 함께 보낸다. 서버는 트랜잭션 안에서
+  `updateMany(where updatedAt = baseRevision)` 로 버전을 확인해 바뀐 페이지 upsert · pageCount 이후 삭제. 버전이 다르면 409 → 클라이언트가 전체 저장으로 재시도.
+  응답 `savedAt` = 저장된 `Project.updatedAt`(신규 생성도 명시) = 다음 기준 버전
+- 기준선(`save-sync.ts`)은 **서버에서 불러온 순간의 응답 · 저장에 성공한 페이로드**로만 만든다(localStorage 초안 금지 — 저장 안 된 편집이 전송에서 빠질 수 있음).
+  비교는 페이지 JSON 문자열 전체(해시 충돌 회피)
+- **함께 고친 버그**: 저장된 작품을 `?projectId=` 로 열어 저장하면 `serverProjectId` 가 null 이라 **새 작품이 생겼다**.
+  이제 불러온 작품 id 로 갱신. prod 읽기 전용 집계 — 작품 4개가 모두 한 사용자·같은 제목(이 버그로 생긴 중복으로 보임, 정리는 데이터 삭제라 대표 결정)
+- 벤치에 `burst-100-incremental` 시나리오 추가(같은 몰림, 바뀐 페이지 1장)
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -204,7 +216,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~콘티 카드 중복 문장~~ (PR #48)
 - ✅ ~~모바일 진행 표시 라벨 줄바꿈~~ (PR #50)
 - 🚦 Preview 배포 env(Supabase) 설정 — 대표님 결정(외부 설정)
-- ✅ ~~M9-04 부하/벤치~~ (PR #52) — 후속: 몰림 병목 분리(Prisma `connection_limit`·Supabase 풀러) · 인증 지연 50ms 재측정 · 증분 저장(PATCH)
+- ✅ ~~M9-04 부하/벤치~~ (PR #52) · ~~후속 측정~~ (#58) · ~~증분 저장~~ (§⑱) — 남은 것: 인증 왕복 3회 줄이기(보안 경계 검토) · prod `connection_limit` 결정
 - ✅ ~~저장 4.5MB 한도~~ (PR #53) · ~~사진 Storage 업로드~~ (PR #54) · ~~사진 복원 검은 사각형~~ (PR #55)
 - ✅ ~~사진 후속: 고아 파일 정리 · 업로드 용량 한도 · 탈퇴 PDF 파기~~ (§⑰) — 남은 것: 레거시 작품 data URL 로 무거운 로컬 자동저장
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
