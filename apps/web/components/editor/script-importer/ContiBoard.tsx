@@ -32,6 +32,21 @@ const EMOTION_LABELS: Record<string, string> = {
   neutral: '중립',
 }
 
+// ─── 샷 라벨 (CONTI-01 후속) ─────────────────────────────────────────────────
+//
+// 장면 메타 cameraAngle → 샷사이즈 약어. 출판 PDF 콘티 시트의
+// `cameraAngleToShotLabel`(@storywork/ai-layout)과 같은 약어를 쓴다 — ai-* 는 서버 패키지라
+// 클라이언트에서 가져오지 않고(AGENTS.md §3.1) 여기 복제, 일치는 테스트가 확인한다.
+// 룰 분석은 cameraAngle 을 채우지 않으므로 LLM 분석일 때만 보인다.
+
+export const SHOT_LABELS: Record<string, { abbr: string; name: string }> = {
+  closeup: { abbr: 'CU', name: '클로즈업' },
+  medium: { abbr: 'MS', name: '미디엄 샷' },
+  wide: { abbr: 'WS', name: '와이드 샷' },
+  'bird-eye': { abbr: 'BEV', name: '부감' },
+  'low-angle': { abbr: 'LA', name: '앙각' },
+}
+
 // ─── Props ───────────────────────────────────────────────────────────────────
 
 export interface ContiBoardProps {
@@ -103,6 +118,7 @@ function ContiCutCard({
   const [expanded, setExpanded] = React.useState(false)
 
   const emotion = scene.meta.emotion
+  const shot = scene.meta.cameraAngle ? SHOT_LABELS[scene.meta.cameraAngle] : undefined
   const needsExpand =
     scene.lines.length > MAX_VISIBLE_LINES ||
     scene.lines.some((l) => l.text.length > MAX_LINE_CHARS)
@@ -116,7 +132,7 @@ function ContiCutCard({
         excluded ? 'border-dashed border-neutral-300 bg-neutral-50' : 'border-neutral-200 bg-white'
       }`}
     >
-      {/* 헤더: 드래그 핸들 + 컷 번호 + 감정 + 화자 + 이동/제외 */}
+      {/* 헤더: 드래그 핸들 + 컷 번호 + 샷 + 감정 + 화자 + 이동/제외 */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span
@@ -134,6 +150,18 @@ function ContiCutCard({
           >
             {cutNo}
           </span>
+          {shot && (
+            <span
+              data-testid={`conti-shot-${scene.index}`}
+              title={shot.name}
+              aria-label={`샷: ${shot.name}`}
+              className={`inline-flex shrink-0 whitespace-nowrap rounded border border-neutral-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                excluded ? 'text-neutral-600' : 'text-neutral-700'
+              }`}
+            >
+              {shot.abbr}
+            </span>
+          )}
           {emotion && emotion !== 'neutral' && (
             <span className="inline-flex whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">
               {EMOTION_LABELS[emotion] ?? emotion}

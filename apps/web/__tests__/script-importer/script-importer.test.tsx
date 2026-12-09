@@ -11,6 +11,7 @@
  *   - 편집기 진입 (router.push)
  */
 
+import { cameraAngleToShotLabel } from '@storywork/ai-layout'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/navigation'
@@ -29,7 +30,11 @@ vi.mock('next/navigation', () => ({
 
 // ─── Import (vi.mock 호이스팅 이후 — eslint-disable 유지) ─────────────────────
 
-import { ContiBoard, isEchoSummary } from '../../components/editor/script-importer/ContiBoard'
+import {
+  ContiBoard,
+  isEchoSummary,
+  SHOT_LABELS,
+} from '../../components/editor/script-importer/ContiBoard'
 import { PipelineWarnings } from '../../components/editor/script-importer/PipelineWarnings'
 import { PreviewPages } from '../../components/editor/script-importer/PreviewPages'
 import { ScriptImporterShell } from '../../components/editor/script-importer/ScriptImporterShell'
@@ -425,6 +430,48 @@ describe('ContiBoard — 콘티 확정 단계 (CONTI-03)', () => {
     const { container } = render(<ContiBoard {...baseProps} conti={echoConti} />)
     expect(screen.queryByText('안녕하세요! 반갑…')).toBeNull()
     expect(container.textContent?.match(/안녕하세요!/g)?.length).toBe(1)
+  })
+
+  describe('샷 라벨 (CONTI-01 후속)', () => {
+    const withAngles = (angles: Array<string | undefined>): ContiAnalyzeResponse => ({
+      ...MOCK_ANALYZE_RESULT,
+      scenes: MOCK_ANALYZE_RESULT.scenes.map((scene, i) => ({
+        ...scene,
+        meta: { ...scene.meta, cameraAngle: angles[i] },
+      })),
+    })
+
+    it('cameraAngle 이 있으면 약어 칩 + 한글 풀이(title·aria-label)', () => {
+      render(<ContiBoard {...baseProps} conti={withAngles(['closeup', 'wide'])} />)
+      const cu = screen.getByTestId('conti-shot-0')
+      expect(cu.textContent).toBe('CU')
+      expect(cu.getAttribute('title')).toBe('클로즈업')
+      expect(cu.getAttribute('aria-label')).toBe('샷: 클로즈업')
+      expect(screen.getByTestId('conti-shot-1').textContent).toBe('WS')
+    })
+
+    it('룰 분석(cameraAngle 없음)·모르는 값이면 칩을 숨긴다', () => {
+      render(<ContiBoard {...baseProps} conti={withAngles([undefined, 'dutch'])} />)
+      expect(screen.queryByTestId('conti-shot-0')).toBeNull()
+      expect(screen.queryByTestId('conti-shot-1')).toBeNull()
+    })
+
+    it('제외한 컷도 칩은 남기고 글자색만 낮춘다', () => {
+      render(
+        <ContiBoard {...baseProps} conti={withAngles(['medium'])} excludedSceneIndices={[0]} />,
+      )
+      expect(screen.getByTestId('conti-shot-0').className).toContain('text-neutral-600')
+    })
+
+    it('약어는 출판 PDF 콘티 시트(cameraAngleToShotLabel)와 같다', () => {
+      for (const [angle, { abbr }] of Object.entries(SHOT_LABELS)) {
+        expect(cameraAngleToShotLabel(angle)).toBe(abbr)
+      }
+      // PDF 쪽에만 있는 값이 없도록 — 스키마의 cameraAngle 전체
+      for (const angle of ['closeup', 'medium', 'wide', 'bird-eye', 'low-angle']) {
+        expect(SHOT_LABELS[angle]?.abbr).toBe(cameraAngleToShotLabel(angle))
+      }
+    })
   })
 })
 
