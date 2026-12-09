@@ -100,44 +100,79 @@ describe('middleware — 페이지 보호는 그대로', () => {
 })
 
 // ─── 라우트 감사 ────────────────────────────────────────────────────────────
+//
+// 미들웨어가 /api/projects 를 인증하지 않으므로, 이 경로로 서비스되는 모든 핸들러가 스스로
+// 인증(getUser → 401) · 탈퇴 확인(guardDeletedUser → 403)을 한 뒤에만 데이터·body 에 접근해야 한다.
+// 정적 검사의 한계: 핸들러 밖에 정의된 헬퍼 함수 본문은 보지 않는다(호출 위치만 본다).
 
-const PROJECTS_API_DIR = path.resolve(__dirname, '../app/api/projects')
+const APP_DIR = path.resolve(__dirname, '../app')
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
 
 function findRouteFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name)
     if (statSync(full).isDirectory()) return findRouteFiles(full)
-    return /^route\.(ts|tsx|js)$/.test(name) ? [full] : []
+    return /^route\.(ts|tsx|js|mjs)$/.test(name) ? [full] : []
   })
 }
 
-const routeFiles = findRouteFiles(PROJECTS_API_DIR)
+/** route group `(x)` 를 뺀 URL 경로 — app/(g)/api/projects/a/route.ts → api/projects/a */
+function urlPathOf(file: string): string {
+  return path
+    .relative(APP_DIR, path.dirname(file))
+    .split(path.sep)
+    .filter((seg) => !/^\(.+\)$/.test(seg))
+    .join('/')
+}
+
+const routeFiles = findRouteFiles(APP_DIR).filter((f) => {
+  const url = urlPathOf(f)
+  return url === 'api/projects' || url.startsWith('api/projects/')
+})
+
+/** 주석 제거 — 주석 속 문자열로 검사를 채우지 못하게 */
+function stripComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
+}
+
+/** 인증 전에 나오면 안 되는 접근: body 읽기 · 사용자 외 DB · 트랜잭션 · Storage · 잡 발행 */
+const DATA_ACCESS =
+  /\breq(?:uest)?\.(?:json|formData|text|arrayBuffer|blob|body)\b|prisma\.(?!user\b)[a-zA-Z]+\.|\btx\.|\$transaction|\$queryRaw|\$executeRaw|\.storage\b|\binngest\.send|\.from\(/
 
 describe('/api/projects 라우트 감사 — 미들웨어 대신 스스로 인증', () => {
-  it('감사 대상 라우트가 있다', () => {
+  it('감사 대상 라우트가 있다(route group 포함 탐색)', () => {
     expect(routeFiles.length).toBeGreaterThanOrEqual(5)
   })
 
-  it.each(routeFiles.map((f) => [path.relative(PROJECTS_API_DIR, f), f]))(
+  it.each(routeFiles.map((f) => [path.relative(APP_DIR, f), f]))(
     '%s — 핸들러마다 getUser → 401 → 탈퇴 확인(403) 후 데이터 접근',
     (_rel, file) => {
-      const src = readFileSync(file, 'utf8')
-      const handlers = src.match(/export async function (GET|POST|PUT|PATCH|DELETE)\b/g) ?? []
-      const getUsers = src.match(/\.auth\.getUser\(\)/g) ?? []
-      const guards = src.match(/guardDeletedUser\(dbUser\)/g) ?? []
+      const src = stripComments(readFileSync(file, 'utf8'))
+      const methodAlt = HTTP_METHODS.join('|')
 
-      expect(handlers.length).toBeGreaterThan(0)
-      // 핸들러 수만큼 인증·탈퇴 확인이 있어야 한다
-      expect(getUsers.length).toBeGreaterThanOrEqual(handlers.length)
-      expect(guards.length).toBeGreaterThanOrEqual(handlers.length)
-      expect(src).toMatch(/,\s*401\)/)
+      // 허용하는 export 형식은 `export async function METHOD` 하나 — 다른 형식은 위 검사를 피할 수 있다
+      expect(src).not.toMatch(new RegExp(`export\\s+(?:const|let|var)\\s+(?:${methodAlt})\\b`))
+      expect(src).not.toMatch(new RegExp(`export\\s+function\\s+(?:${methodAlt})\\b`))
+      expect(src).not.toMatch(new RegExp(`export\\s*\\{[^}]*\\b(?:${methodAlt})\\b[^}]*\\}`))
+      expect(src).not.toMatch(/export\s+\*\s+from/)
 
-      // 사용자 외 데이터(작품·페이지·판형 등) 접근은 첫 탈퇴 확인 뒤에만 나온다
-      const firstGetUser = src.search(/\.auth\.getUser\(\)/)
-      const firstGuard = src.search(/guardDeletedUser\(dbUser\)/)
-      const firstDataAccess = src.search(/prisma\.(?!user\b)[a-zA-Z]+\.|\$transaction|\$queryRaw/)
-      expect(firstGetUser).toBeLessThan(firstGuard)
-      if (firstDataAccess >= 0) expect(firstGuard).toBeLessThan(firstDataAccess)
+      const starts = [
+        ...src.matchAll(new RegExp(`export async function (?:${methodAlt})\\b`, 'g')),
+      ].map((m) => m.index ?? 0)
+      expect(starts.length).toBeGreaterThan(0)
+
+      starts.forEach((start, k) => {
+        const body = src.slice(start, starts[k + 1] ?? src.length)
+        const getUserAt = body.search(/\.auth\.getUser\(\)/)
+        const unauthorizedAt = body.search(/,\s*401\)/)
+        const guardAt = body.search(/guardDeletedUser\(dbUser\)/)
+        const dataAt = body.search(DATA_ACCESS)
+
+        expect(getUserAt, '핸들러에 auth.getUser() 가 없다').toBeGreaterThanOrEqual(0)
+        expect(unauthorizedAt, '핸들러에 401 응답이 없다').toBeGreaterThan(getUserAt)
+        expect(guardAt, '핸들러에 guardDeletedUser(dbUser) 가 없다').toBeGreaterThan(unauthorizedAt)
+        if (dataAt >= 0) expect(dataAt, '탈퇴 확인 전에 데이터·body 접근').toBeGreaterThan(guardAt)
+      })
     },
   )
 })
