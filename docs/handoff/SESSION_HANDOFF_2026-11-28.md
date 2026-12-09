@@ -1,4 +1,4 @@
-# 세션 핸드오프 — 2026-11-24 ~ 12-04 (로컬 세션 복귀)
+# 세션 핸드오프 — 2026-11-24 ~ 12-09 (로컬 세션 복귀)
 
 > 이전: [SESSION_HANDOFF_2026-11-16.md](SESSION_HANDOFF_2026-11-16.md) (PR #1~#25 · 클라우드 세션) ·
 > 누적 함정: [SESSION_HANDOFF_2026-08-08.md](SESSION_HANDOFF_2026-08-08.md) §5
@@ -10,7 +10,8 @@
 **SCRIPT-KO-02 화자·청자 평가셋 + Claude 폴백(PR #34·#35)** — 화자 정확도 61.4% → **89.5%** +
 **PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99(`/login` 75→99) +
 **prod 장애 2건 수정(PR #38 · #39)** — Aside 로 prod 를 직접 점검하다 발견 + **Haiku 5.5 대응(PR #40)** +
-**감정 분류 결함 수정(PR #42)** + **비로그인 import 안내(PR #44)** + **캐릭터 매핑 화자 누락 수정(PR #46)** + **콘티 카드 중복 문장 수정(PR #48)**.
+**감정 분류 결함 수정(PR #42)** + **비로그인 import 안내(PR #44)** + **캐릭터 매핑 화자 누락 수정(PR #46)** + **콘티 카드 중복 문장 수정(PR #48)** + **모바일 진행 표시(PR #50)** +
+**M9-04 저장 벤치(PR #52)** + **저장 4.5MB 한도 대응(PR #53)** + **사진 Storage 업로드(PR #54)** + **사진 복원 검은 사각형 수정(PR #55)**.
 prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·과금 없음(측정용 로컬 호출 약 $0.67 만 사용).
 
 ## 1. 완료
@@ -133,6 +134,40 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   **미확인**: 2단계 이후 ✓ 상태는 단위 테스트로만. preview 배포는 Supabase env 없어 500 이라 머지 후 prod 에서만 확인
 - ★ Aside 측정 함정: 이전 탭이 남아 있으면 `setViewportSize` 가 다른 탭에 걸려 모든 폭이 데스크톱 값으로 나온다 — 측정값에 `innerWidth` 를 함께 찍을 것
 
+### ⑬ M9-04 저장 경로 부하 벤치 — #52 (12-08)
+- "동시 편집 100" = 사용자 100명이 각자 작품을 autosave(30초 디바운스)하는 `POST /api/projects/save`. 협업(Yjs)은 아직 없음
+- CI `Bench` 워크플로(`.github/workflows/bench.yml`) — 빈 Postgres + web production 빌드 + 다중 사용자 가짜 Supabase. `pnpm bench:save`. prod 무영향
+- 결과: 평시 p95 **71ms**, 6배 빈도도 p95 80ms, 오류 0/3,652. 100명이 같은 순간 저장하면 초당 약 35건에서 막혀 p95 2.8초.
+  저장 시간은 페이로드에 비례(약 0.15ms/KB). 리포트 `docs/audit/2026-12-08_m9-04-save-bench.md`
+- 발견: **큰 작품은 Vercel 요청 본문 4.5MB 한도로 저장이 조용히 실패** → §⑭
+
+### ⑭ 저장 4.5MB 한도 대응 — #53 (12-08)
+- 저장 전 JSON 크기 확인: 3.5MB 초과 경고, 4.3MB 초과면 전송하지 않고 안내. 서버 413 은 용량 안내 문구로. 저장 버튼에 '저장 실패' 상태
+- 드롭한 사진을 긴 변 2400px 로 줄이고 PNG(투명)/JPEG 로 재인코딩(`image-downscale.ts`) — 원본 10MB 가 base64 로 실려 사진 한 장으로
+  한도를 넘던 문제, WebP 사진이 PDF 에 안 들어가던 문제 함께 해결
+
+### ⑮ 드롭한 사진 Storage 업로드 — #54 (12-09) · ADR-0020
+- 근본 해결: 작품에는 사진 URL 만. 공개 읽기 버킷 `user-images`(경로 `{userId}/{uuid}.png|jpg`, 파일당 5MB, PNG/JPEG 만, 쓰기는 service role 만)
+- `POST /api/uploads/image` — 로그인·탈퇴 확인, 매직바이트 검사, sharp 재인코딩(EXIF 제거·회전 반영·긴 변 4096), 4MB · 분당 30회
+- 드롭 시 업로드(`useImageDrop`), 저장 직전 작품 안에 남은 data URL 도 업로드 후 치환(`replaceDataImages`, 같은 사진은 1회).
+  업로드 실패·비로그인이면 data URL 로 폴백(앱은 깨지지 않음)
+- 탈퇴 완전 삭제 cron 이 DB 파기 전에 사진 폴더부터 지움(`purge-user-images.ts`). 실패 시 DB 파기를 미루고 다음 실행 재시도
+- **prod 버킷은 대표님이 SQL Editor 로 생성**(`supabase/migrations/20261209000000_user_images_bucket.sql`). Public · 5MB · png/jpeg 확인
+- prod 확인(Aside, 저장 API 차단): 업로드 200 → 공개 URL, JPEG 2400×1600 · EXIF 없음, PNG 투명 유지, `cors` fetch 성공,
+  `Cache-Control: max-age=31536000`. 사진 2장 작품 저장 요청 **6~8KB**(data URL 이면 자동저장 초안 약 540KB). 테스트 사진 7장은 확인 후 삭제
+- 후속: 캔버스에서 지운 사진의 고아 파일 정리 · 사용자별 업로드 용량 한도 · 탈퇴 cron 이 `storywork/pdfs/{userId}` PDF 를 안 지움(기존 누락) ·
+  레거시 작품은 캔버스 객체가 data URL 을 그대로 들고 있어 로컬 자동저장이 무거울 수 있음
+
+### ⑯ 저장된 작품을 열면 드롭한 사진이 검은 사각형 — #55 (12-09)
+- **원인** — fabric v6 은 이미지를 `"type":"Image"` 로 직렬화하는데 `fromJson` 은 소문자 `'image'` 만 이미지로 복원했다.
+  포즈는 `kind === 'pose'` 로 통과해 안 드러났고, 드롭한 사진(`kind: 'prop'`)은 Rect 로 복원 → 저장된 `fill: rgb(0,0,0)` 로 검게,
+  다시 저장되면 `src` 가 빠져 **사진이 영구히 사라짐**
+- 발견 경위: §⑮ prod 확인 중 겹친 사진 뒤 검은 영역 → React fiber 로 fabric 인스턴스를 찾아 객체를 읽으니 이전 테스트 사진들이 같은 크기 `rect` 로 남아 있었다
+- **수정** — type 비교 대소문자 무시. 이미지 로드 실패 시 자리표시 Rect 는 옅은 회색(`IMAGE_PLACEHOLDER_FILL`), 주소는 `meta.src` 에 보존(다음 복원 때 재시도, PDF 도 `meta.src` 를 읽음).
+  회귀 테스트 `packages/editor-core/__tests__/restore-image.test.ts` 5개(수정 전 3개 실패 확인)
+- 영향: prod DB 읽기 전용 집계 — 작품 페이지에 `prop` 레이어 0개라 기존 작품 피해 없음. PDF 는 `kind` 기준이라 무관
+- prod 확인(Aside, 저장·업로드 차단): 드롭 후 새로고침해도 `image` 로 복원. 테스트 프로젝트(`storywork:project:4e14991a…`)는 확인 후 삭제
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -159,7 +194,9 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~콘티 카드 중복 문장~~ (PR #48)
 - ✅ ~~모바일 진행 표시 라벨 줄바꿈~~ (PR #50)
 - 🚦 Preview 배포 env(Supabase) 설정 — 대표님 결정(외부 설정)
-- 🟢 **M9-04** 부하/벤치
+- ✅ ~~M9-04 부하/벤치~~ (PR #52) — 후속: 몰림 병목 분리(Prisma `connection_limit`·Supabase 풀러) · 인증 지연 50ms 재측정 · 증분 저장(PATCH)
+- ✅ ~~저장 4.5MB 한도~~ (PR #53) · ~~사진 Storage 업로드~~ (PR #54) · ~~사진 복원 검은 사각형~~ (PR #55)
+- 🟢 사진 후속: 고아 파일 정리 · 사용자별 업로드 용량 한도 · 탈퇴 cron 의 PDF 삭제 누락
 - 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
 
 ## 4. 환경/함정 노트 (신규 ★)
@@ -185,3 +222,9 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   (로그인 정보 없음)나 쿠키 없는 curl 로 확인. 로그인 흐름은 대표님이 로그인한 탭에 `attachBrowserTab`.
   긴 캡처는 `aside repl --json` 으로 받아야 출력이 안 잘린다
 - ★ **라이브 LLM 측정은 과금** — `pnpm llm:cost` 는 `--live` 없이는 호출하지 않는다. 실행 전 대표 승인
+- ★ **fabric v6 직렬화 type 은 클래스 이름(`Image` · `Rect`)이고, 실행 중 객체의 `.type` 은 소문자(`image`)다** —
+  저장된 JSON 을 읽는 코드는 대소문자 무시로 비교할 것(PR #55)
+- ★ **Aside 로 prod 편집기를 테스트하면 localStorage 에 흔적이 남는다** — 초안은 `sw-editor-autosave-v1` 말고도
+  `storywork:project:<id>` · `storywork:project-index` 에 저장된다. 테스트 전 localStorage **전체**를 백업하고 끝나면 통째로 되돌릴 것.
+  스크립트가 중간에 죽어도 복원되게 `try/finally` 로
+- ★ Aside REPL: `page` 는 `openTab` 전엔 null · `addInitScript` 없음. fabric 인스턴스는 React fiber 를 따라가 `_fabricCanvas` 로 찾는다
