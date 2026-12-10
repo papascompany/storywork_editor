@@ -12,6 +12,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  ATTRIBUTION_CONFIDENCE,
   attributeParagraph,
   CharacterRegistry,
   createAttributionContext,
@@ -277,5 +278,65 @@ describe('attributeParagraph — 귀속 근거(attribution)', () => {
     const [q] = attributeParagraph('"누구세요?"', createAttributionContext())
     expect(q?.speaker).toBeUndefined()
     expect(q?.attribution).toBeUndefined()
+  })
+})
+
+// ─────────────────────────────────────────────
+// 6. 발화 문장 재사용 차단 · 이어 말하기 (SCRIPT-KO-02 후속 — explicit 오귀속 12건)
+// ─────────────────────────────────────────────
+
+describe('attributeParagraph — 앞 인용의 발화 문장을 다음 인용이 다시 쓰지 않는다', () => {
+  it('앞 인용이 쓴 발화 문장 뒤의 행동 주체가 다음 인용의 화자', () => {
+    const quotes = attributeParagraph(
+      '"세라, 왼쪽!" 리안이 외치며 검을 뽑았다. 세라가 고개를 끄덕였다. "불꽃 방벽."',
+      createAttributionContext(),
+    )
+    expect(quotes[0]?.speaker).toBe('리안')
+    expect(quotes[1]?.speaker).toBe('세라')
+    expect(quotes[1]?.attribution).toBe('action')
+  })
+
+  it('발화 문장 바로 뒤 인용은 같은 화자가 이어 말함(continuation, 저신뢰)', () => {
+    const quotes = attributeParagraph(
+      '"스물셋." 세라가 숨을 몰아쉬며 대답했다. "위층에도 있어."',
+      createAttributionContext(),
+    )
+    expect(quotes[1]?.speaker).toBe('세라')
+    expect(quotes[1]?.attribution).toBe('continuation')
+    expect(ATTRIBUTION_CONFIDENCE.continuation).toBeLessThan(0.65) // 3층이 다시 본다
+  })
+
+  it('사이 서술에 행동 주체가 없어도 이어 말하기', () => {
+    const quotes = attributeParagraph(
+      '"횃불 올려!" 한별이 소리쳤다. 불길이 성벽을 따라 이어졌다. "사수 준비!"',
+      createAttributionContext(),
+    )
+    expect(quotes[1]?.speaker).toBe('한별')
+    expect(quotes[1]?.attribution).toBe('continuation')
+  })
+
+  it('다음 인용에 자기 후행 발화동사가 있으면 그것이 우선', () => {
+    const quotes = attributeParagraph(
+      '"몇 명이야?" 리안이 물었다. "스물." 세라가 대답했다.',
+      createAttributionContext(),
+    )
+    expect(quotes.map((q) => q.speaker)).toEqual(['리안', '세라'])
+    expect(quotes[1]?.attribution).toBe('explicit')
+  })
+})
+
+describe('발화동사 오탐 제외', () => {
+  it('부정형("대답하지 않았다")은 발화가 아니다 — 앞 행동 주체로', () => {
+    const [q] = attributeParagraph(
+      '도현이 고개를 들었다. "그걸 어디서 났습니까." 석운은 대답하지 않았다.',
+      createAttributionContext(),
+    )
+    expect(q?.speaker).toBe('도현')
+    expect(q?.attribution).toBe('action')
+  })
+
+  it("'입술을 깨물었다'는 '물었다'가 아니다", () => {
+    expect(SPEECH_VERB_RE.test('입술을 깨물었다')).toBe(false)
+    expect(SPEECH_VERB_RE.test('조용히 물었다')).toBe(true)
   })
 })
