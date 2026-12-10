@@ -95,8 +95,8 @@
 
 1. ~~AI 키 등록~~ — ✅ 2026-11-28 `ANTHROPIC_API_KEY` 등록 완료
 2. **`STORYWORK_LLM=1` 켜기 결정** — = 과금 시작(워크스페이스 한도 $50, 실측 1건당 ≈ $0.02 → 월 ≈ 2,400건).
-   모델 교체(`claude-sonnet-4-6` → Haiku 5.5 / Sonnet 5.5)는 **먼저 `temperature: 0` 제거가 필요**(새 모델은 400 으로 거부).
-   그 뒤 `pnpm llm:cost -- --live --model <id>` · `pnpm speaker:eval -- --live` 로 비교 후 `STORYWORK_LLM_MODEL` 로
+   **모델은 Haiku 5.5 로 확정(2026-12-10)** — 켤 때 Vercel prod env 에 `STORYWORK_LLM_MODEL=claude-haiku-5-5` 도 함께 등록(코드 대응은 PR #40 완료).
+   비용 재확인이 필요하면 `pnpm llm:cost -- --live --model claude-haiku-5-5`
 3. **PERF-ADMIN-03 인증 저장** — `pnpm perf:admin:save-auth --env prod` (비번은 어시 취급 불가)
 4. **prod 한글 PDF 육안 확인** — 편집기에서 publish 1회
 5. **웹툰 프리셋 시드 재실행** — prod DB 쓰기(없는 행만 생성). 프리셋은 `isActive:false` 로 들어감 → 개방은 6번:

@@ -216,7 +216,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 | 1 | **`STORYWORK_LLM=1` 켜기 결정** | = 과금 시작($50 한도 내). 실측 1건당 장면 메타 ≈ $0.021 + 화자 폴백 ≈ $0.014 = **≈ $0.035**. 켜는 법: Vercel prod env 추가 후 재배포 |
 | 1-c | **화자 평가셋 휴먼 검수** | `data/eval/speaker/*.json` 277개 — 확인 후 `reviewed:true`. 그 전 정확도 수치는 잠정 |
 | 1-a | ~~모델 교체 코드 대응~~ | ✅ PR #40 — `STORYWORK_LLM_MODEL=claude-haiku-5-5`(+ 화자만 `STORYWORK_LLM_SPEAKER_MODEL`)로 전환 가능. Haiku 화자 86.3% vs Sonnet 89.5% |
-| 1-b | **모델 교체 결정** | `claude-sonnet-5-5`(단가 2/10, 캐시읽기 0.1) — 먼저 `pnpm llm:cost -- --live --limit 21 --model claude-sonnet-5-5` 로 비교(≈ $0.3). 교체는 `STORYWORK_LLM_MODEL` env |
+| 1-b | ~~모델 교체 결정~~ | ✅ 2026-12-10 대표님 확정: **`claude-haiku-5-5`** (화자 86.3% vs Sonnet 89.5%, 대본당 ≈ $0.0014~0.002, R2~R4 측정도 Haiku — §㉑). **남은 것: Vercel prod env `STORYWORK_LLM_MODEL=claude-haiku-5-5` 등록(외부 설정, 승인 후)** — `STORYWORK_LLM=1`(2번 항목 결정)과 함께 켜야 효과 |
 | 2 | 웹툰 프리셋 시드 | `set -a; source .env.local; set +a; pnpm tsx scripts/seed-formats.ts` — prod DB 쓰기, 없는 행만 생성. **프리셋은 `isActive:false` 로 들어가 웹툰 모드를 열지 않음** |
 | 3 | PERF-ADMIN-03 인증 저장 | `pnpm perf:admin:save-auth --env prod` (headed 브라우저 로그인) |
 | 4 | prod 한글 PDF 육안 확인 | 편집기에서 publish 1회 |
@@ -229,7 +229,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
 - ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
-- ✅ ~~CONTI-01 후속~~: ~~R2~R4 측정~~ (§㉑) · ~~ContiBoard 샷 라벨 UI~~ (§⑳) — 남은 것: 모델 교체 결정(Haiku 5.5 / Sonnet)
+- ✅ ~~CONTI-01 후속~~: ~~R2~R4 측정~~ (§㉑) · ~~ContiBoard 샷 라벨 UI~~ (§⑳) — 모델은 Haiku 5.5 로 확정(12-10), prod env 등록은 `STORYWORK_LLM` 활성화와 함께
 - ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - ✅ ~~감정 분류 결함~~ (PR #42) — 룰은 중립 76% 로 보수적, LLM 활성 시 보강
 - ✅ ~~비로그인 import 로그인 안내~~ (PR #44)

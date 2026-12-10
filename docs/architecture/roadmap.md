@@ -458,7 +458,7 @@
     - 화자 정확도(평가셋 277개): Haiku **86.3%** vs Sonnet 4.6 89.5%(−3.2%p) · 맥락 추론 대사 77.9% vs 83.1% · 청자 완전일치 64.6% vs 73.6% · light-novel 58.6~67.9%(가장 약함). 채점 비용 $0.0096 vs $0.213 — `data/eval/speaker-llm-haiku.json`
     - cameraAngle 은 Haiku 도 장면별로 고르게 부여(재측정 2편 12장면 전부)
     - 제안: 장면 메타는 Haiku 5.5, 화자 판정은 Haiku(−3%p 감수) 또는 Sonnet 유지 중 대표 결정. 기본값(`claude-sonnet-4-6`)은 바꾸지 않았다 — `STORYWORK_LLM_MODEL` / `STORYWORK_LLM_SPEAKER_MODEL` env 로 전환
-  · 남은 결정(휴먼): prod `STORYWORK_LLM=1` 활성(과금 시작) · 모델 교체(`STORYWORK_LLM_MODEL`, sonnet-5-5 는 단가 2/10 — `--model` 비교 측정 후 결정). 주의: Claude Code 세션은 `ANTHROPIC_BASE_URL` 을 `/v1` 없이 넣어 둬 @ai-sdk/anthropic 이 404 — 측정 스크립트는 무시하도록 처리
+  · 남은 결정(휴먼): prod `STORYWORK_LLM=1` 활성(과금 시작) · 모델은 **Haiku 5.5 확정**(2026-12-10, prod env `STORYWORK_LLM_MODEL=claude-haiku-5-5` 등록은 LLM 활성화와 함께). 주의: Claude Code 세션은 `ANTHROPIC_BASE_URL` 을 `/v1` 없이 넣어 둬 @ai-sdk/anthropic 이 404 — 측정 스크립트는 무시하도록 처리
 - [x] [AI-ACT-04] 자동배치 1차본 채택률 측정 체계 + baseline→target 리포트 — @layout-composer + @qa-tester ✅ 2026-08-05.
   · 평가 코퍼스 `data/eval/scripts/` **21편 / 217장면**(novel·screenplay·light-novel·diary·essay 5형식, 장면 수는 실제 analyze 로 실측 검증)
   · `ai-layout/adoption.ts` — 채택률 조작적 정의(**blocker 0 페이지 비율**)와 측정기. 실사용 로그 부재를 명시한 프록시이며 로그 도입 시 교체 계약을 문서에 고정. `dialogue-loss`·`speaker-missing` 은 compose 경고가 못 잡던 신규 지표(fabricJson↔원본 대조)
