@@ -1,0 +1,159 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "교실",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["창문", "운동장 균열"],
+      "pageBreak": false
+    },
+    {
+      "index": 1,
+      "location": "복도",
+      "cameraAngle": "medium",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["가방", "방송 스피커"],
+      "pageBreak": false
+    },
+    {
+      "index": 2,
+      "location": "운동장 쪽 계단",
+      "cameraAngle": "wide",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["장검"],
+      "pageBreak": false
+    },
+    {
+      "index": 3,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": [],
+      "pageBreak": false
+    },
+    {
+      "index": 4,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "closeup",
+      "pacing": "fast",
+      "mood": "dark",
+      "emotion": "fearful",
+      "props": ["장검", "균열"],
+      "pageBreak": true
+    },
+    {
+      "index": 5,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "medium",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["장검"],
+      "pageBreak": false
+    },
+    {
+      "index": 6,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "medium",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "fearful",
+      "props": [],
+      "pageBreak": false
+    },
+    {
+      "index": 7,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "closeup",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "surprised",
+      "props": ["장검"],
+      "pageBreak": false
+    },
+    {
+      "index": 8,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "closeup",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["장검"],
+      "pageBreak": false
+    },
+    {
+      "index": 9,
+      "location": "균열 앞 운동장",
+      "cameraAngle": "wide",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "neutral",
+      "props": ["장검", "균열"],
+      "pageBreak": true
+    },
+    {
+      "index": 10,
+      "location": "운동장",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": [],
+      "pageBreak": false
+    },
+    {
+      "index": 11,
+      "location": "학교 보건실 또는 임시 진료소",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["구급차"],
+      "pageBreak": false
+    },
+    {
+      "index": 12,
+      "location": "학교 복도",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["서류"],
+      "pageBreak": false
+    },
+    {
+      "index": 13,
+      "location": "학교 복도",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": [],
+      "pageBreak": false
+    }
+  ],
+  "characters": [
+    {
+      "name": "하린",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "강도훈",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.6
+}

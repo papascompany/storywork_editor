@@ -1,0 +1,128 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "사무실",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["종이컵", "모니터"]
+    },
+    {
+      "index": 1,
+      "location": "사무실",
+      "timeOfDay": "evening",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "sad",
+      "props": ["마우스", "모니터"]
+    },
+    {
+      "index": 2,
+      "location": "사무실",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["삼각김밥", "가방"]
+    },
+    {
+      "index": 3,
+      "location": "국밥집",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["물수건", "깍두기 그릇"]
+    },
+    {
+      "index": 4,
+      "location": "국밥집",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["뚝배기", "숟가락"]
+    },
+    {
+      "index": 5,
+      "location": "국밥집",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["국밥 뚝배기", "숟가락"]
+    },
+    {
+      "index": 6,
+      "location": "계산대 및 거리",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["지갑", "목도리"]
+    },
+    {
+      "index": 7,
+      "location": "지하철 승강장",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["전광판", "손잡이"]
+    },
+    {
+      "index": 8,
+      "location": "사무실",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["메신저 알림", "회의실"]
+    },
+    {
+      "index": 9,
+      "location": "사무실",
+      "cameraAngle": "medium",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["노트북", "카드", "엘리베이터"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "유나",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "서준",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "팀장",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}

@@ -1,0 +1,132 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "미래의 방 (이불 속, 휴대폰 통화)",
+      "timeOfDay": "morning",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["휴대폰"],
+      "pageBreak": false
+    },
+    {
+      "index": 1,
+      "location": "고속버스 터미널 및 본가 현관",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["목도리", "박스", "김치 냄새"],
+      "pageBreak": false
+    },
+    {
+      "index": 2,
+      "location": "거실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["신문지", "그릇", "액자"],
+      "pageBreak": false
+    },
+    {
+      "index": 3,
+      "location": "거실 (박스 사이)",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "happy",
+      "props": ["치킨", "콜라", "종이컵", "교과서"],
+      "pageBreak": false
+    },
+    {
+      "index": 4,
+      "location": "안방",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["앨범", "장롱"],
+      "pageBreak": false
+    },
+    {
+      "index": 5,
+      "location": "안방",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["앨범"],
+      "pageBreak": true
+    },
+    {
+      "index": 6,
+      "location": "저녁 식탁 (집)",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["미역국", "숟가락"],
+      "pageBreak": false
+    },
+    {
+      "index": 7,
+      "location": "거실 (박스 정리)",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["박스", "테이프", "유성펜"],
+      "pageBreak": false
+    },
+    {
+      "index": 8,
+      "location": "현관",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["김치통"],
+      "pageBreak": false
+    },
+    {
+      "index": 9,
+      "location": "차 안 (터미널 가는 길) 및 고속버스",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["라디오", "김치통"],
+      "pageBreak": true
+    }
+  ],
+  "characters": [
+    {
+      "name": "미래",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "엄마"
+    },
+    {
+      "name": "정우"
+    }
+  ],
+  "confidence": 0.7
+}

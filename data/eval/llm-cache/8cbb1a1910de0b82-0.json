@@ -1,0 +1,133 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "지방법원 305호 법정",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["서류"],
+      "pageBreak": true
+    },
+    {
+      "index": 1,
+      "location": "지방법원 305호 법정",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": []
+    },
+    {
+      "index": 2,
+      "location": "법정 복도",
+      "cameraAngle": "medium",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "angry",
+      "props": []
+    },
+    {
+      "index": 3,
+      "location": "법원 사무실",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["사건 기록", "사진"]
+    },
+    {
+      "index": 4,
+      "location": "구치소 접견실",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["유리창"]
+    },
+    {
+      "index": 5,
+      "location": "골목 가게 앞 평상",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["평상", "셔터"]
+    },
+    {
+      "index": 6,
+      "location": "지방법원 305호 법정",
+      "timeOfDay": "noon",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": []
+    },
+    {
+      "index": 7,
+      "location": "지방법원 305호 법정",
+      "timeOfDay": "noon",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["기록"]
+    },
+    {
+      "index": 8,
+      "location": "지방법원 305호 법정",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": []
+    },
+    {
+      "index": 9,
+      "location": "법원 앞",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["모자"],
+      "pageBreak": false
+    }
+  ],
+  "characters": [
+    {
+      "name": "한서린",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "박씨"
+    },
+    {
+      "name": "오태경",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "판사"
+    },
+    {
+      "name": "피고인"
+    }
+  ],
+  "confidence": 0.7
+}

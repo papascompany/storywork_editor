@@ -1,0 +1,75 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "미상 (회상·성찰 서술)",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["자동차", "핸들"]
+    },
+    {
+      "index": 1,
+      "location": "아버지의 흰색 세단 / 아파트 지하 주차장",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["흰색 세단", "도시락"]
+    },
+    {
+      "index": 2,
+      "location": "도로 (신호 대기 중인 차 안)",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["신호등", "경적"]
+    },
+    {
+      "index": 3,
+      "location": "강변 도로 / 고속도로",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["속도계", "차선"]
+    },
+    {
+      "index": 4,
+      "location": "폐차장 입구",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["자동차", "안전벨트"]
+    },
+    {
+      "index": 5,
+      "location": "돌아오는 차 안",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["자동차"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "나",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "아버지",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.6
+}

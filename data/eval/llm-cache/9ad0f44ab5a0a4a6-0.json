@@ -1,0 +1,136 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "3반 교실",
+      "timeOfDay": "morning",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["교복"],
+      "pageBreak": false
+    },
+    {
+      "index": 1,
+      "location": "3반 교실 창가 자리",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["책상", "공책", "종이"],
+      "pageBreak": false
+    },
+    {
+      "index": 2,
+      "location": "급식실",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "neutral",
+      "props": ["식판", "돈까스"],
+      "pageBreak": false
+    },
+    {
+      "index": 3,
+      "location": "급식실",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "surprised",
+      "props": ["식판", "돈까스"],
+      "pageBreak": false
+    },
+    {
+      "index": 4,
+      "location": "급식실",
+      "timeOfDay": "noon",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["식판", "돈까스"],
+      "pageBreak": false
+    },
+    {
+      "index": 5,
+      "location": "급식실",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "romantic",
+      "emotion": "happy",
+      "props": ["식판", "돈까스"],
+      "pageBreak": false
+    },
+    {
+      "index": 6,
+      "location": "3반 교실",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["걸레", "창틀"],
+      "pageBreak": false
+    },
+    {
+      "index": 7,
+      "location": "교문 앞 처마 밑",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["우산"],
+      "pageBreak": false
+    },
+    {
+      "index": 8,
+      "location": "학교 복도",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "happy",
+      "props": ["젖은 신발"],
+      "pageBreak": true
+    },
+    {
+      "index": 9,
+      "location": "3반 교실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["가방", "접힌 종이"],
+      "pageBreak": false
+    }
+  ],
+  "characters": [
+    {
+      "name": "하은",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "태오",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "지민",
+      "suggestedBodyType": "F"
+    }
+  ],
+  "confidence": 0.7
+}

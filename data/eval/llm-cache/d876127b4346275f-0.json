@@ -1,0 +1,180 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "편의점 내부",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["냉장고"]
+    },
+    {
+      "index": 1,
+      "location": "편의점 라면 코너",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "neutral",
+      "props": ["라면"]
+    },
+    {
+      "index": 2,
+      "location": "새벽 거리",
+      "timeOfDay": "morning",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "sad",
+      "props": ["자전거"]
+    },
+    {
+      "index": 3,
+      "location": "편의점 창고",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["도시락"]
+    },
+    {
+      "index": 4,
+      "location": "편의점 내부",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral"
+    },
+    {
+      "index": 5,
+      "location": "편의점 내부",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "neutral"
+    },
+    {
+      "index": 6,
+      "location": "편의점 창가 자리",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["컵라면"]
+    },
+    {
+      "index": 7,
+      "location": "편의점 출입문",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": []
+    },
+    {
+      "index": 8,
+      "location": "편의점 계산대",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["삼각김밥", "코코아"]
+    },
+    {
+      "index": 9,
+      "location": "편의점 창가 자리",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "neutral",
+      "props": ["컵"]
+    },
+    {
+      "index": 10,
+      "location": "집 안",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "front",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["휴대폰"]
+    },
+    {
+      "index": 11,
+      "location": "편의점 내부",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["걸레", "라면 국물"]
+    },
+    {
+      "index": 12,
+      "location": "편의점 계산대",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["과자"]
+    },
+    {
+      "index": 13,
+      "location": "편의점 출입문",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["창가 자리"]
+    },
+    {
+      "index": 14,
+      "location": "편의점 내부",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral"
+    }
+  ],
+  "characters": [
+    {
+      "name": "아저씨"
+    },
+    {
+      "name": "태식",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "점장님",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.6
+}

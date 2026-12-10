@@ -1,0 +1,392 @@
+{
+  "generatedBy": "scripts/measure-adoption.ts",
+  "metric": "proxy-adoption-rate (blocker-free page ratio)",
+  "format": "preset-b5-novel",
+  "analysis": {
+    "llm": true,
+    "model": "claude-haiku-5-5",
+    "llmFiles": 21
+  },
+  "splitRules": {
+    "pages": {
+      "R1": 123,
+      "R2": 24,
+      "R3": 8,
+      "R4": 28
+    },
+    "mergedPages": 32,
+    "cameraAngles": {
+      "wide": 54,
+      "medium": 98,
+      "closeup": 62,
+      "low-angle": 2,
+      "bird-eye": 1
+    }
+  },
+  "corpusFiles": 21,
+  "totalScenes": 217,
+  "totalPages": 213,
+  "adoptionRate": 1,
+  "dialogueRetention": 1,
+  "blockerCounts": {
+    "empty-slot": 0,
+    "safe-area": 0,
+    "dpi-error": 0,
+    "dialogue-loss": 0,
+    "speaker-missing": 0
+  },
+  "softSignalCounts": {
+    "dpi-warning": 0,
+    "low-dpi-fallback": 0
+  },
+  "quality": {
+    "score": 0.9060448934653071,
+    "independent": {
+      "balance": 0.731878326493438,
+      "density": 0.928555971244132,
+      "dialogueDensity": 0.8779342723004695
+    },
+    "dependent": {
+      "readingFlow": 1,
+      "faceClearance": 0.9918558972884927
+    }
+  },
+  "perFile": [
+    {
+      "file": "action-fantasy/01-tower-siege.txt",
+      "format": "light-novel",
+      "scenes": 9,
+      "pages": 9,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9739977074869896,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 5,
+        "R2": 1,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "action-fantasy/02-dragon-chase.txt",
+      "format": "light-novel",
+      "scenes": 10,
+      "pages": 9,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9579203694602447,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 3,
+        "R2": 0,
+        "R3": 1,
+        "R4": 3
+      }
+    },
+    {
+      "file": "action-fantasy/03-ruin-gate.txt",
+      "format": "novel",
+      "scenes": 9,
+      "pages": 8,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9469682621298664,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 4,
+        "R2": 2,
+        "R3": 1,
+        "R4": 1
+      }
+    },
+    {
+      "file": "action-fantasy/04-blade-oath.txt",
+      "format": "novel",
+      "scenes": 9,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.878783782425649,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 4,
+        "R2": 1,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "action-fantasy/05-frost-wall.txt",
+      "format": "light-novel",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9542991773357781,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 0,
+        "R3": 0,
+        "R4": 2
+      }
+    },
+    {
+      "file": "daily-novel/01-school-seat.txt",
+      "format": "novel",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9300577942971839,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 8,
+        "R2": 2,
+        "R3": 0,
+        "R4": 0
+      }
+    },
+    {
+      "file": "daily-novel/02-office-overtime.txt",
+      "format": "novel",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9087035347137709,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 4,
+        "R2": 0,
+        "R3": 0,
+        "R4": 3
+      }
+    },
+    {
+      "file": "daily-novel/03-family-boxes.txt",
+      "format": "novel",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9579026722375344,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 2,
+        "R3": 1,
+        "R4": 0
+      }
+    },
+    {
+      "file": "daily-novel/04-bookshop-rain.txt",
+      "format": "novel",
+      "scenes": 9,
+      "pages": 9,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9575942630319523,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 5,
+        "R2": 2,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "daily-novel/05-laundromat-tuesday.txt",
+      "format": "novel",
+      "scenes": 11,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.8285381267517868,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 4,
+        "R2": 1,
+        "R3": 0,
+        "R4": 2
+      }
+    },
+    {
+      "file": "drama-screenplay/01-golden-hour.txt",
+      "format": "screenplay",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9771242510413837,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 3,
+        "R3": 1,
+        "R4": 0
+      }
+    },
+    {
+      "file": "drama-screenplay/02-summer-noodle-house.txt",
+      "format": "screenplay",
+      "scenes": 10,
+      "pages": 12,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9755124695798281,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 2,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "drama-screenplay/03-third-floor-meeting-room.txt",
+      "format": "screenplay",
+      "scenes": 10,
+      "pages": 10,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9831986789115407,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 8,
+        "R2": 2,
+        "R3": 0,
+        "R4": 0
+      }
+    },
+    {
+      "file": "drama-screenplay/04-witness.txt",
+      "format": "screenplay",
+      "scenes": 10,
+      "pages": 11,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9798128893917663,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 4,
+        "R2": 4,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "drama-screenplay/05-night-study-escape.txt",
+      "format": "screenplay",
+      "scenes": 10,
+      "pages": 11,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9770078490503075,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 9,
+        "R2": 1,
+        "R3": 0,
+        "R4": 0
+      }
+    },
+    {
+      "file": "mixed-formats/diary-01-night-shift.txt",
+      "format": "diary",
+      "scenes": 15,
+      "pages": 14,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.7350391537174586,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 12,
+        "R2": 1,
+        "R3": 0,
+        "R4": 1
+      }
+    },
+    {
+      "file": "mixed-formats/diary-02-classroom.txt",
+      "format": "diary",
+      "scenes": 15,
+      "pages": 12,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.7268511826789367,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 8,
+        "R2": 0,
+        "R3": 1,
+        "R4": 3
+      }
+    },
+    {
+      "file": "mixed-formats/essay-01-laundry-corner.txt",
+      "format": "essay",
+      "scenes": 6,
+      "pages": 6,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.753798162989205,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 2,
+        "R2": 0,
+        "R3": 2,
+        "R4": 1
+      }
+    },
+    {
+      "file": "mixed-formats/essay-02-driving-lesson.txt",
+      "format": "essay",
+      "scenes": 6,
+      "pages": 6,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.7386206093014129,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 0,
+        "R3": 0,
+        "R4": 0
+      }
+    },
+    {
+      "file": "mixed-formats/light-novel-01-crack-in-the-yard.txt",
+      "format": "light-novel",
+      "scenes": 14,
+      "pages": 13,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.935481133786283,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 6,
+        "R2": 0,
+        "R3": 0,
+        "R4": 4
+      }
+    },
+    {
+      "file": "mixed-formats/light-novel-02-ninth-floor.txt",
+      "format": "light-novel",
+      "scenes": 14,
+      "pages": 13,
+      "adoptionRate": 1,
+      "dialogueRetention": 1,
+      "qualityScore": 0.9123398076257347,
+      "modelVersion": "claude-haiku-5-5",
+      "splitRules": {
+        "R1": 7,
+        "R2": 0,
+        "R3": 1,
+        "R4": 3
+      }
+    }
+  ]
+}

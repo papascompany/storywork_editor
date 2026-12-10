@@ -1,0 +1,116 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "구름 위 하늘",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["안장", "고삐", "화살"]
+    },
+    {
+      "index": 1,
+      "location": "구름 위 하늘",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["활", "깃발"]
+    },
+    {
+      "index": 2,
+      "location": "구름 위 하늘",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["활", "화살"]
+    },
+    {
+      "index": 3,
+      "location": "구름 위 하늘",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "fearful",
+      "props": ["안장"]
+    },
+    {
+      "index": 4,
+      "location": "구름 위 하늘",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "angry",
+      "props": ["창", "단검"]
+    },
+    {
+      "index": 5,
+      "location": "구름 위 하늘",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["안장"]
+    },
+    {
+      "index": 6,
+      "location": "구름 위 하늘",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "dark",
+      "emotion": "angry",
+      "props": ["창", "단검", "안장 끈"]
+    },
+    {
+      "index": 7,
+      "location": "구름 위 하늘",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "dark",
+      "emotion": "surprised",
+      "props": ["빈 안장"]
+    },
+    {
+      "index": 8,
+      "location": "구름 위 하늘",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral"
+    },
+    {
+      "index": 9,
+      "location": "산맥 협곡 입구 관문",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["천", "통행증"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "무진"
+    },
+    {
+      "name": "하윤"
+    },
+    {
+      "name": "설란"
+    }
+  ],
+  "confidence": 0.7
+}

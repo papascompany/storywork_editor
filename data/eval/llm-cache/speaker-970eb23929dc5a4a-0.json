@@ -1,0 +1,172 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "유나",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "서준",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "유나",
+      "confidence": 0.75,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "유나",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "서준",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "유나",
+      "confidence": 0.75,
+      "alternatives": ["서준"],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "유나",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "서준",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "유나",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "서준",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "유나",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "서준",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q19",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q20",
+      "speaker": "팀장",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q21",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q22",
+      "speaker": "서준",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q23",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["서준"]
+    },
+    {
+      "id": "Q24",
+      "speaker": "유나",
+      "confidence": 0.85,
+      "alternatives": ["서준"],
+      "addressees": ["서준"]
+    }
+  ]
+}

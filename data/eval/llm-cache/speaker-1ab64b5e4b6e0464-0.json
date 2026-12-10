@@ -1,0 +1,193 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "이레",
+      "confidence": 0.75,
+      "alternatives": ["한별", "무겸"],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "무겸",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "이레",
+      "confidence": 0.6,
+      "alternatives": ["무겸"],
+      "addressees": ["무겸"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "한별",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": []
+    },
+    {
+      "id": "Q5",
+      "speaker": "한별",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["무겸"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "이레",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "이레",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "한별",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "한별",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "이레",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "한별",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "한별",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["병사들"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "이레",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": []
+    },
+    {
+      "id": "Q14",
+      "speaker": "무겸",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["한별", "이레"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "무겸",
+      "confidence": 0.9,
+      "alternatives": ["한별"],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "이레",
+      "confidence": 0.8,
+      "alternatives": ["한별"],
+      "addressees": ["무겸"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "이레",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "무겸",
+      "confidence": 0.85,
+      "alternatives": ["한별"],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q19",
+      "speaker": "한별",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["무겸"]
+    },
+    {
+      "id": "Q20",
+      "speaker": "한별",
+      "confidence": 0.5,
+      "alternatives": ["이레", "무겸"],
+      "addressees": ["무겸", "이레"]
+    },
+    {
+      "id": "Q21",
+      "speaker": "무겸",
+      "confidence": 0.5,
+      "alternatives": ["이레", "한별"],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q22",
+      "speaker": "이레",
+      "confidence": 0.75,
+      "alternatives": ["한별"],
+      "addressees": ["무겸", "한별"]
+    },
+    {
+      "id": "Q23",
+      "speaker": "무겸",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q24",
+      "speaker": "이레",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무겸"]
+    },
+    {
+      "id": "Q25",
+      "speaker": "이레",
+      "confidence": 0.8,
+      "alternatives": ["한별"],
+      "addressees": ["한별"]
+    },
+    {
+      "id": "Q26",
+      "speaker": "한별",
+      "confidence": 0.75,
+      "alternatives": ["이레"],
+      "addressees": ["이레"]
+    },
+    {
+      "id": "Q27",
+      "speaker": "이레",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["한별"]
+    }
+  ]
+}

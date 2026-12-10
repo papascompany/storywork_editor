@@ -1,0 +1,130 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "태오",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": []
+    },
+    {
+      "id": "Q2",
+      "speaker": "하은",
+      "confidence": 0.6,
+      "alternatives": ["지민"],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "하은",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "지민",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "지민",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "지민",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "하은",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["지민"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "하은",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "태오",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "하은",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "하은",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "태오",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "하은",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "하은",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "하은",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "태오",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "하은",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["태오"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "지민",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["하은", "태오"]
+    }
+  ]
+}

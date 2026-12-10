@@ -1,0 +1,53 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "아저씨",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "태식",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "교복 입은 여자애",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "나",
+      "confidence": 0.85,
+      "alternatives": ["교복 입은 여자애"],
+      "addressees": ["교복 입은 여자애"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "점장님",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "나",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["태식"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "교복 입은 애",
+      "confidence": 0.85,
+      "alternatives": ["나"],
+      "addressees": ["나"]
+    }
+  ]
+}

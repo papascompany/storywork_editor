@@ -1,0 +1,133 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "응급실 입구",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["이송 침대", "바이탈 모니터", "수혈 백"],
+      "pageBreak": true
+    },
+    {
+      "index": 1,
+      "location": "응급실 처치실",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "angry",
+      "props": ["모니터", "커튼"]
+    },
+    {
+      "index": 2,
+      "location": "응급실 복도",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["벽"]
+    },
+    {
+      "index": 3,
+      "location": "병원 바깥 흡연 구역",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "somber",
+      "emotion": "sad",
+      "props": ["담배"]
+    },
+    {
+      "index": 4,
+      "location": "간호 스테이션",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["서류 뭉치"]
+    },
+    {
+      "index": 5,
+      "location": "병실",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["차트"]
+    },
+    {
+      "index": 6,
+      "location": "병원 원무과 창구",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "sad",
+      "props": ["계산서"],
+      "pageBreak": true
+    },
+    {
+      "index": 7,
+      "location": "응급실 입구",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "front",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["장갑"]
+    },
+    {
+      "index": 8,
+      "location": "간호 스테이션",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "dark",
+      "emotion": "tense",
+      "props": ["경위서", "형광등"]
+    },
+    {
+      "index": 9,
+      "location": "병원 복도",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral"
+    }
+  ],
+  "characters": [
+    {
+      "name": "서준",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "하윤",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "미소"
+    },
+    {
+      "name": "정우",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "보호자"
+    },
+    {
+      "name": "환자"
+    }
+  ],
+  "confidence": 0.6
+}

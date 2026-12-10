@@ -1,0 +1,200 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "하윤",
+      "confidence": 0.8,
+      "alternatives": ["무진"],
+      "addressees": ["녹풍"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "하윤",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "하윤",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "무진",
+      "confidence": 0.8,
+      "alternatives": ["하윤"],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "하윤",
+      "confidence": 0.75,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "하윤",
+      "confidence": 0.6,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": []
+    },
+    {
+      "id": "Q10",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "하윤",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "설란",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "하윤",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["설란"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "설란",
+      "confidence": 0.6,
+      "alternatives": ["하윤"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "무진",
+      "confidence": 0.8,
+      "alternatives": ["하윤"],
+      "addressees": ["설란"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "하윤",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "설란",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q19",
+      "speaker": "설란",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q20",
+      "speaker": "무진",
+      "confidence": 0.6,
+      "alternatives": ["설란"],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q21",
+      "speaker": "하윤",
+      "confidence": 0.7,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q22",
+      "speaker": "무진",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q23",
+      "speaker": "무진",
+      "confidence": 0.8,
+      "alternatives": ["하윤"],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q24",
+      "speaker": "하윤",
+      "confidence": 0.7,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q25",
+      "speaker": "하윤",
+      "confidence": 0.7,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q26",
+      "speaker": "하윤",
+      "confidence": 0.6,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    },
+    {
+      "id": "Q27",
+      "speaker": "무진",
+      "confidence": 0.6,
+      "alternatives": ["하윤"],
+      "addressees": ["하윤"]
+    },
+    {
+      "id": "Q28",
+      "speaker": "하윤",
+      "confidence": 0.7,
+      "alternatives": ["무진"],
+      "addressees": ["무진"]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "시장 골목 국수집 주방",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["육수 솥", "가방", "미닫이문"]
+    },
+    {
+      "index": 1,
+      "location": "국수집 주방",
+      "timeOfDay": "morning",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "surprised",
+      "props": ["앞치마"]
+    },
+    {
+      "index": 2,
+      "location": "국수집 홀",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "angry",
+      "props": ["그릇"]
+    },
+    {
+      "index": 3,
+      "location": "국수집 홀",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["플라스틱 의자", "부채"]
+    },
+    {
+      "index": 4,
+      "location": "국수집 주방",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["그릇", "설거지통"]
+    },
+    {
+      "index": 5,
+      "location": "병원 접수처",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "neutral",
+      "props": ["접수증"]
+    },
+    {
+      "index": 6,
+      "location": "문 닫은 국수집",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["장부"]
+    },
+    {
+      "index": 7,
+      "location": "국수집 주방",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["반죽"]
+    },
+    {
+      "index": 8,
+      "location": "국수집 홀",
+      "timeOfDay": "morning",
+      "cameraAngle": "wide",
+      "view": "front",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "neutral",
+      "props": ["카운터"]
+    },
+    {
+      "index": 9,
+      "location": "국수집 홀",
+      "timeOfDay": "evening",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["밥상", "국그릇"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "지훈",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "영란",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "세연",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "태식",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}
