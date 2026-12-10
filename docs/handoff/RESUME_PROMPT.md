@@ -35,7 +35,7 @@
    - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-12-09 · PR #1~#61 머지 시점)
+### ✅ 현재 상태 (2026-12-10 · PR #1~#63 머지 시점)
 
 - **prod 장애 2건 수정(PR #38 · #39)** — 대본→콘티·PDF 출판 500(ai-script ESM require) · 랜딩 2MB 원본 폰트(이름 충돌).
   Aside 브라우저로 prod 직접 점검 → 보고 https://claude.ai/artifact/1buttjX7kH3xBza962kzKZ
@@ -52,6 +52,7 @@
 - **사진 후속(PR #57)** — 업로드 용량 한도(무료 100MB) · 고아 사진 정리 cron(30일 유예) · 탈퇴 cron 의 출판 PDF 파기
 - **M9-04 후속(PR #58·#59)** — 몰림 병목은 DB 풀이 아닌 Node CPU · 증분 저장(몰림 처리량 40→166건/초) · 불러온 작품 저장 시 새 작품이 생기던 버그 수정
 - **저장 인증 왕복 3→1회(PR #61)** — `/api/projects/*` 는 라우트가 스스로 인증(미들웨어 생략). 새 라우트 규칙은 핸드오프 §⑲ ★
+- **CONTI-01 후속(PR #62·#63)** — 콘티 카드 샷 라벨(LLM 활성 시 표시) · LLM 장면 메타로 R2~R4 첫 발화, 배치 품질 87.9→90.6%(Haiku 5.5, `pnpm adoption:llm` 캐시 재생 과금 0)
 - ESM 수정 prod 재확인(12-02): 해당 6개 라우트 401(500 아님) · 머지 뒤 `ERR_REQUIRE_ESM` 0건
 
 - **PERF-WEB-05** — 공개 6페이지 Lighthouse perf 전부 99. Pretendard 를 4단 조각(unicode-range)으로 나눠 화면 문구 조각(168KB)만 먼저 받고,
@@ -218,6 +219,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **CONTI-01 후속**(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **SCRIPT-KO-02 후속**(light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리. 대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
