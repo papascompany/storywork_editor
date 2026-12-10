@@ -1,0 +1,130 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "마케팅팀 사무실",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["프린터", "회의 자료"],
+      "pageBreak": true
+    },
+    {
+      "index": 1,
+      "location": "3층 회의실",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["빔 프로젝터", "화면"]
+    },
+    {
+      "index": 2,
+      "location": "사무실 탕비실",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["종이컵", "커피"]
+    },
+    {
+      "index": 3,
+      "location": "사무실",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "neutral",
+      "props": ["서류 뭉치"]
+    },
+    {
+      "index": 4,
+      "location": "불 꺼진 회의실",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": []
+    },
+    {
+      "index": 5,
+      "location": "회사 근처 식당 창가 자리",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["컵라면"]
+    },
+    {
+      "index": 6,
+      "location": "사무실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["수정안 문서"]
+    },
+    {
+      "index": 7,
+      "location": "회의실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["발표 자료"]
+    },
+    {
+      "index": 8,
+      "location": "사무실",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "front",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "happy",
+      "props": ["모니터"]
+    },
+    {
+      "index": 9,
+      "location": "도시 야경 거리",
+      "timeOfDay": "evening",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "happy",
+      "props": []
+    }
+  ],
+  "characters": [
+    {
+      "name": "나영",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "도현",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "강실장",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "유리",
+      "suggestedBodyType": "F"
+    }
+  ],
+  "confidence": 0.7
+}

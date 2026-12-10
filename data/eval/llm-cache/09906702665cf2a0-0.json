@@ -1,0 +1,110 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "무너진 계단 아래 동굴",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["횃불", "붉은 문양 벽화"]
+    },
+    {
+      "index": 1,
+      "location": "동굴 입구 (노인이 지팡이로 바닥을 두드리는 곳)",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["지팡이"]
+    },
+    {
+      "index": 2,
+      "location": "갈라진 바닥 아래 계단과 검은 물가",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["부서진 석상 머리"]
+    },
+    {
+      "index": 3,
+      "location": "계단 물가",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "fearful",
+      "props": ["검", "활", "화살"]
+    },
+    {
+      "index": 4,
+      "location": "계단 물가",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "angry",
+      "props": ["검"]
+    },
+    {
+      "index": 5,
+      "location": "회랑 끝 청동 문 앞",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "surprised",
+      "props": ["청동 문", "손바닥 모양 홈", "마른 손"]
+    },
+    {
+      "index": 6,
+      "location": "넓은 방 (청동 문 너머)",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["청동 문", "검", "마른 손"],
+      "pageBreak": true
+    },
+    {
+      "index": 7,
+      "location": "넓은 방 중앙 검 앞",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["검", "바닥 문양"]
+    },
+    {
+      "index": 8,
+      "location": "넓은 방 천장 아래",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "angry",
+      "props": ["낙석"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "유나",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "석운"
+    },
+    {
+      "name": "도현",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}

@@ -1,0 +1,200 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "하린",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "나",
+      "confidence": 0.5,
+      "alternatives": [],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "하린",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "나",
+      "confidence": 0.6,
+      "alternatives": ["하린"],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "나",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "강도훈",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["학생들"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "하린",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "강도훈",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "하린",
+      "confidence": 0.7,
+      "alternatives": ["나"],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "하린",
+      "confidence": 0.5,
+      "alternatives": ["나"],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "강도훈",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["학생들"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "하린",
+      "confidence": 0.5,
+      "alternatives": ["나"],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "강도훈",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "하린",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "강도훈",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["하린", "나"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "나",
+      "confidence": 0.5,
+      "alternatives": ["하린"],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "강도훈",
+      "confidence": 0.5,
+      "alternatives": ["하린"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "하린",
+      "confidence": 0.5,
+      "alternatives": ["강도훈"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q19",
+      "speaker": "하린",
+      "confidence": 0.6,
+      "alternatives": ["강도훈"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q20",
+      "speaker": "강도훈",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q21",
+      "speaker": "강도훈",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q22",
+      "speaker": "나",
+      "confidence": 0.9,
+      "alternatives": [],
+      "addressees": ["강도훈"]
+    },
+    {
+      "id": "Q23",
+      "speaker": "강도훈",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q24",
+      "speaker": "하린",
+      "confidence": 0.6,
+      "alternatives": ["나"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q25",
+      "speaker": "나",
+      "confidence": 0.7,
+      "alternatives": ["하린"],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q26",
+      "speaker": "하린",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q27",
+      "speaker": "나",
+      "confidence": 0.7,
+      "alternatives": ["하린"],
+      "addressees": ["하린"]
+    },
+    {
+      "id": "Q28",
+      "speaker": "하린",
+      "confidence": 0.7,
+      "alternatives": ["나"],
+      "addressees": ["나"]
+    }
+  ]
+}

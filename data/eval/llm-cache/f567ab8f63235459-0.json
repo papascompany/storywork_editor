@@ -1,0 +1,109 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "탑 정문 / 계단 아래",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["검", "지팡이"]
+    },
+    {
+      "index": 1,
+      "location": "탑 계단 난간 부근",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["난간"]
+    },
+    {
+      "index": 2,
+      "location": "좁고 어두운 계단",
+      "cameraAngle": "medium",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "fearful",
+      "props": ["지팡이", "창 함정"]
+    },
+    {
+      "index": 3,
+      "location": "탑 칠 층 문 앞",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "angry",
+      "props": ["검", "탑의 열쇠"]
+    },
+    {
+      "index": 4,
+      "location": "탑 복도",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["검", "단검"]
+    },
+    {
+      "index": 5,
+      "location": "탑 복도",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "angry",
+      "props": ["검", "얼음 창"]
+    },
+    {
+      "index": 6,
+      "location": "탑 위층 제단",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["제단", "받침대"]
+    },
+    {
+      "index": 7,
+      "location": "탑 계단 꼭대기 문 앞",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["문", "지팡이"]
+    },
+    {
+      "index": 8,
+      "location": "탑 문 안팎",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "fearful",
+      "props": ["문", "지팡이", "열쇠"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "리안",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "세라",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "카일",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}

@@ -1,0 +1,80 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "골목 끝 세탁소 앞",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["세탁소 간판", "유리문", "다리미"],
+      "pageBreak": false
+    },
+    {
+      "index": 1,
+      "location": "세탁소 내부",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["면접용 셔츠", "커피"],
+      "pageBreak": false
+    },
+    {
+      "index": 2,
+      "location": "세탁소 내부",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["다리미"],
+      "pageBreak": false
+    },
+    {
+      "index": 3,
+      "location": "세탁소 내부",
+      "timeOfDay": "noon",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["선풍기", "극장표", "코트"],
+      "pageBreak": true
+    },
+    {
+      "index": 4,
+      "location": "무인 세탁방 내부",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["세탁기 여섯 대", "동전", "안내문"],
+      "pageBreak": true
+    },
+    {
+      "index": 5,
+      "location": "골목길",
+      "timeOfDay": "evening",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["세탁소"],
+      "pageBreak": false
+    }
+  ],
+  "characters": [
+    {
+      "name": "노인",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}

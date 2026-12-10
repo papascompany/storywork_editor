@@ -1,0 +1,116 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "책방 내부",
+      "timeOfDay": "evening",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["접이의자", "우산"]
+    },
+    {
+      "index": 1,
+      "location": "책방 내부 (독서모임)",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["노트"]
+    },
+    {
+      "index": 2,
+      "location": "책방 앞 거리 (비)",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["우산"]
+    },
+    {
+      "index": 3,
+      "location": "버스 정류장",
+      "timeOfDay": "evening",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["우산"]
+    },
+    {
+      "index": 4,
+      "location": "버스 정류장",
+      "timeOfDay": "evening",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "neutral",
+      "props": ["우산", "버스"]
+    },
+    {
+      "index": 5,
+      "location": "소연의 집",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["휴대폰"]
+    },
+    {
+      "index": 6,
+      "location": "책방 계산대",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "tense",
+      "props": ["휴대폰", "달력"]
+    },
+    {
+      "index": 7,
+      "location": "책방 내부",
+      "timeOfDay": "evening",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["접이의자"],
+      "pageBreak": true
+    },
+    {
+      "index": 8,
+      "location": "책방 입구",
+      "timeOfDay": "noon",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "happy",
+      "props": ["노란 종이봉투", "접이우산"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "재혁"
+    },
+    {
+      "name": "소연"
+    },
+    {
+      "name": "은채"
+    }
+  ],
+  "confidence": 0.7
+}

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "준서",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "지우",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "지우",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["준서"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "지우",
+      "confidence": 0.8,
+      "alternatives": ["나"],
+      "addressees": ["준서"]
+    }
+  ]
+}

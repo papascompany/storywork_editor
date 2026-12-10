@@ -1,0 +1,148 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "탑 9층 젖은 계단",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["검", "빵", "지도"]
+    },
+    {
+      "index": 1,
+      "location": "탑 9층 계단 아래 통로",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["지도"]
+    },
+    {
+      "index": 2,
+      "location": "좁고 낮은 통로",
+      "cameraAngle": "medium",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "fearful",
+      "props": ["등불"]
+    },
+    {
+      "index": 3,
+      "location": "좁고 낮은 통로",
+      "cameraAngle": "closeup",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "fearful",
+      "props": ["검", "등불"]
+    },
+    {
+      "index": 4,
+      "location": "통로 끝 커다란 홀",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "fearful"
+    },
+    {
+      "index": 5,
+      "location": "커다란 홀 (갑옷 도열)",
+      "cameraAngle": "wide",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "surprised",
+      "props": ["갑옷"]
+    },
+    {
+      "index": 6,
+      "location": "커다란 홀 중앙 문 앞",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "fearful",
+      "props": ["검", "갑옷", "문"]
+    },
+    {
+      "index": 7,
+      "location": "커다란 홀 문 앞",
+      "cameraAngle": "medium",
+      "view": "front",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["빛의 사슬", "문"]
+    },
+    {
+      "index": 8,
+      "location": "좁고 조용한 방",
+      "cameraAngle": "medium",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["낡은 책상", "편지"]
+    },
+    {
+      "index": 9,
+      "location": "좁고 조용한 방",
+      "cameraAngle": "closeup",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["편지"]
+    },
+    {
+      "index": 10,
+      "location": "좁고 조용한 방",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["편지"]
+    },
+    {
+      "index": 11,
+      "location": "좁고 조용한 방",
+      "cameraAngle": "closeup",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["편지"]
+    },
+    {
+      "index": 12,
+      "location": "계단 (아래로 이어짐)",
+      "cameraAngle": "bird-eye",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "neutral"
+    },
+    {
+      "index": 13,
+      "location": "탑 9층 계단 입구",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense"
+    }
+  ],
+  "characters": [
+    {
+      "name": "세리",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "카일",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.6
+}

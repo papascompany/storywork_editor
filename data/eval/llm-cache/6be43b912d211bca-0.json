@@ -1,0 +1,168 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "교실",
+      "timeOfDay": "morning",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["신발주머니", "버스"]
+    },
+    {
+      "index": 1,
+      "location": "분실물함 앞",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["분실물함", "실내화"]
+    },
+    {
+      "index": 2,
+      "location": "미술실 또는 교실",
+      "cameraAngle": "wide",
+      "pacing": "fast",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["물감", "걸레", "카펫"]
+    },
+    {
+      "index": 3,
+      "location": "교실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["걸레"]
+    },
+    {
+      "index": 4,
+      "location": "교실",
+      "timeOfDay": "evening",
+      "cameraAngle": "closeup",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["알림장", "책상"]
+    },
+    {
+      "index": 5,
+      "location": "교무실",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["우유", "알림장"]
+    },
+    {
+      "index": 6,
+      "location": "교실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["사탕"]
+    },
+    {
+      "index": 7,
+      "location": "교실",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "romantic",
+      "emotion": "sad",
+      "props": ["종이비행기", "출석부"]
+    },
+    {
+      "index": 8,
+      "location": "교실 및 복도",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["받아쓰기 시험지", "책상 서랍"]
+    },
+    {
+      "index": 9,
+      "location": "복도",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "neutral"
+    },
+    {
+      "index": 10,
+      "location": "운동장",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["줄넘기"]
+    },
+    {
+      "index": 11,
+      "location": "운동장",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["줄넘기"]
+    },
+    {
+      "index": 12,
+      "location": "운동장",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["줄넘기"]
+    },
+    {
+      "index": 13,
+      "location": "운동장 결승선",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["카메라"]
+    },
+    {
+      "index": 14,
+      "location": "교실",
+      "cameraAngle": "medium",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["칠판"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "지우",
+      "suggestedBodyType": "child"
+    },
+    {
+      "name": "준서",
+      "suggestedBodyType": "child"
+    }
+  ],
+  "confidence": 0.6
+}

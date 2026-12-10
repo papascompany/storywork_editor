@@ -1,0 +1,116 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["도현"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "석운",
+      "confidence": 0.7,
+      "alternatives": ["도현"],
+      "addressees": ["도현"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "석운",
+      "confidence": 0.75,
+      "alternatives": ["도현"],
+      "addressees": ["도현"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": ["도현"],
+      "addressees": ["석운"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "유나",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["도현"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "석운",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "도현",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "도현",
+      "confidence": 0.9,
+      "alternatives": ["유나"],
+      "addressees": []
+    },
+    {
+      "id": "Q9",
+      "speaker": "유나",
+      "confidence": 0.9,
+      "alternatives": ["도현"],
+      "addressees": ["석운"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": ["석운"],
+      "addressees": ["석운"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "석운",
+      "confidence": 0.9,
+      "alternatives": ["도현"],
+      "addressees": ["석운"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "석운",
+      "confidence": 0.55,
+      "alternatives": ["도현"],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "유나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["도현"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "석운",
+      "confidence": 0.85,
+      "alternatives": ["도현"],
+      "addressees": ["유나"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "석운",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": []
+    },
+    {
+      "id": "Q16",
+      "speaker": "도현",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["석운"]
+    }
+  ]
+}

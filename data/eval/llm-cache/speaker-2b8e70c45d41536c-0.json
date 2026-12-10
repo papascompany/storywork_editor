@@ -1,0 +1,207 @@
+{
+  "quotes": [
+    {
+      "id": "Q1",
+      "speaker": "세리",
+      "confidence": 0.85,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q2",
+      "speaker": "나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q3",
+      "speaker": "세리",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q4",
+      "speaker": "카일",
+      "confidence": 0.75,
+      "alternatives": ["세리"],
+      "addressees": ["세리", "나"]
+    },
+    {
+      "id": "Q5",
+      "speaker": "나",
+      "confidence": 0.6,
+      "alternatives": ["세리"],
+      "addressees": ["카일"]
+    },
+    {
+      "id": "Q6",
+      "speaker": "세리",
+      "confidence": 0.6,
+      "alternatives": ["카일"],
+      "addressees": ["카일"]
+    },
+    {
+      "id": "Q7",
+      "speaker": "세리",
+      "confidence": 0.5,
+      "alternatives": ["카일"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q8",
+      "speaker": "나",
+      "confidence": 0.55,
+      "alternatives": ["카일"],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q9",
+      "speaker": "세리",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q10",
+      "speaker": "세리",
+      "confidence": 0.5,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q11",
+      "speaker": "세리",
+      "confidence": 0.7,
+      "alternatives": ["카일"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q12",
+      "speaker": "세리",
+      "confidence": 0.5,
+      "alternatives": ["카일"],
+      "addressees": ["나", "카일"]
+    },
+    {
+      "id": "Q13",
+      "speaker": "나",
+      "confidence": 0.5,
+      "alternatives": ["카일"],
+      "addressees": ["세리", "카일"]
+    },
+    {
+      "id": "Q14",
+      "speaker": "카일",
+      "confidence": 0.85,
+      "alternatives": ["세리"],
+      "addressees": ["세리", "나"]
+    },
+    {
+      "id": "Q15",
+      "speaker": "세리",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["카일"]
+    },
+    {
+      "id": "Q16",
+      "speaker": "세리",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["카일"]
+    },
+    {
+      "id": "Q17",
+      "speaker": "카일",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나", "세리"]
+    },
+    {
+      "id": "Q18",
+      "speaker": "세리",
+      "confidence": 0.6,
+      "alternatives": ["나"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q19",
+      "speaker": "나",
+      "confidence": 0.5,
+      "alternatives": ["세리"],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q20",
+      "speaker": "카일",
+      "confidence": 0.75,
+      "alternatives": ["세리"],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q21",
+      "speaker": "세리",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q22",
+      "speaker": "나",
+      "confidence": 0.8,
+      "alternatives": [],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q23",
+      "speaker": "세리",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q24",
+      "speaker": "나",
+      "confidence": 0.7,
+      "alternatives": [],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q25",
+      "speaker": "세리",
+      "confidence": 0.55,
+      "alternatives": ["카일"],
+      "addressees": ["나", "카일"]
+    },
+    {
+      "id": "Q26",
+      "speaker": "카일",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q27",
+      "speaker": "카일",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["세리"]
+    },
+    {
+      "id": "Q28",
+      "speaker": "세리",
+      "confidence": 0.95,
+      "alternatives": [],
+      "addressees": ["나"]
+    },
+    {
+      "id": "Q29",
+      "speaker": "나",
+      "confidence": 0.8,
+      "alternatives": ["카일"],
+      "addressees": ["세리"]
+    }
+  ]
+}

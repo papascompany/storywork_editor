@@ -203,6 +203,12 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - 약어는 출판 PDF 콘티 시트 `cameraAngleToShotLabel` 과 같다 — 클라이언트는 ai-layout 을 가져오지 않고 `SHOT_LABELS` 로 복제, 일치는 테스트가 확인
 - ⚠️ 룰 분석은 `cameraAngle` 을 채우지 않아 **prod 는 `STORYWORK_LLM=1` 전까지 라벨이 안 보인다**(값 없으면 숨김). 확인은 Storybook `Shot labels` 스토리
 
+### ㉑ LLM 장면 메타의 분할 규칙·배치 품질 영향 — CONTI-01 후속 (12-10)
+- 대표 승인으로 Haiku 5.5 실호출 **$0.0278**. 룰 분석은 217장면 그룹이 전부 R1 → LLM 메타면 183그룹 중 R2 24 · R3 8 · R4 28 발화
+- 배치 품질 종합 87.9 → 90.6%(장면 메타만 90.1%), 구도 균형 62.8 → 73.2%, 얼굴 가림 회피 100 → 99.2%(작은 회귀), 쪽수 223 → 213, 채택률 100% 유지
+- `pnpm adoption:measure -- --llm`(+ `--model`) 추가, `pnpm adoption:llm` = Haiku 5.5 재생. 응답 캐시 `data/eval/llm-cache` 커밋 → **재측정 과금 0**·결과 동일 확인
+- 리포트 [docs/audit/2026-12-10_conti-01-llm-split-measure.md](../audit/2026-12-10_conti-01-llm-split-measure.md) · `data/eval/adoption-llm-haiku.json`
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -223,7 +229,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
 - ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
-- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정(LLM 메타로 `adoption:measure` — 커밋된 LLM 캐시는 프롬프트 v1 이라 재호출 필요, 21편 Sonnet 4.6 ≈ $0.43 · Haiku 5.5 ≈ $0.04, **대표 승인 대기**) · ~~ContiBoard 샷 라벨 UI~~ (§⑳)
+- ✅ ~~CONTI-01 후속~~: ~~R2~R4 측정~~ (§㉑) · ~~ContiBoard 샷 라벨 UI~~ (§⑳) — 남은 것: 모델 교체 결정(Haiku 5.5 / Sonnet)
 - ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - ✅ ~~감정 분류 결함~~ (PR #42) — 룰은 중립 76% 로 보수적, LLM 활성 시 보강
 - ✅ ~~비로그인 import 로그인 안내~~ (PR #44)

@@ -1,0 +1,124 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "고3 교실",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["형광등", "시계"]
+    },
+    {
+      "index": 1,
+      "location": "학교 뒷담",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "side",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["담장"]
+    },
+    {
+      "index": 2,
+      "location": "편의점 파라솔",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["파라솔", "삼각김밥", "성적표"]
+    },
+    {
+      "index": 3,
+      "location": "거리",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["가로등"]
+    },
+    {
+      "index": 4,
+      "location": "학교 복도",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense"
+    },
+    {
+      "index": 5,
+      "location": "교무실",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["식은 커피", "의자"]
+    },
+    {
+      "index": 6,
+      "location": "교무실 복도",
+      "cameraAngle": "medium",
+      "view": "side",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["서류"]
+    },
+    {
+      "index": 7,
+      "location": "미술실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "neutral",
+      "props": ["이젤", "열쇠"]
+    },
+    {
+      "index": 8,
+      "location": "교실",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["창문"]
+    },
+    {
+      "index": 9,
+      "location": "미술실",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "romantic",
+      "emotion": "neutral",
+      "props": ["캔버스"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "준호",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "다인"
+    },
+    {
+      "name": "최쌤",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "교감",
+      "suggestedBodyType": "M"
+    }
+  ],
+  "confidence": 0.7
+}

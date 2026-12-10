@@ -1,0 +1,137 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "골목 끝 빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "neutral",
+      "props": ["세탁기", "형광등"]
+    },
+    {
+      "index": 1,
+      "location": "빨래방 4번 세탁기 앞",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "calm",
+      "emotion": "tense",
+      "props": ["세탁기", "동전", "오백 원짜리 동전"]
+    },
+    {
+      "index": 2,
+      "location": "빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["귤"]
+    },
+    {
+      "index": 3,
+      "location": "편의점 창가",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "comic",
+      "emotion": "happy",
+      "props": ["전화", "컵라면", "겉옷"]
+    },
+    {
+      "index": 4,
+      "location": "편의점 창가",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["컵라면", "컵라면 뚜껑"]
+    },
+    {
+      "index": 5,
+      "location": "빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "side",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["4번 세탁기"]
+    },
+    {
+      "index": 6,
+      "location": "빨래방",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral"
+    },
+    {
+      "index": 7,
+      "location": "자취방",
+      "timeOfDay": "night",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": ["노트북 화면", "커서"]
+    },
+    {
+      "index": 8,
+      "location": "빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "surprised",
+      "props": ["지팡이", "컵라면 사진", "문"]
+    },
+    {
+      "index": 9,
+      "location": "빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "hopeful",
+      "emotion": "happy",
+      "props": ["오백 원짜리 동전 세 개", "4번 세탁기"]
+    },
+    {
+      "index": 10,
+      "location": "빨래방",
+      "timeOfDay": "night",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "calm",
+      "emotion": "neutral",
+      "props": ["형광등", "세탁기"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "준호",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "할머니",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "주인"
+    }
+  ],
+  "confidence": 0.7
+}

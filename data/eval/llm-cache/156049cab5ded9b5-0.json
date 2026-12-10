@@ -1,0 +1,112 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "location": "마당(비 오는 대문 앞)",
+      "timeOfDay": "noon",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "tense",
+      "emotion": "tense",
+      "props": ["삿갓", "검"]
+    },
+    {
+      "index": 1,
+      "location": "마당",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "sad",
+      "props": ["검"]
+    },
+    {
+      "index": 2,
+      "location": "마당",
+      "cameraAngle": "wide",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["검"]
+    },
+    {
+      "index": 3,
+      "location": "마당",
+      "cameraAngle": "medium",
+      "view": "three-quarter",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["검"]
+    },
+    {
+      "index": 4,
+      "location": "마당 담장 위",
+      "cameraAngle": "low-angle",
+      "view": "front",
+      "pacing": "normal",
+      "mood": "tense",
+      "emotion": "neutral",
+      "props": ["검은 우비"]
+    },
+    {
+      "index": 5,
+      "location": "마당",
+      "cameraAngle": "closeup",
+      "view": "three-quarter",
+      "pacing": "normal",
+      "mood": "dark",
+      "emotion": "angry",
+      "props": ["검"]
+    },
+    {
+      "index": 6,
+      "location": "마당",
+      "cameraAngle": "closeup",
+      "pacing": "fast",
+      "mood": "action",
+      "emotion": "tense",
+      "props": ["검"]
+    },
+    {
+      "index": 7,
+      "location": "마당(진창)",
+      "cameraAngle": "closeup",
+      "view": "front",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "sad",
+      "props": []
+    },
+    {
+      "index": 8,
+      "location": "마당 밖 길",
+      "timeOfDay": "evening",
+      "cameraAngle": "wide",
+      "view": "back",
+      "pacing": "slow",
+      "mood": "sad",
+      "emotion": "neutral",
+      "props": ["삿갓", "검"]
+    }
+  ],
+  "characters": [
+    {
+      "name": "강우",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "태산",
+      "suggestedBodyType": "M"
+    },
+    {
+      "name": "서린",
+      "suggestedBodyType": "F"
+    },
+    {
+      "name": "사내"
+    }
+  ],
+  "confidence": 0.7
+}

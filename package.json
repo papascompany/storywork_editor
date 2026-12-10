@@ -54,6 +54,7 @@
     "adoption:measure": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts",
     "adoption:baseline": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --json data/eval/adoption-baseline.json",
     "adoption:report": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --json data/eval/adoption-latest.json",
+    "adoption:llm": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --llm --model claude-haiku-5-5 --json data/eval/adoption-llm-haiku.json",
     "adoption:webtoon": "tsx --tsconfig tsconfig.scripts.json scripts/measure-adoption.ts --format webtoon --json data/eval/adoption-webtoon-baseline.json",
     "llm:cost": "tsx --tsconfig tsconfig.scripts.json scripts/measure-llm-cost.ts",
     "speaker:eval": "tsx --tsconfig tsconfig.scripts.json scripts/measure-speaker.ts"
