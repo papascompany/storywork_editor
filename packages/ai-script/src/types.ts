@@ -68,9 +68,9 @@ export interface AnalyzedLine {
   kind?: LineKind
   /**
    * 화자 귀속 근거 (SCRIPT-KO-02) — 대사 라인에 화자가 있을 때.
-   * 1층 룰: explicit / anaphoric / action / alternation, 3층 Claude 폴백이 정하면 'llm'
+   * 1층 룰: explicit / anaphoric / action / alternation / continuation, 3층 Claude 폴백이 정하면 'llm'
    */
-  speakerSource?: 'explicit' | 'anaphoric' | 'action' | 'alternation' | 'llm'
+  speakerSource?: 'explicit' | 'anaphoric' | 'action' | 'alternation' | 'continuation' | 'llm'
   /** 화자 신뢰도 0~1 (SCRIPT-KO-02) */
   speakerConfidence?: number
   /** 화자 대안 후보 — 3층 LLM 이 낸 다음 후보들 (confidence+alternatives 계약) */

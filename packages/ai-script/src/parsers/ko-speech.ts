@@ -38,7 +38,7 @@ const SPEECH_VERB_PATTERNS: readonly string[] = [
   `답${HA}`,
   `반문${HA}`,
   `되물(?:었|으며|으면서)`,
-  `물(?:었다|었고|었지만|으며|으면서|어보)`,
+  `(?<!깨)물(?:었다|었고|었지만|으며|으면서|어보)`, // '입술을 깨물었다' 제외
   `묻(?:는다|자|기도|곤)`,
   `설명${HA}`,
   `지적${HA}`,
@@ -335,8 +335,15 @@ export function recordMentions(text: string, registry: CharacterRegistry): void 
  *  - anaphoric   대명사 + 발화동사 ("그녀가 물었다") → 최근 언급 인물
  *  - action      같은 단락 서술의 최근접 인물(행동 귀속) — 암시적
  *  - alternation 인용 전용 단락의 A-B 교대 보정 — 암시적
+ *  - continuation 직전 인용의 발화 문장 뒤에 행동 주체 없이 이어진 인용 → 같은 화자가 이어 말함
+ *                ("가" 세라가 대답했다. "나"). 빠른 주고받기에서는 틀릴 수 있어 3층이 다시 본다
  */
-export type SpeakerAttribution = 'explicit' | 'anaphoric' | 'action' | 'alternation'
+export type SpeakerAttribution =
+  | 'explicit'
+  | 'anaphoric'
+  | 'action'
+  | 'alternation'
+  | 'continuation'
 
 /** 귀속 근거별 신뢰도 — 3층(LLM 폴백)이 다시 볼 대상을 고르는 기준 */
 export const ATTRIBUTION_CONFIDENCE: Readonly<Record<SpeakerAttribution, number>> = {
@@ -344,21 +351,64 @@ export const ATTRIBUTION_CONFIDENCE: Readonly<Record<SpeakerAttribution, number>
   anaphoric: 0.7,
   action: 0.6,
   alternation: 0.5,
+  continuation: 0.6,
 }
 
-/** 창(window) 텍스트에서 이름+발화동사 귀속 시도 */
+/** 발화동사 바로 뒤가 부정형("대답하지 않았다", "말하지 못했다")이면 발화가 아니다 */
+const NEGATED_AFTER_VERB_RE = /^지\s*(?:않|못|말)/
+
+/** 매치 위치부터 그 문장의 끝(종결부호·줄바꿈 뒤) 인덱스 */
+function sentenceEndFrom(text: string, from: number): number {
+  const rest = text.slice(from)
+  const m = /[.!?…\n]/.exec(rest)
+  return m ? from + m.index + 1 : text.length
+}
+
+/** 창에서 부정형이 아닌 첫 매치 */
+function firstAffirmedMatch(window: string, re: RegExp): RegExpExecArray | undefined {
+  const g = new RegExp(re.source, 'g')
+  let m: RegExpExecArray | null
+  while ((m = g.exec(window)) !== null) {
+    const end = m.index + m[0].length
+    if (!NEGATED_AFTER_VERB_RE.test(window.slice(end))) return m
+    if (m[0].length === 0) g.lastIndex++
+  }
+  return undefined
+}
+
+/**
+ * 창(window) 텍스트에서 이름+발화동사 귀속 시도.
+ * end 는 근거가 된 문장의 끝(창 기준 인덱스) — 같은 문장을 다음 인용이 다시 쓰지 않게 한다.
+ */
 function findSpeakerInWindow(
   window: string,
   registry: CharacterRegistry,
-): { speaker: string; attribution: SpeakerAttribution } | undefined {
-  const m = NAME_SPEECH_RE.exec(window)
-  if (m && isLikelyName(m[1] ?? '')) {
-    return { speaker: registry.confirmPerson(m[1] ?? ''), attribution: 'explicit' }
+): { speaker: string; attribution: SpeakerAttribution; end: number } | undefined {
+  const g = new RegExp(NAME_SPEECH_RE.source, 'g')
+  let m: RegExpExecArray | null
+  while ((m = g.exec(window)) !== null) {
+    const end = m.index + m[0].length
+    if (isLikelyName(m[1] ?? '') && !NEGATED_AFTER_VERB_RE.test(window.slice(end))) {
+      return {
+        speaker: registry.confirmPerson(m[1] ?? ''),
+        attribution: 'explicit',
+        end: sentenceEndFrom(window, end),
+      }
+    }
+    // 이름 후보가 아니면 다음 위치부터 다시 (겹치는 매치 허용)
+    g.lastIndex = m.index + 1
   }
   // 대명사 + 발화동사 → 최근 언급 인물
-  if (PRONOUN_SPEECH_RE.test(window)) {
+  const p = firstAffirmedMatch(window, PRONOUN_SPEECH_RE)
+  if (p) {
     const recent = registry.mostRecent()
-    if (recent) return { speaker: recent, attribution: 'anaphoric' }
+    if (recent) {
+      return {
+        speaker: recent,
+        attribution: 'anaphoric',
+        end: sentenceEndFrom(window, p.index + p[0].length),
+      }
+    }
   }
   return undefined
 }
@@ -414,12 +464,17 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
 
   const quoteOnly = isQuoteOnlyParagraph(para, quotes)
   const attributed: AttributedQuote[] = []
+  // 직전 인용이 후행 발화동사로 이미 쓴 문장의 끝 — 다음 인용의 선행 창은 그 뒤부터 본다.
+  // ("가" 리안이 외쳤다. 세라가 손을 들었다. "나" → "나"는 리안이 아니라 세라)
+  let consumedUntil = 0
+  // 직전 인용이 후행 발화동사로 정해졌을 때 그 화자 — 이어 말하기(continuation) 판정용
+  let prevPostSpeaker: string | undefined
 
   for (let i = 0; i < quotes.length; i++) {
     const q = quotes[i]
     if (!q) continue
-    const preStart = i === 0 ? 0 : (quotes[i - 1]?.end ?? 0)
-    const preWindow = para.slice(preStart, q.start)
+    const preStart = Math.max(i === 0 ? 0 : (quotes[i - 1]?.end ?? 0), consumedUntil)
+    const preWindow = para.slice(Math.min(preStart, q.start), q.start)
     const postEnd = i + 1 < quotes.length ? (quotes[i + 1]?.start ?? para.length) : para.length
     const postWindow = para.slice(q.end, postEnd)
 
@@ -427,8 +482,9 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
     recordMentions(preWindow, registry)
 
     // 1) 후행 발화동사  2) 선행 발화동사
-    const found =
-      findSpeakerInWindow(postWindow, registry) ?? findSpeakerInWindow(preWindow, registry)
+    const postFound = findSpeakerInWindow(postWindow, registry)
+    if (postFound) consumedUntil = q.end + postFound.end
+    const found = postFound ?? findSpeakerInWindow(preWindow, registry)
     let speaker = found?.speaker
     let attribution: SpeakerAttribution | undefined = found?.attribution
 
@@ -437,6 +493,14 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
       speaker = findNearestMention(preWindow, registry)
       if (speaker) attribution = 'action'
     }
+
+    // 3.5) 직전 인용이 후행 발화동사로 정해졌고, 그 뒤 서술에 행동 주체가 없으면 같은 화자가 이어 말함
+    //      ("가" 세라가 대답했다. [불길이 번졌다.] "나")
+    if (!speaker && prevPostSpeaker !== undefined) {
+      speaker = prevPostSpeaker
+      attribution = 'continuation'
+    }
+    prevPostSpeaker = postFound?.speaker
 
     // 4) 인용 전용 단락 + 직전 단락 화자 없음 → 직전 서사의 최근접 인물은
     //    이미 3)에서 소진 — 교대 보정 시도

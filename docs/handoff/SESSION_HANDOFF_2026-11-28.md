@@ -209,6 +209,19 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - `pnpm adoption:measure -- --llm`(+ `--model`) 추가, `pnpm adoption:llm` = Haiku 5.5 재생. 응답 캐시 `data/eval/llm-cache` 커밋 → **재측정 과금 0**·결과 동일 확인
 - 리포트 [docs/audit/2026-12-10_conti-01-llm-split-measure.md](../audit/2026-12-10_conti-01-llm-split-measure.md) · `data/eval/adoption-llm-haiku.json`
 
+### ㉒ 화자 1층 explicit 오귀속 12건 → 1건 — SCRIPT-KO-02 후속 (12-10)
+- **원인 ① 발화 문장 재사용**: 한 단락에서 `"가" 리안이 외쳤다. 세라가 손을 들었다. "나"` 의 "리안이 외쳤다"를 "가"의 화자로 쓴 뒤
+  "나"의 선행 창에서 다시 읽어 "나"도 리안(explicit 0.95)으로 확정 → 3층이 다시 보지 않음. **② 부정형** "대답하지 않았다" ·
+  **③ "깨물었다"** 의 '물었다'를 발화동사로 읽음
+- **수정** `ai-script/src/parsers/ko-speech.ts`: 앞 인용이 후행 발화동사로 쓴 문장은 다음 인용의 선행 창에서 제외 →
+  그 뒤 행동 주체(action) · 없으면 새 근거 **`continuation`(같은 화자가 이어 말함, 신뢰도 0.6 → 3층 재검토 대상)** ·
+  발화동사 뒤 `지 않/못/말` 제외 · `(?<!깨)물었다`
+- **채점(1층 룰, 과금 0)**: 화자 정확도 61.4 → **62.5%** · 정밀도 90.4 → **93.0%** · explicit 근거 정확도 89.8 → **98.9%**
+  (오답 12 → 1). 확신(≥0.65)인데 틀린 대사 13 → 2 — 나머지는 continuation(14/20 정답)으로 내려가 3층이 다시 본다.
+  배치 품질(룰) 87.9 → 88.1%(구도 62.8 → 63.3). 기준선 `data/eval/speaker-baseline.json` 갱신
+- 남은 explicit 오답 1건(light-novel-01 q017): 단락 첫 문장 "하린이 소리쳤다."가 앞 단락 인용의 태그인데 뒤 인용에 붙음 —
+  앞/뒤 어느 인용의 태그인지 문장만으로는 모호해 그대로 둠. 3층 포함 재채점(`--live`, 과금)은 하지 않음
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -228,7 +241,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 ## 3. 다음 코드 큐
 
 - ✅ ~~CONTI-01~~ (PR #29) · ~~AI-ACT-03~~ (PR #31·#32)
-- ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리
+- ✅ ~~SCRIPT-KO-02~~ (PR #34·#35) — 후속: ~~1층 explicit 오귀속 12건~~ (§㉒) · light-novel 다자 대화 · 청자 → 말풍선 꼬리
 - ✅ ~~CONTI-01 후속~~: ~~R2~R4 측정~~ (§㉑) · ~~ContiBoard 샷 라벨 UI~~ (§⑳) — 모델은 Haiku 5.5 로 확정(12-10), prod env 등록은 `STORYWORK_LLM` 활성화와 함께
 - ✅ ~~PERF-WEB-05~~ — 후속: prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - ✅ ~~감정 분류 결함~~ (PR #42) — 룰은 중립 76% 로 보수적, LLM 활성 시 보강
