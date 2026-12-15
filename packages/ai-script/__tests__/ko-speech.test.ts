@@ -16,7 +16,9 @@ import {
   attributeParagraph,
   CharacterRegistry,
   createAttributionContext,
+  detectNarrator,
   extractDialogueQuotes,
+  leadingSpeechTag,
   SPEECH_VERB_RE,
 } from '../src/parsers/ko-speech.js'
 import { parseNovel } from '../src/parsers/parse-novel.js'
@@ -338,5 +340,82 @@ describe('발화동사 오탐 제외', () => {
   it("'입술을 깨물었다'는 '물었다'가 아니다", () => {
     expect(SPEECH_VERB_RE.test('입술을 깨물었다')).toBe(false)
     expect(SPEECH_VERB_RE.test('조용히 물었다')).toBe(true)
+  })
+})
+
+// ─────────────────────────────────────────────
+// 7. 다자 대화 (SCRIPT-KO-02 후속 — 라이트노벨) — 1인칭 서술자 · 주고받기 교대
+// ─────────────────────────────────────────────
+
+describe('detectNarrator — 1인칭 서술자', () => {
+  it('호격으로만 불리고 서술 주어로 안 나오는 이름이 서술자', () => {
+    const text = [
+      '"서준아, 진짜 안 갈 거야?"',
+      '하린이 물었다. 나는 창밖을 봤다. 나는 대답하지 않았다.',
+      '"괜찮아?" 나는 고개를 끄덕였다.',
+    ].join('\n\n')
+    expect(detectNarrator(text)).toBe('서준')
+  })
+
+  it('이름을 못 정하면 나 · 3인칭이면 undefined', () => {
+    expect(detectNarrator('나는 걸었다. 나는 멈췄다. 내가 웃었다. "안녕."')).toBe('나')
+    expect(detectNarrator('민수가 걸었다. "안녕." 민수가 말했다.')).toBeUndefined()
+  })
+
+  it("'우리말이야'의 '리말이'는 호격이 아니다", () => {
+    const text = '나는 걸었다. 나는 봤다. 나는 읽었다. "글씨가 우리말이야." "도현아."'
+    expect(detectNarrator(text)).toBe('도현')
+  })
+})
+
+describe('attributeParagraph — 1인칭 · 주고받기', () => {
+  it('"나는 소리쳤다" → 서술자', () => {
+    const ctx = createAttributionContext()
+    ctx.narrator = '서준'
+    const [q] = attributeParagraph('하린이 뛰고 있었다. "야!" 나는 소리쳤다.', ctx)
+    expect(q?.speaker).toBe('서준')
+    expect(q?.attribution).toBe('explicit')
+  })
+
+  it('행동 주체가 마지막에 나면 서술자', () => {
+    const ctx = createAttributionContext()
+    ctx.narrator = '서준'
+    const [q] = attributeParagraph('하린이 고개를 들었다. 나는 웃었다. "같이 갈래?"', ctx)
+    expect(q?.speaker).toBe('서준')
+    expect(q?.attribution).toBe('action')
+  })
+
+  it('서술 없이 바로 이어진 인용은 직전 화자의 상대(alternation, 저신뢰)', () => {
+    const ctx = createAttributionContext()
+    ctx.narrator = '도현'
+    const quotes = attributeParagraph('세리가 고개를 들었다. "먹어."\n"안 배고파."', ctx)
+    expect(quotes.map((q) => q.speaker)).toEqual(['세리', '도현'])
+    expect(quotes[1]?.attribution).toBe('alternation')
+    expect(ATTRIBUTION_CONFIDENCE.alternation).toBeLessThan(0.65)
+  })
+
+  it('3인칭 작품에서 상대를 모르면 비워 둔다', () => {
+    const quotes = attributeParagraph(
+      '세리가 고개를 들었다. "먹어."\n"안 배고파."',
+      createAttributionContext(),
+    )
+    expect(quotes[1]?.speaker).toBeUndefined()
+  })
+})
+
+describe('leadingSpeechTag — 단락 첫 문장의 화자 태그', () => {
+  it('첫 문장이 태그면 화자와 길이', () => {
+    const tag = leadingSpeechTag(
+      '하린이 소리쳤다.\n"그건 내가 판단해."',
+      createAttributionContext(),
+    )
+    expect(tag?.speaker).toBe('하린')
+    expect(tag?.length).toBe('하린이 소리쳤다.'.length)
+  })
+
+  it('행동으로 끝나거나 인용이 먼저면 태그가 아니다', () => {
+    const ctx = createAttributionContext()
+    expect(leadingSpeechTag('하린이 말하며 뛰어갔다.', ctx)).toBeUndefined()
+    expect(leadingSpeechTag('"응." 하린이 말했다.', ctx)).toBeUndefined()
   })
 })

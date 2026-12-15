@@ -65,6 +65,7 @@ const SPEECH_VERB_PATTERNS: readonly string[] = [
   `내뱉(?:었|으며|는다)`,
   `덧붙(?:였|이며|인다)`,
   `부르짖(?:었|으며|는다)`,
+  `(?:작게|크게|다시|조용히|나직이|낮게)\\s*불렀`, // "세리가 작게 불렀다" — '노래를 불렀다'는 제외
   `속삭(?:였|이며|인다)`,
   `중얼(?:거렸|거리며|거린다|댔|대며)`,
   `웅얼(?:거렸|거리며|거린다|댔|대며)`,
@@ -235,6 +236,14 @@ const NAME_SPEECH_RE = new RegExp(
   `([가-힣]{2,4})(?:이|가|은|는|께서|도)\\s+(?:[가-힣\\s,]{0,20}?)?${SPEECH_VERB_RE.source}`,
 )
 
+/** 1인칭 주어 ("나는/내가/나도") — 앞이 문장 시작·공백·문장부호일 때만 ("그나는" 등 오탐 방지) */
+const FIRST_PERSON_SUBJECT_SRC = `(?:^|(?<=[\\s.!?…"'”」』]))(?:나|내)(?:는|가|도)(?=\\s)`
+const FIRST_PERSON_SUBJECT_RE = new RegExp(FIRST_PERSON_SUBJECT_SRC, 'g')
+/** 1인칭 주어 + 발화동사 ("나는 소리쳤다") */
+const FIRST_PERSON_SPEECH_RE = new RegExp(
+  `${FIRST_PERSON_SUBJECT_SRC}\\s+(?:[가-힣\\s,]{0,20}?)?${SPEECH_VERB_RE.source}`,
+)
+
 /** 대명사 + 발화동사 */
 const PRONOUN_SPEECH_RE = new RegExp(
   `(?:그녀|그)(?:이|가|은|는|께서|도)?\\s+(?:[가-힣\\s,]{0,20}?)?${SPEECH_VERB_RE.source}`,
@@ -308,10 +317,68 @@ export interface AttributionContext {
   lastSpeaker?: string
   /** 그 이전의 다른 화자 (교대 보정용) */
   prevSpeaker?: string
+  /**
+   * 1인칭 서술자 — 1인칭 작품에서만 정해진다(`detectNarrator`). 서술의 "나는 소리쳤다"를 이 화자로 귀속.
+   * 이름을 알면 이름(호격으로만 불리는 인물), 모르면 '나'
+   */
+  narrator?: string
 }
 
 export function createAttributionContext(): AttributionContext {
   return { registry: new CharacterRegistry() }
+}
+
+/** 큰따옴표·굽은 따옴표·낫표 인용을 지운 서술만 */
+function stripQuotes(text: string): string {
+  return text.replace(/"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』/g, ' ')
+}
+
+/** 호격처럼 보이는 흔한 술어 어간 ("괜찮아?", "귀찮아") */
+const VOCATIVE_STOP_STEMS: ReadonlySet<string> = new Set([
+  '괜찮',
+  '귀찮',
+  '그렇',
+  '이렇',
+  '저렇',
+  '어떻',
+  '수많',
+  '심심',
+  '답답',
+  '미안',
+  '고마',
+])
+
+/** 1인칭 서술로 볼 최소 "나는/내가…" 주어 수 */
+const FIRST_PERSON_MIN_SUBJECTS = 3
+
+/**
+ * 1인칭 작품의 서술자 (SCRIPT-KO-02 후속 — 라이트노벨 다자 대화).
+ *  - 서술(인용 밖)에 1인칭 주어가 `FIRST_PERSON_MIN_SUBJECTS` 번 이상 → 1인칭 작품
+ *  - 인용 속 호격("서준아", "도현아")으로 불리고 서술에는 한 번도 주어로 나오지 않는 이름이
+ *    딱 하나면 그 이름이 서술자다(서술에서는 '나'로만 지칭되므로)
+ *  - 못 정하면 '나'. 3인칭 작품이면 undefined
+ */
+export function detectNarrator(text: string): string | undefined {
+  const narration = stripQuotes(text)
+  const subjects = narration.match(FIRST_PERSON_SUBJECT_RE)?.length ?? 0
+  if (subjects < FIRST_PERSON_MIN_SUBJECTS) return undefined
+
+  const quotes = text.match(/"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』/g) ?? []
+  const vocatives = new Set<string>()
+  for (const q of quotes) {
+    // 호격은 어절 첫머리에서만 ("우리말이야"의 '리말이' 제외)
+    const re = /(?<![가-힣])([가-힣]{2,3})(?:아|야)(?=[\s,.!?…"”」』])/g
+    let m: RegExpExecArray | null
+    while ((m = re.exec(q)) !== null) {
+      const name = m[1] ?? ''
+      if (isLikelyName(name) && !VOCATIVE_STOP_STEMS.has(name)) vocatives.add(name)
+    }
+  }
+  const unnamedInNarration = [...vocatives].filter(
+    // 서술에서 주어로 나오면 서술자가 아니다("한도현에게"처럼 다른 격으로는 나올 수 있다)
+    (name) => !new RegExp(`${name}(?:이|가|은|는|도)(?=\\s)`).test(narration),
+  )
+  return unnamedInNarration.length === 1 ? (unnamedInNarration[0] ?? '나') : '나'
 }
 
 /**
@@ -383,10 +450,14 @@ function firstAffirmedMatch(window: string, re: RegExp): RegExpExecArray | undef
 function findSpeakerInWindow(
   window: string,
   registry: CharacterRegistry,
+  narrator?: string,
 ): { speaker: string; attribution: SpeakerAttribution; end: number } | undefined {
+  // 1인칭 작품: "나는 소리쳤다" — 이름 태그보다 앞에 있으면 이것이 먼저
+  const fp = narrator ? firstAffirmedMatch(window, FIRST_PERSON_SPEECH_RE) : undefined
   const g = new RegExp(NAME_SPEECH_RE.source, 'g')
   let m: RegExpExecArray | null
   while ((m = g.exec(window)) !== null) {
+    if (fp && fp.index < m.index) break
     const end = m.index + m[0].length
     if (isLikelyName(m[1] ?? '') && !NEGATED_AFTER_VERB_RE.test(window.slice(end))) {
       return {
@@ -397,6 +468,13 @@ function findSpeakerInWindow(
     }
     // 이름 후보가 아니면 다음 위치부터 다시 (겹치는 매치 허용)
     g.lastIndex = m.index + 1
+  }
+  if (fp && narrator) {
+    return {
+      speaker: narrator,
+      attribution: 'explicit',
+      end: sentenceEndFrom(window, fp.index + fp[0].length),
+    }
   }
   // 대명사 + 발화동사 → 최근 언급 인물
   const p = firstAffirmedMatch(window, PRONOUN_SPEECH_RE)
@@ -414,16 +492,36 @@ function findSpeakerInWindow(
 }
 
 /** 창 텍스트에서 최근접(마지막) 인물 언급 — 행동 귀속용 (인물 확정 항목만) */
-function findNearestMention(window: string, registry: CharacterRegistry): string | undefined {
+function findNearestMention(
+  window: string,
+  registry: CharacterRegistry,
+  narrator?: string,
+): string | undefined {
   const re = new RegExp(NAME_MENTION_RE.source, 'g')
   let last: string | undefined
+  // 인물 확정 여부와 무관한 마지막 이름 언급 — '나' 뒤에 누가 나오면 서술자로 보지 않는다
+  let lastAnyAt = -1
   let m: RegExpExecArray | null
   while ((m = re.exec(window)) !== null) {
     const raw = m[1] ?? ''
     if (!isLikelyName(raw)) continue
     const after = window.slice(re.lastIndex, re.lastIndex + 18)
     const canon = registry.mention(raw, ANIMATE_HINT_RE.test(after))
-    if (registry.isPerson(canon)) last = canon
+    lastAnyAt = m.index
+    if (registry.isPerson(canon)) {
+      last = canon
+    }
+  }
+  // 1인칭 작품: 마지막 행동 주체가 '나'면 서술자 ("하린이 팔짱을 꼈다. 나는 웃었다. "같이 갈래?"")
+  if (narrator) {
+    const fpRe = new RegExp(FIRST_PERSON_SUBJECT_SRC, 'g')
+    let fpAt = -1
+    let f: RegExpExecArray | null
+    while ((f = fpRe.exec(window)) !== null) {
+      fpAt = f.index
+      if (f[0].length === 0) fpRe.lastIndex++
+    }
+    if (fpAt > lastAnyAt) return narrator
   }
   if (last) return last
   // 대명사 단독 주어(발화동사 없이)도 행동 귀속으로 허용
@@ -452,7 +550,24 @@ export interface AttributedQuote extends ExtractedQuote {
 /**
  * 단락 하나의 인용들에 화자를 귀속한다. ctx 는 서사 순서대로 갱신된다.
  */
-export function attributeParagraph(para: string, ctx: AttributionContext): AttributedQuote[] {
+export interface AttributeParagraphOptions {
+  /**
+   * 단락 앞부분 중 앞 단락의 인용이 이미 화자 태그로 쓴 길이 — 이 구간은 이 단락 인용의 선행 창에서 뺀다
+   * (`"…"` ⏎⏎ `하린이 소리쳤다.` ⏎ `"그건 내가 판단해."` → 태그는 앞 단락 인용 것)
+   */
+  consumedPrefix?: number
+  /**
+   * 앞 단락이 인용으로 끝났으면 그 인용의 화자 — 이 단락이 서술 없이 인용으로 시작하면 주고받기로 본다
+   * (`"안 배고파."` ⏎⏎ `"그럼 들고만 있어."`)
+   */
+  prevTrailingQuoteSpeaker?: string
+}
+
+export function attributeParagraph(
+  para: string,
+  ctx: AttributionContext,
+  options: AttributeParagraphOptions = {},
+): AttributedQuote[] {
   const quotes = extractDialogueQuotes(para)
   const { registry } = ctx
 
@@ -466,7 +581,7 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
   const attributed: AttributedQuote[] = []
   // 직전 인용이 후행 발화동사로 이미 쓴 문장의 끝 — 다음 인용의 선행 창은 그 뒤부터 본다.
   // ("가" 리안이 외쳤다. 세라가 손을 들었다. "나" → "나"는 리안이 아니라 세라)
-  let consumedUntil = 0
+  let consumedUntil = options.consumedPrefix ?? 0
   // 직전 인용이 후행 발화동사로 정해졌을 때 그 화자 — 이어 말하기(continuation) 판정용
   let prevPostSpeaker: string | undefined
 
@@ -482,15 +597,15 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
     recordMentions(preWindow, registry)
 
     // 1) 후행 발화동사  2) 선행 발화동사
-    const postFound = findSpeakerInWindow(postWindow, registry)
+    const postFound = findSpeakerInWindow(postWindow, registry, ctx.narrator)
     if (postFound) consumedUntil = q.end + postFound.end
-    const found = postFound ?? findSpeakerInWindow(preWindow, registry)
+    const found = postFound ?? findSpeakerInWindow(preWindow, registry, ctx.narrator)
     let speaker = found?.speaker
     let attribution: SpeakerAttribution | undefined = found?.attribution
 
     // 3) 선행 행동 귀속 (같은 단락 서사 창의 최근접 인물)
     if (!speaker && preWindow.trim().length > 0) {
-      speaker = findNearestMention(preWindow, registry)
+      speaker = findNearestMention(preWindow, registry, ctx.narrator)
       if (speaker) attribution = 'action'
     }
 
@@ -501,6 +616,28 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
       attribution = 'continuation'
     }
     prevPostSpeaker = postFound?.speaker
+
+    // 3.6) 주고받기 — 바로 앞 인용과 사이에 서술이 없으면 직전 화자의 상대 (SCRIPT-KO-02 후속, 다자 대화)
+    //      상대 = 그 이전의 다른 화자, 없으면 1인칭 서술자. 3인 이상이면 틀릴 수 있어 저신뢰(3층 재검토)
+    if (!speaker) {
+      const prevQ = i > 0 ? attributed[i - 1] : undefined
+      const gap = prevQ ? para.slice(prevQ.end, q.start) : para.slice(0, q.start)
+      const adjacentSpeaker = prevQ ? prevQ.speaker : options.prevTrailingQuoteSpeaker
+      if (adjacentSpeaker && gap.trim().length === 0) {
+        const other =
+          ctx.lastSpeaker === adjacentSpeaker &&
+          ctx.prevSpeaker &&
+          ctx.prevSpeaker !== adjacentSpeaker
+            ? ctx.prevSpeaker
+            : ctx.narrator && ctx.narrator !== adjacentSpeaker
+              ? ctx.narrator
+              : undefined
+        if (other) {
+          speaker = other
+          attribution = 'alternation'
+        }
+      }
+    }
 
     // 4) 인용 전용 단락 + 직전 단락 화자 없음 → 직전 서사의 최근접 인물은
     //    이미 3)에서 소진 — 교대 보정 시도
@@ -524,3 +661,33 @@ export function attributeParagraph(para: string, ctx: AttributionContext): Attri
 
   return attributed
 }
+
+/**
+ * 단락 첫 문장이 화자 태그("하린이 소리쳤다.")면 그 화자와 문장 길이 (SCRIPT-KO-02 후속).
+ * 앞 단락이 화자 없는 인용으로 끝났을 때 이 태그는 그 인용의 것이다 — parse-novel 이 단락을 넘어 붙인다.
+ * 태그 앞에 인용이 있으면(그 인용의 후행 태그) undefined.
+ */
+export function leadingSpeechTag(
+  para: string,
+  ctx: AttributionContext,
+): { speaker: string; length: number } | undefined {
+  const firstQuote = extractDialogueQuotes(para)[0]
+  const end = sentenceEndFrom(para, 0)
+  if (firstQuote && firstQuote.start < end) return undefined
+  const sentence = para.slice(0, end)
+  if (sentence.trim().length > LEADING_TAG_MAX_CHARS) return undefined
+  const found = findSpeakerInWindow(sentence, ctx.registry, ctx.narrator)
+  if (!found || found.attribution === 'anaphoric') return undefined
+  // 발화동사로 문장이 끝나야 태그다 ("하린이 소리쳤다." O · "하린이 말하며 뛰어갔다." X)
+  const lastWord =
+    sentence
+      .trim()
+      .replace(/[.!?…]+$/, '')
+      .split(/\s+/)
+      .at(-1) ?? ''
+  if (!SPEECH_VERB_RE.test(lastWord)) return undefined
+  return { speaker: found.speaker, length: end }
+}
+
+/** 단락 첫 문장을 화자 태그로 볼 최대 길이 */
+const LEADING_TAG_MAX_CHARS = 25

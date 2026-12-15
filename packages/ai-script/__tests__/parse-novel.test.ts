@@ -190,3 +190,20 @@ describe('대사 섞인 단락의 서술 보존', () => {
     expect(lines.map((l) => l.kind)).toEqual(['dialogue'])
   })
 })
+
+describe('parseNovel — 단락을 넘는 화자 태그 (SCRIPT-KO-02 후속)', () => {
+  it('앞 단락이 화자 없는 인용으로 끝나면 다음 단락 첫 태그는 그 인용의 것', () => {
+    const text = [
+      '강도훈이 앞을 막아섰다.\n"둘 다 뒤로 빠져."\n"교관님 혼자서는 안 돼요."',
+      '하린이 소리쳤다.\n"그건 내가 판단해."',
+    ].join('\n\n')
+    const dialogue = parseNovel(text)
+      .flatMap((s) => s.lines)
+      .filter((l) => l.kind === 'dialogue')
+    const byText = new Map(dialogue.map((l) => [l.text, l]))
+    expect(byText.get('교관님 혼자서는 안 돼요.')?.speaker).toBe('하린')
+    expect(byText.get('교관님 혼자서는 안 돼요.')?.speakerSource).toBe('explicit')
+    // 태그를 앞 인용이 썼으므로 다음 인용은 하린(explicit)이 아니다
+    expect(byText.get('그건 내가 판단해.')?.speakerSource).not.toBe('explicit')
+  })
+})
