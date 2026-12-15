@@ -21,9 +21,11 @@ import {
   ATTRIBUTION_CONFIDENCE,
   attributeParagraph,
   createAttributionContext,
+  detectNarrator,
+  leadingSpeechTag,
   recordMentions,
 } from './ko-speech.js'
-import type { AttributionContext } from './ko-speech.js'
+import type { AttributeParagraphOptions, AttributionContext } from './ko-speech.js'
 import { buildSlug, buildSummary, extractEmotion, isLikelyName } from './utils.js'
 
 // ─────────────────────────────────────────────
@@ -162,7 +164,11 @@ export function splitNarration(para: string, max = NARRATION_LINE_MAX_CHARS): st
 // 단락에서 대화 추출
 // ─────────────────────────────────────────────
 
-function extractLinesFromParagraph(para: string, ctx: AttributionContext): AnalyzedLine[] {
+function extractLinesFromParagraph(
+  para: string,
+  ctx: AttributionContext,
+  options: AttributeParagraphOptions = {},
+): AnalyzedLine[] {
   const result: AnalyzedLine[] = []
   let lineIdx = 0
 
@@ -191,7 +197,7 @@ function extractLinesFromParagraph(para: string, ctx: AttributionContext): Analy
   // ko-speech 1층 룰 엔진으로 인용 추출 + 화자 귀속.
   // 인용 사이의 서술(행동 묘사)도 원래 순서대로 남긴다 — 종전에는 인용만 뽑고 나머지를
   // 버려, 대사가 섞인 단락의 행동 묘사가 통째로 사라졌다(코퍼스 실측: 서술 5,770자, 전체의 18.5%)
-  const attributed = attributeParagraph(para, ctx)
+  const attributed = attributeParagraph(para, ctx, options)
   let cursor = 0
   for (const q of attributed) {
     for (const text of narrationOfGap(para.slice(cursor, q.start))) {
@@ -279,6 +285,9 @@ function groupParasIntoScenes(paragraphs: string[], sentenceThreshold = 8): Scen
 // 메인 파서
 // ─────────────────────────────────────────────
 
+/** 앞 단락 인용의 화자를 단락 첫 태그로 바꿀 신뢰도 상한 — 1층이 확신한 화자는 건드리지 않는다 */
+const CROSS_PARA_OVERRIDE_BELOW = 0.65
+
 export function parseNovel(text: string, sentenceThreshold = 8): AnalyzedScene[] {
   const paragraphs = splitParagraphs(text)
   if (paragraphs.length === 0) return []
@@ -287,6 +296,8 @@ export function parseNovel(text: string, sentenceThreshold = 8): AnalyzedScene[]
 
   // 귀속 컨텍스트는 작품 전체에서 공유 (레지스트리·교대 상태가 장면 경계를 넘어 유지)
   const ctx = createAttributionContext()
+  const narrator = detectNarrator(text)
+  if (narrator) ctx.narrator = narrator
 
   return sceneGroups.map((group, idx): AnalyzedScene => {
     const { paras } = group
@@ -299,7 +310,30 @@ export function parseNovel(text: string, sentenceThreshold = 8): AnalyzedScene[]
     }
 
     for (const para of paras) {
-      const extracted = extractLinesFromParagraph(para, ctx)
+      // 앞 단락이 화자 없는(또는 저신뢰) 인용으로 끝났고 이 단락 첫 문장이 화자 태그면 → 그 태그는 앞 인용의 것
+      // ("교관님 혼자서는 안 돼요." ⏎⏎ "하린이 소리쳤다." ⏎ "그건 내가 판단해.")
+      const options: AttributeParagraphOptions = {}
+      const prev = allLines.at(-1)
+      if (
+        prev?.kind === 'dialogue' &&
+        (prev.speaker === undefined || (prev.speakerConfidence ?? 0) < CROSS_PARA_OVERRIDE_BELOW)
+      ) {
+        const tag = leadingSpeechTag(para, ctx)
+        if (tag) {
+          prev.speaker = tag.speaker
+          prev.speakerSource = 'explicit'
+          prev.speakerConfidence = ATTRIBUTION_CONFIDENCE.explicit
+          if (tag.speaker !== ctx.lastSpeaker) {
+            ctx.prevSpeaker = ctx.lastSpeaker
+            ctx.lastSpeaker = tag.speaker
+          }
+          options.consumedPrefix = tag.length
+        }
+      }
+      if (prev?.kind === 'dialogue' && prev.speaker && options.consumedPrefix === undefined) {
+        options.prevTrailingQuoteSpeaker = prev.speaker
+      }
+      const extracted = extractLinesFromParagraph(para, ctx, options)
       for (const l of extracted) {
         allLines.push({ ...l, index: lineIdx++ })
       }
