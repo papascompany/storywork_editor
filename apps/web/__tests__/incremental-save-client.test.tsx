@@ -168,4 +168,34 @@ describe('useSaveProject 증분 저장', () => {
     expect(body.incremental).toBeUndefined()
     expect(body.pages).toHaveLength(2)
   })
+  it('저장 중 올린 사진은 onImagesUploaded 로 data URL → URL 목록을 넘긴다', async () => {
+    const { resetImageUploadCache } = await import('../components/editor/hooks/image-upload')
+    resetImageUploadCache()
+    const dataUrl = 'data:image/png;base64,iVBORw0KGgo='
+    const uploaded = 'https://cdn.example/user-images/u1/x.png'
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/api/uploads/image'
+          ? new Response(JSON.stringify({ url: uploaded }), { status: 200 })
+          : ok('2026-12-09T02:00:00.000Z'),
+      ),
+    )
+    const onImagesUploaded = vi.fn()
+    const { useSaveProject } = await import('../components/editor/hooks/useSaveProject')
+    const proj = {
+      id: 'local-uuid',
+      title: '작품',
+      formatId: 'preset:b5-novel',
+      pages: [{ index: 0, fabricJson: { objects: [{ type: 'Image', src: dataUrl }] } }],
+    } as unknown as ProjectData
+    const { result } = renderHook(() => useSaveProject(proj, null, { onImagesUploaded }))
+    await act(async () => {
+      await result.current.triggerSave()
+    })
+    expect(onImagesUploaded).toHaveBeenCalledTimes(1)
+    const map = onImagesUploaded.mock.calls[0]?.[0] as ReadonlyMap<string, string>
+    expect(map.get(dataUrl)).toBe(uploaded)
+    const saveCall = fetchMock.mock.calls.find(([u]) => u !== '/api/uploads/image')
+    expect(String((saveCall?.[1] as RequestInit).body)).toContain(uploaded)
+  })
 })

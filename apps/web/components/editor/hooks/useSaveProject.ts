@@ -38,6 +38,7 @@ import {
   type SavePage,
   type SavePayload,
 } from './save-sync'
+import { swapImagesInAutosaveDraft, swapImagesInPageStore } from './swap-uploaded-images'
 
 import { createWebBrowserClient } from '@/lib/supabase/client'
 
@@ -165,10 +166,22 @@ export type LoadedServerSnapshot = {
   pages: SavePage[]
 }
 
+export type UseSaveProjectOptions = {
+  /**
+   * 저장 중 data URL 사진을 올려 URL 로 바꿨을 때 — 캔버스 객체도 바꾸라고 알린다(EditorShell).
+   * 페이지 저장소와 로컬 자동저장 초안은 이 훅이 직접 바꾼다
+   */
+  onImagesUploaded?: (replacements: ReadonlyMap<string, string>) => void
+}
+
 export function useSaveProject(
   project: ProjectData | null,
   loadedSnapshot: LoadedServerSnapshot | null = null,
+  options: UseSaveProjectOptions = {},
 ): UseSaveProjectReturn {
+  // 콜백은 렌더마다 바뀔 수 있어 ref 로 최신값만 쓴다(sendSave 의존성에서 제외)
+  const onImagesUploadedRef = useRef(options.onImagesUploaded)
+  onImagesUploadedRef.current = options.onImagesUploaded
   const [serverSaveStatus, setServerSaveStatus] = useState<ServerSaveStatus>('idle')
   const [serverProjectId, setServerProjectId] = useState<string | null>(null)
   const [showLoginGate, setShowLoginGate] = useState(false)
@@ -220,8 +233,19 @@ export function useSaveProject(
   const sendSave = useCallback(
     async (rawPayload: SavePayload, manual: boolean) => {
       // 작품 안에 남은 사진을 먼저 올린다. 실패분은 data URL 로 남고 아래 크기 검사가 판단한다
-      const { value: payload, failed, quotaMessage } = await replaceDataImages(rawPayload)
+      const {
+        value: payload,
+        failed,
+        quotaMessage,
+        replacements,
+      } = await replaceDataImages(rawPayload)
       if (failed > 0) console.warn(`[useSaveProject] 사진 ${failed}장 업로드 실패 — 작품 안에 남김`)
+      // 올린 사진은 편집기 상태에서도 URL 로 — 로컬 초안이 가벼워지고 다음 세션에 다시 올리지 않는다
+      if (replacements.size > 0) {
+        swapImagesInPageStore(replacements)
+        swapImagesInAutosaveDraft(replacements)
+        onImagesUploadedRef.current?.(replacements)
+      }
       if (quotaMessage && (manual || !quotaNoticeShownRef.current)) {
         quotaNoticeShownRef.current = true
         showToast(quotaMessage, 'warning', 8000)

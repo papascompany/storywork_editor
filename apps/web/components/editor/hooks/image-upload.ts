@@ -5,8 +5,9 @@
  *  - replaceDataImages: 저장 직전 fabricJson 안에 남은 `src: data:image/...` 를 업로드 URL 로 바꾼다
  *    (업로드 이전에 만든 작품, 비로그인 때 넣은 사진, 업로드 실패분 처리)
  *
- * 같은 data URL 은 한 번만 올린다(모듈 캐시). 캔버스 객체는 data URL 을 그대로 갖고 있어
- * 자동저장마다 다시 치환되는데, 캐시 덕에 재업로드는 일어나지 않는다.
+ * 같은 data URL 은 한 번만 올린다(모듈 캐시). 올린 뒤에는 `replacements` 로 캔버스·페이지 저장소·로컬 초안의
+ * data URL 도 URL 로 바꾼다(swap-uploaded-images.ts) — 캐시는 새로고침하면 사라지므로, 바꾸지 않으면
+ * 로컬 초안이 계속 무겁고 다음 세션에 같은 사진을 다시 올린다.
  */
 
 import { USER_IMAGE_MAX_BYTES } from '@/lib/uploads/user-image'
@@ -133,7 +134,12 @@ function collectDataImages(node: unknown, out: Set<string>): void {
   }
 }
 
-function replaceSrc(node: unknown, map: Map<string, string>): unknown {
+/** value 안의 `src` 가 map 의 키면 값으로 바꾼 사본 (원본은 그대로) */
+export function replaceSrcInJson<T>(value: T, map: ReadonlyMap<string, string>): T {
+  return replaceSrc(value, map) as T
+}
+
+function replaceSrc(node: unknown, map: ReadonlyMap<string, string>): unknown {
   if (Array.isArray(node)) return node.map((item) => replaceSrc(item, map))
   if (node && typeof node === 'object') {
     const next: Record<string, unknown> = {}
@@ -152,6 +158,8 @@ export type ReplaceDataImagesResult<T> = {
   value: T
   /** 업로드에 성공해 바꾼 수 */
   replaced: number
+  /** 바꾼 data URL → 업로드 URL (캔버스·저장소에 되돌려 쓰기용) */
+  replacements: ReadonlyMap<string, string>
   /** 업로드에 실패해 data URL 로 남은 수 */
   failed: number
   /** 401 — 로그인 만료 등. 이후 업로드를 시도하지 않았다 */
@@ -172,7 +180,14 @@ export async function replaceDataImages<T>(
   const found = new Set<string>()
   collectDataImages(value, found)
   if (found.size === 0)
-    return { value, replaced: 0, failed: 0, unauthorized: false, quotaExceeded: false }
+    return {
+      value,
+      replaced: 0,
+      replacements: new Map(),
+      failed: 0,
+      unauthorized: false,
+      quotaExceeded: false,
+    }
 
   const map = new Map<string, string>()
   const queue = [...found]
@@ -200,6 +215,7 @@ export async function replaceDataImages<T>(
   return {
     value: map.size > 0 ? (replaceSrc(value, map) as T) : value,
     replaced: map.size,
+    replacements: map,
     failed,
     unauthorized,
     quotaExceeded: quotaMessage !== undefined,
