@@ -44,6 +44,7 @@ import { EditorCanvas } from './EditorCanvas'
 import { EditorContext } from './EditorContext'
 import { FeatureSidebar } from './FeatureSidebar'
 import { fitToViewport, Footer } from './Footer'
+import { swapImagesOnCanvas } from './hooks/swap-uploaded-images'
 import { useAutosave } from './hooks/useAutosave'
 import { useHistory } from './hooks/useHistory'
 import { useProjectImport } from './hooks/useProjectImport'
@@ -292,9 +293,16 @@ export function EditorShell() {
     historyRef.current,
   )
 
+  // 저장 중 올린 사진(data URL → URL)을 캔버스 객체에도 반영 — 자동저장 초안이 사진 크기만큼 무거워지지 않게
+  const swapCanvasImages = useCallback((replacements: ReadonlyMap<string, string>) => {
+    const canvas = canvasRef.current
+    if (!canvas || canvas.isDisposed) return
+    void swapImagesOnCanvas(canvas._fabricCanvas, replacements)
+  }, [])
+
   // PR7: 서버 저장 게이트
   const { serverSaveStatus, triggerSave, showLoginGate, closeLoginGate, isAuthenticated } =
-    useSaveProject(project, loadedSnapshot)
+    useSaveProject(project, loadedSnapshot, { onImagesUploaded: swapCanvasImages })
 
   // 프로젝트 이름을 파일명 상태에 동기화
   const [fileName, setFileName] = useState(project?.title ?? '새 콘티')
