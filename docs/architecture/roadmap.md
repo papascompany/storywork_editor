@@ -13,7 +13,7 @@
   - [x] Phase B (코드): Prisma v1(16 모델·8 enum·pgvector) + Zod 19파일 + RLS 정책 + ivfflat 3개 + 앱 env.ts 3개 + LICENSE.json 파싱. 45 tests pass. (커밋 f055038..053b60b)
   - [x] Phase A (실행): OrbStack(Docker 대안) 설치 → `supabase start` 11 컨테이너 healthy → `db reset` 으로 init 마이그레이션 적용 → 16 테이블 + 8 enum + pgvector 0.8.0 + ivfflat 3 + RLS 활성 11 + 정책 15 + updated_at 트리거 15 검증 → Prisma introspect 16 모델 인식 → .env.local 자동 생성
 - [x] [M0-04] 디자인 토큰 + shadcn 베이스 + Storybook — 토큰/기본 컴포넌트 가시화 — @ui-designer ✅ 2026-04-26 (커밋 030e466..0292375). 토큰 8종 + 컴포넌트 5개(Button/Input/Card/Dialog/Sheet) + Storybook 5스토리 + ThemeProvider, axe a11y 0 위반
-- [ ] [M0-05] CI(lint/typecheck/test/build) GitHub Actions — main 브랜치 보호 + 5개 잡 green — @architect
+- [ ] [M0-05] CI(lint/typecheck/test/build) GitHub Actions — main 브랜치 보호 + 5개 잡 green — @architect · ⏳ 2026-12-18 점검: `.github/workflows/ci.yml`(Lint/Typecheck/Test/Build + Migration smoke) 가동·PR 마다 green 확인. **main 브랜치 보호는 미설정**(GitHub API 404) — 저장소 설정 변경이라 대표 결정 후 체크
 - [ ] [M0-06] Sentry/PostHog 부트스트랩 — 두 앱에서 테스트 이벤트 수신 — @architect
 
 ## M1-08 — UI/UX 대대적 개선 (Canva + Storige 기준) ✅ 2026-05-06
@@ -247,6 +247,7 @@
 - [x] [M9-02] 키보드 시나리오 5개 통과 ✅ 2026-11-18 — `apps/web/e2e/keyboard.spec.ts`(실 브라우저, CI 단계 추가): S1 판형 모달 · S2 도구 단축키/도움말 · S3 명령 팔레트 · S4 도형 추가+화살표 1/10mm 이동 · S5 복제→삭제→undo→redo. 로그인은 가짜 Supabase 인증 서버(`e2e/support/fake-supabase.ts`, 프로덕션 코드 우회 없음). **발견·수정 3건**: ① 도구 단축키가 ToolBar·EditorShell 이중 처리라 패널이 열렸다 바로 닫힘(데스크톱 단축키 전부 무효) ② 닫힌 사이드바의 닫기·검색이 Tab 순서에 남음 → `inert` ③ 복제·붙여넣기 후 선택이 비어 Delete 무효 → 새 객체 선택. 수정 되돌리면 S2·S4·S5 실패 확인. 잔여 2건 ✅ 2026-11-19: ① 직접 구현 모달 5종(명령 팔레트·단축키 도움말·저장 게이트·탈퇴·신고) 포커스 복귀 + Tab 트랩(`lib/use-modal-focus.ts`, WCAG 2.4.3 — PR #23, 탈퇴·신고 Esc 닫기 추가) ② RightPanel — 대표 결정 "직접 고른 탭 유지": 선택 변경 시 자동 전환 제거 + 죽은 `userManualTab` 정리(PR #24, e2e S5 가 매 단계 레이어 탭 유지 확인)
 - [x] [M9-03] 보안 점검: SVG XSS / SSRF / 업로드 ✅ 2026-11-18 — **SSRF 1건 발견·수정**: pdf-engine 이 사용자 fabricJson 의 이미지 URL 을 서버에서 무제한 fetch(타임아웃·크기 제한도 없음) → 출처 허용 목록(data:image png/jpeg + Supabase origin + `PDF_IMAGE_ALLOWED_ORIGINS`) · 리다이렉트 거부 · 10s/25MB 상한. SVG XSS·업로드·innerHTML 0 위반. 리포트 `docs/audit/2026-11-18_m9-03-security.md`
 - [x] [M9-04] 부하/벤치 — 동시 편집 100 — @qa-tester + @architect ✅ 2026-12-08 — 협업 미구현이라 사용자 100명 각자 autosave 하는 `POST /api/projects/save` 를 CI(`Bench` 워크플로: pg16 + web production + 다중 사용자 가짜 Supabase, `pnpm bench:save`)에서 측정. 평시(30초 주기) p95 71ms · 6배 빈도 p95 80ms · 100명 동시 몰림 p95 2.8s(초당 ~35건 상한) · 오류 0/3,652. **🔴 발견**: 저장이 매번 전체 페이지를 보내 16p×250레이어(≈4.6MB)부터 Vercel 요청 본문 4.5MB 초과 → prod 저장 413, 클라이언트 사전 확인 없음(후속). 리포트 `docs/audit/2026-12-08_m9-04-save-bench.md`
+  · **후속 ✅ 2026-12-08~17 저장 경로**: 4.5MB 사전 확인·경고·차단(#53) · 드롭 사진 Storage 업로드 + 작품엔 URL(#54, ADR-0020) · 복원 검은 사각형 수정(#55) · 업로드 한도·고아 사진 cron·탈퇴 PDF 파기(#57) · 증분 저장(몰림 처리량 40→166건/초, #59) · 저장 인증 왕복 3→1회(#61) · 올린 사진을 캔버스·저장소·로컬 초안에도 URL 로(자동저장 경량화, #68). 남은 것: prod `connection_limit` 결정 · `getClaims` 1회 · 사진 경로 prod 실측(테스트 업로드 필요)
 
 ## 후속 이슈 (오토파일럿 진행 중 발견)
 
@@ -287,10 +288,10 @@
 - [ ] [FOLLOWUP-02] `pnpm dev` (turbo --parallel) 일부 패키지가 시작되지 않는 이슈 — turbo 2.9.7 의 `--parallel` deprecated 이슈로 추정. `turbo run dev` 만 사용하도록 변경(persistent: true 이미 있음) 또는 `concurrency` 설정 추가 — @architect
 - [ ] [FOLLOWUP-03] Storybook 8.6 호환성 경고(`@storybook/addon-essentials@8.6.14` vs `8.6.18`) — 마이너 패치 — @ui-designer
 - [ ] [FOLLOWUP-04] Sheet `aria-describedby` 이중 description 위험 — SheetDescription 직접 제공 시 조건부 처리 — @ui-designer (M1 편집기 모바일 패널 작업 시)
-- [ ] [FOLLOWUP-05] Pretendard webfont (`next/font/local`) 추가 — M8 SNS 카드 디자인 시점에 — @ui-designer
+- [x] [FOLLOWUP-05] Pretendard webfont (`next/font/local`) 추가 — M8 SNS 카드 디자인 시점에 — @ui-designer ✅ 2026-12-18 점검 — `apps/web/app/fonts.ts` 가 `next/font/local` 로 Pretendard 셀프 호스팅(PERF-WEB-05 에서 unicode-range 4조각)
 - [ ] [FOLLOWUP-06] ESLint no-raw-color 커스텀 룰 — 직접 hex 사용 자동 감지 — @architect
 - [ ] [FOLLOWUP-07] Storybook visual regression (Chromatic 또는 Playwright snapshot) — M9 안정화에서 — @qa-tester
-- [ ] [FOLLOWUP-08] `packages/shared-schema/package.json` 에 `"type": "module"` 추가 — node 의 ESM/CJS 추론 경고 제거 — @architect
+- [x] [FOLLOWUP-08] `packages/shared-schema/package.json` 에 `"type": "module"` 추가 — node 의 ESM/CJS 추론 경고 제거 — @architect ✅ 2026-12-18 점검 — `packages/shared-schema/package.json` 에 `"type": "module"` 이미 있음
 - [x] [FOLLOWUP-09] pgvector `search_path` — 마이그레이션 SQL 에 `SET search_path = public, extensions;` 추가 ✅ 2026-05-05 (커밋 f008321) — Cloud 전환 시 실제 발생, 즉시 해결
 - [x] [FOLLOWUP-10] GitHub Actions Node 20 → Node 24 업그레이드 — @architect ✅ 2026-11-10. 액션 런타임 전부 node24: `checkout@v7` · `setup-node@v7` · `pnpm/action-setup@v6` · `upload-artifact@v7`(v5 는 아직 node20 이라 v7). 입력 변경 없음(setup-node v7 breaking 은 `registry-url` 한정 — 미사용). 프로젝트 Node(`.nvmrc`)는 별개로 유지
   · 후속 2026-11-17: `.nvmrc` `v25` → **`v24`**. Node 25 는 2026-06-01 지원 종료(nodejs/Release schedule)인데 CI 만 25 로 돌고, **운영 Vercel(web·admin)은 프로젝트 설정 `nodeVersion: 24.x`** 로 빌드하고 있었다 — CI 와 운영 런타임을 일치시킴. `package.json` `engines.node: >=20.0.0` 는 Vercel 설정보다 우선하는 값이라 운영 배포 동작이 바뀔 수 있어 별도 검토로 남김
@@ -342,7 +343,7 @@
 - [x] [MKT-05] OG 이미지 + 메타데이터 — Edge runtime 4 템플릿 + favicon + sitemap + robots — `a74db15`
 - [x] [MKT-06] Storybook 49 스토리 (9 파일) + next/* mock 인프라 — `b637dfc`
 - [x] [MKT-08] 랜딩 컨텐츠 풍성화 + SEO + 컴플라이언스 — 가치제안 3-up / 페르소나 4종 / FAQ 9개 / 사용 사례 3종 / 사회적 증거 / JSON-LD 3종 / robots 강화 / sitemap legal 추가 / /legal/terms + /legal/privacy placeholder (FOLLOWUP-59) — @ui-designer (pending commit)
-- [ ] [MKT-07] Pretendard webfont 정식 등록 (next/font/local) (FOLLOWUP-33, M5-01 마무리에 통합 예정)
+- [x] [MKT-07] Pretendard webfont 정식 등록 (next/font/local) (FOLLOWUP-33, M5-01 마무리에 통합 예정) ✅ 2026-12-18 점검 — FOLLOWUP-05 와 같은 구현(`apps/web/app/fonts.ts`)
 
 ## 🛠 편집기 Phase 1+2 (Bookmoa Storige 흡수, 2026-05-11) ✅
 

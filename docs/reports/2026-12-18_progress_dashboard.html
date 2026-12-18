@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StoryWork — Progress Dashboard · 2026-12-18</title>
+    <style>
+      :root {
+        --ink: #111111;
+        --ink2: #39393b;
+        --mute: #707072;
+        --canvas: #ffffff;
+        --soft: #f5f5f5;
+        --hairline: #e5e5e5;
+        --success: #007d48;
+        --info: #1151ff;
+        --warn: #c97a00;
+        --sale: #d30005;
+        --mint: #e3f2e6;
+        --cream: #fef3d8;
+        --pink: #fde7ec;
+        --lilac: #e8e4f8;
+        --bar-bg: #ececec;
+        --r: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --ink: #f2f2f3;
+          --ink2: #c9c9cc;
+          --mute: #9e9ea0;
+          --canvas: #111214;
+          --soft: #1b1c1f;
+          --hairline: #2a2b2f;
+          --success: #4ade80;
+          --info: #7aa2ff;
+          --warn: #f5b041;
+          --sale: #f87171;
+          --mint: #12261a;
+          --cream: #2a2210;
+          --pink: #2a1418;
+          --lilac: #1d1a2e;
+          --bar-bg: #26272b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 15px/1.6 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      }
+      main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+      a { color: var(--info); }
+      h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.2; margin: 6px 0 10px; letter-spacing: -0.02em; }
+      h2 { font-size: 20px; margin: 40px 0 12px; display: flex; align-items: center; gap: 10px; }
+      .badge { font-size: 12px; font-weight: 700; background: var(--ink); color: var(--canvas); border-radius: 999px; padding: 2px 9px; }
+      .eyebrow { color: var(--mute); font-size: 13px; letter-spacing: 0.04em; }
+      .lead { color: var(--ink2); max-width: 780px; margin: 0; }
+      .grid { display: grid; gap: 12px; }
+      .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (max-width: 900px) { .g4, .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 560px) { .g4, .g3, .g2 { grid-template-columns: 1fr; } }
+      .card { background: var(--soft); border: 1px solid var(--hairline); border-radius: var(--r); padding: 16px; min-width: 0; }
+      .card h3 { margin: 0 0 6px; font-size: 15px; }
+      .card ul { margin: 0; padding-left: 18px; color: var(--ink2); }
+      .stat .v { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+      .stat .k { color: var(--mute); font-size: 13px; }
+      .tone-ok { background: var(--mint); }
+      .tone-warn { background: var(--cream); }
+      .tone-err { background: var(--pink); }
+      .tone-acc { background: var(--lilac); }
+      .bars { display: grid; gap: 8px; }
+      .bar { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 64px; gap: 10px; align-items: center; font-size: 14px; }
+      .bar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bar .track { height: 10px; background: var(--bar-bg); border-radius: 999px; overflow: hidden; }
+      .bar .fill { height: 100%; background: var(--success); border-radius: 999px; }
+      .bar .fill.mid { background: var(--warn); }
+      .bar .fill.low { background: var(--sale); }
+      .bar .n { color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; }
+      @media (max-width: 560px) { .bar { grid-template-columns: 1fr 52px; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+      th { color: var(--mute); font-weight: 600; }
+      td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .scroll { overflow-x: auto; }
+      .tl { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--hairline); }
+      .tl li { position: relative; padding: 0 0 14px 18px; }
+      .tl li::before { content: ''; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+      .tl .d { color: var(--mute); font-size: 13px; }
+      .pill { display: inline-block; font-size: 12px; border: 1px solid var(--hairline); border-radius: 999px; padding: 0 8px; margin-right: 4px; color: var(--ink2); }
+      code { font-size: 13px; background: var(--bar-bg); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+      footer { margin-top: 48px; color: var(--mute); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">PROGRESS DASHBOARD · 2026-12-18 · 이전 스냅샷 <a href="2026-11-19_progress_dashboard.html">2026-11-19</a></div>
+      <h1>안정화는 닫혔다,<br />이제 LLM 스위치와 출시 결정</h1>
+      <p class="lead">
+        2026-11-23 ~ 12-17 로컬 세션에서 PR #26~#68 을 CI green 후 main 에 머지(= prod 자동배포).
+        M9 안정화 4/4 종결, 저장 경로를 사진 URL·증분 저장으로 경량화, 대본 분석(장면 메타·화자)을 LLM 과 룰 양쪽에서 정밀화.
+        prod LLM 경로는 모델(Haiku 5.5)까지 정했고 켜는 결정만 남았다.
+      </p>
+
+      <h2><span class="badge">01</span>핵심 지표</h2>
+      <div class="grid g4">
+        <div class="card stat"><div class="v">163/221</div><div class="k">roadmap 완료 (73.8%, 11-19 대비 +9)</div></div>
+        <div class="card stat"><div class="v">43</div><div class="k">이번 사이클 머지 PR (#26~#68)</div></div>
+        <div class="card stat"><div class="v">71.1%</div><div class="k">화자 정확도 · 1층 룰 (61.4%에서, LLM 3층 포함 89.5%)</div></div>
+        <div class="card stat"><div class="v">99</div><div class="k">공개 6페이지 Lighthouse perf (/login 75에서)</div></div>
+      </div>
+
+      <h2><span class="badge">02</span>마일스톤 진행률 (roadmap 체크박스)</h2>
+      <div class="card">
+        <div class="bars">
+          <div class="bar"><span class="name">M1 편집기 코어</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">7/7</span></div>
+          <div class="bar"><span class="name">M2 포즈 라이브러리</span><div class="track"><div class="fill" style="width:70%"></div></div><span class="n">7/10</span></div>
+          <div class="bar"><span class="name">M3 관리자 콘솔</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">6/6</span></div>
+          <div class="bar"><span class="name">M4 AI 파이프라인</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">10/10</span></div>
+          <div class="bar"><span class="name">M5 텍스트·말풍선</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">4/4</span></div>
+          <div class="bar"><span class="name">M6 POD PDF</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">4/4</span></div>
+          <div class="bar"><span class="name">MODE 웹툰/POD</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">10/10</span></div>
+          <div class="bar"><span class="name">M9 안정화</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">4/4</span></div>
+          <div class="bar"><span class="name">CONTI · SCRIPT-KO · BUBBLE</span><div class="track"><div class="fill" style="width:88%"></div></div><span class="n">7/8</span></div>
+          <div class="bar"><span class="name">SW-BIZ (A) AI 실가동</span><div class="track"><div class="fill mid" style="width:82%"></div></div><span class="n">9/11</span></div>
+          <div class="bar"><span class="name">후속 이슈(FOLLOWUP)</span><div class="track"><div class="fill mid" style="width:73%"></div></div><span class="n">36/49</span></div>
+          <div class="bar"><span class="name">M8 소셜</span><div class="track"><div class="fill mid" style="width:50%"></div></div><span class="n">3/6</span></div>
+          <div class="bar"><span class="name">LEGAL-OPS 법규</span><div class="track"><div class="fill mid" style="width:67%"></div></div><span class="n">6/9</span></div>
+          <div class="bar"><span class="name">M7 크리에이터·결제</span><div class="track"><div class="fill low" style="width:0%"></div></div><span class="n">0/4</span></div>
+          <div class="bar"><span class="name">COMMS · COMMERCE-EXT</span><div class="track"><div class="fill low" style="width:0%"></div></div><span class="n">0/10</span></div>
+        </div>
+      </div>
+
+      <h2><span class="badge">03</span>이번 사이클 완료 (PR #26~#68)</h2>
+      <div class="grid g3">
+        <div class="card tone-acc">
+          <h3>대본 분석 · AI</h3>
+          <ul>
+            <li>CONTI-01 장면 메타 영속화 · 콘티 카드 샷 라벨(CU·MS·WS)</li>
+            <li>LLM 메타로 분할 규칙 R2~R4 첫 발화 — 배치 품질 87.9 → 90.6%</li>
+            <li>AI-ACT-03 프롬프트 캐싱 실적용 · 분석비 실측 $0.0206/건</li>
+            <li>SCRIPT-KO-02 화자·청자 평가셋 277개 + 3층 Claude 폴백</li>
+            <li>화자 1층: 오귀속 12→1건 · 1인칭 서술자 · 주고받기 교대</li>
+            <li>prod 모델 Haiku 5.5 확정 · 감정 "놀람" 85% 결함 수정</li>
+          </ul>
+        </div>
+        <div class="card tone-ok">
+          <h3>저장 경로 · 안정화</h3>
+          <ul>
+            <li>M9-01 Lighthouse 회귀 게이트 · M9-04 동시 편집 100 벤치 → M9 종결</li>
+            <li>저장 4.5MB 한도 사전 확인 · 사진 Storage 업로드(ADR-0020)</li>
+            <li>증분 저장 — 몰림 처리량 40 → 166건/초 · 인증 왕복 3 → 1회</li>
+            <li>사진 업로드 한도 · 고아 사진 cron · 탈퇴 시 출판 PDF 파기</li>
+            <li>자동저장 경량화 — 올린 사진을 편집기 상태에도 URL 로</li>
+          </ul>
+        </div>
+        <div class="card tone-warn">
+          <h3>prod 장애 · UX · 성능</h3>
+          <ul>
+            <li>대본→콘티·PDF 출판 500(ESM) · 랜딩 2MB 폰트 — Aside 점검으로 발견·수정</li>
+            <li>PERF-WEB-05 폰트 4단 조각 — 공개 6페이지 perf 99</li>
+            <li>사진 복원 검은 사각형 · 불러온 작품 저장 시 중복 생성 수정</li>
+            <li>비로그인 import 안내 · 매핑 화자 누락 · 콘티 카드 중복 문장</li>
+            <li>모바일 진행 표시 라벨 줄바꿈</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2><span class="badge">04</span>타임라인</h2>
+      <div class="card">
+        <ul class="tl">
+          <li><div class="d">11-23 ~ 11-28 · PR #26~#30</div>로컬 복귀 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 장면 메타</li>
+          <li><div class="d">11-29 ~ 11-30 · PR #31~#43</div>AI-ACT-03 캐싱·분석비 · SCRIPT-KO-02 평가셋·3층 · PERF-WEB-05 · prod 장애 2건 · Haiku 5.5 대응 · 감정 결함</li>
+          <li><div class="d">12-02 ~ 12-07 · PR #44~#51</div>비로그인 import 안내 · 캐릭터 매핑 화자 · 콘티 카드 중복 문장 · 모바일 진행 표시</li>
+          <li><div class="d">12-08 ~ 12-09 · PR #52~#61</div>M9-04 저장 벤치 · 4.5MB 한도 · 사진 Storage 업로드·복원·후속 · 증분 저장 · 인증 왕복 1회</li>
+          <li><div class="d">12-09 ~ 12-17 · PR #62~#68</div>샷 라벨 · R2~R4 측정 · Haiku 5.5 확정 · 화자 1층 오귀속·다자 대화 · 자동저장 경량화</li>
+        </ul>
+      </div>
+
+      <h2><span class="badge">05</span>측정 (키·DB 불요 측정은 과금 0 · LLM 수치는 대표 승인 실호출)</h2>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>지표</th><th>11-19</th><th>12-18</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>POD 배치 품질 (룰)</td><td class="num">87.9%</td><td class="num">88.3%</td><td>구도 균형 62.8 → 64.4% · 채택률·대사 보존 100%</td></tr>
+            <tr><td>POD 배치 품질 (LLM 장면 메타)</td><td class="num">—</td><td class="num">90.6%</td><td>Haiku 5.5 · 구도 73.2% · 쪽수 223 → 213 · 응답 캐시로 재측정 과금 0</td></tr>
+            <tr><td>화자 정확도 (1층 룰)</td><td class="num">—</td><td class="num">71.1%</td><td>평가셋 15편 277인용 · 11-30 기준선 61.4% · 정밀도 91.2%</td></tr>
+            <tr><td>화자 정확도 (3층 포함)</td><td class="num">—</td><td class="num">89.5%</td><td>Sonnet 4.6 기준 · Haiku 5.5 86.3% · 청자 완전일치 73.6% · 휴먼 검수 전</td></tr>
+            <tr><td>분석비 / 대본 1건</td><td class="num">—</td><td class="num">≈ $0.002</td><td>Haiku 5.5 · Sonnet 4.6 은 장면 메타 $0.021 + 화자 $0.014</td></tr>
+            <tr><td>저장 p95 (평시 · 100명)</td><td class="num">—</td><td class="num">71ms</td><td>몰림 처리량 40 → 166건/초(증분 저장) · 오류 0</td></tr>
+            <tr><td>웹툰 스크롤 품질</td><td class="num">95.4%</td><td class="num">95.4%</td><td>변화 없음 — 웹툰 모드 개방 결정 대기</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2><span class="badge">06</span>열린 항목</h2>
+      <div class="grid g2">
+        <div class="card tone-err">
+          <h3>🔴 대표님 결정 · 외부 설정</h3>
+          <ul>
+            <li><code>STORYWORK_LLM=1</code> + <code>STORYWORK_LLM_MODEL=claude-haiku-5-5</code> — 켜면 과금 시작, 샷 라벨·화자 3층이 prod 에서 동작</li>
+            <li>웹툰 프리셋 시드 → <b>웹툰 모드 개방 결정</b></li>
+            <li>prod <code>connection_limit=3</code> · main 브랜치 보호 · Preview env</li>
+            <li>중복 작품 4개 · FOLLOWUP-71 17행 삭제 (데이터 삭제)</li>
+            <li>사진 경로 prod 실측(테스트 업로드) · 한글 PDF 육안 · PERF-ADMIN-03 인증 저장</li>
+            <li>화자 평가셋 277개 휴먼 검수</li>
+          </ul>
+        </div>
+        <div class="card tone-ok">
+          <h3>🟢 다음 코드 큐 (키 없이 가능)</h3>
+          <ul>
+            <li>청자 → 말풍선 꼬리 방향 (BUBBLE 연결)</li>
+            <li>화자 1층 잔여 — 장면 첫 인용 · 3인 이상 교대</li>
+            <li>잘라낸 사진의 data URL · 남은 인증 1회 <code>getClaims</code></li>
+            <li>prod Speed Insights 실측 · admin 폰트 조각화</li>
+            <li>플랫폼별 웹툰 분할 높이 프리셋 (개방 결정과 묶임)</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer>
+        출처: <a href="../architecture/roadmap.md">roadmap.md</a> ·
+        <a href="../handoff/SESSION_HANDOFF_2026-11-28.md">SESSION_HANDOFF_2026-11-28.md</a> ·
+        <a href="../plan.html#status">plan.html 진행 현황</a> · 갱신 2026-12-18
+      </footer>
+    </main>
+  </body>
+</html>

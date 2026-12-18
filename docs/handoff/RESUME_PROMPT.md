@@ -1,4 +1,4 @@
-# 새 세션 시작 프롬프트 (2026-11-30 갱신 — PR #1~#35 · M9-01 Lighthouse 게이트 · Anthropic 키 등록 · CONTI-01 · AI-ACT-03 · SCRIPT-KO-02 반영)
+# 새 세션 시작 프롬프트 (2026-12-18 갱신 — PR #1~#68 · SCRIPT-KO-02 후속 · 저장 경로 후속 · 자동저장 경량화 반영)
 
 > 새 Claude Code 세션을 열 때 **"🚀 프롬프트" 섹션부터 끝까지 그대로 복사 붙여넣기** 하세요.
 > 이 파일은 세션 마무리 때마다 갱신됩니다 — 상단 날짜로 최신 여부 확인.
@@ -32,10 +32,18 @@
    - `docs/handoff/SESSION_HANDOFF_2026-11-28.md` — **최신 핸드오프: 완료 내역·미완 액션·함정**
      (직전 `SESSION_HANDOFF_2026-11-16.md` · 이전 누적 함정은 `SESSION_HANDOFF_2026-08-08.md` §5)
    - `docs/architecture/roadmap.md` — 작업 큐 (SW-BIZ (A) · MODE 섹션이 최신)
-   - (시각 요약) `docs/reports/2026-11-19_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
+   - (시각 요약) `docs/reports/2026-12-18_progress_dashboard.html` · `docs/plan.html#status` — 브라우저로 열기
 4. `git log --oneline -10` — 내가 만들지 않은 변경은 사용자 작업으로 보존
 
-### ✅ 현재 상태 (2026-12-10 · PR #1~#63 머지 시점)
+### ✅ 현재 상태 (2026-12-18 · PR #1~#68 머지 시점)
+
+- **prod LLM 모델 Haiku 5.5 확정(PR #65)** — 켤 때 `STORYWORK_LLM_MODEL=claude-haiku-5-5` 를 `STORYWORK_LLM=1` 과 함께 등록
+- **화자 1층 explicit 오귀속 12→1건(PR #66)** — 발화 문장 재사용 차단 · 새 근거 `continuation`(0.6) · 부정형·"깨물었다" 오탐 제외
+- **다자 대화 화자 1층(PR #67)** — 1인칭 서술자 `detectNarrator` · 단락 넘는 화자 태그 · 주고받기 `alternation`(0.5).
+  1층 화자 정확도 61.4 → **71.1%**(정밀도 91.2%) · light-novel 17.9/31.0 → 35.7/41.4% · 배치 품질(룰) 87.9 → 88.3%
+- **자동저장 경량화(PR #68)** — 저장 중 올린 사진을 캔버스·페이지 저장소·로컬 초안에도 URL 로(새로고침 후 재업로드 없음).
+  잘라낸 사진은 캔버스에서 제외. **prod 실측은 테스트 사진 업로드가 필요해 승인 대기**
+- roadmap 163/221(73.8%) · M9 4/4 종결 · 완료됐는데 미체크였던 FOLLOWUP-05·08 · MKT-07 체크(12-18). M0-05 는 브랜치 보호만 남음
 
 - **prod 장애 2건 수정(PR #38 · #39)** — 대본→콘티·PDF 출판 500(ai-script ESM require) · 랜딩 2MB 원본 폰트(이름 충돌).
   Aside 브라우저로 prod 직접 점검 → 보고 https://claude.ai/artifact/1buttjX7kH3xBza962kzKZ
@@ -107,24 +115,21 @@
    (`projects/save` · `script/full-pipeline` · `script/compose`) ③ prod 프리셋 isActive(5번 시드 후).
    main 머지 = prod 배포
 7. **FOLLOWUP-71 prod `중복` 17행 삭제** — 코드는 PR #8 로 완료, 데이터 삭제만 남음(휴먼 게이트)
+8. **prod `DATABASE_URL` `connection_limit=3`** · **중복 작품 4개 정리** — 핸드오프 §2 7·8
+9. **사진 경로 prod 실측**(테스트 사진 업로드 → 확인 → 삭제) · **main 브랜치 보호(M0-05)** — 핸드오프 §2 9·10
 
 > 어시스턴트는 prod DB 변경 CLI(권한 분류기 차단)·키 발급·비밀번호·결제를 수행할 수 없음.
 > 세션 시작 시 `.env.local` 키 존재 여부만 확인(값 출력 금지).
 
-### 🎯 다음 코드 큐 — 키 없이 바로 착수 가능
+### 🎯 다음 코드 큐 — 키 없이 바로 착수 가능 (상세는 핸드오프 §3)
 
-- 🟢 SCRIPT-KO-02 후속: light-novel 다자 대화(69~71%) · 1층 explicit 오귀속 12건 재검토 · 청자 → 말풍선 꼬리 방향(BUBBLE)
-- 🟢 CONTI-01 후속: R2~R4 발화·배치 품질 영향 측정 · ContiBoard 샷 라벨 UI(`/ui-spec`) · 🚦 Inngest 비동기(키 필요)
-- ✅ ~~PERF-WEB-05~~ (11-30) · ~~prod 장애 2건~~ (PR #38·#39) · ~~Haiku 대응~~ (PR #40) · ~~감정 결함~~ (PR #42) · ~~비로그인 안내~~ (PR #44) · ~~캐릭터 매핑 화자 누락~~ (PR #46) · ~~콘티 카드 중복 문장~~ (PR #48) · ~~모바일 진행 표시~~ (PR #50) · ~~사진 저장·복원~~ (PR #53·#54·#55) — 후속: prod Speed Insights 실측 · admin 폰트 조각화
-- ✅ ~~M9-04 부하/벤치~~ (PR #52) — 후속: 몰림 병목 분리 · 증분 저장(PATCH)
-- ✅ ~~사진 후속~~ (PR #57) — 남은 것: 레거시 작품 data URL 로 무거운 로컬 자동저장
-- ✅ ~~FOLLOWUP-71 코드~~ (PR #8) · ~~M9-01~~ (PR #27) · ~~CONTI-01~~ (PR #29, 11-28) · ~~AI-ACT-03~~ (PR #31·#32, 11-29) · ~~SCRIPT-KO-02~~ (PR #34·#35, 11-30) · ~~PERF-WEB-05~~ (11-30)
-- ✅ ~~키보드 잔여(모달 포커스 · RightPanel 탭)~~ — 11-19 PR #23 · #24
-- ✅ `.nvmrc` v25 → v24 (운영 Vercel 24.x 와 일치, 2026-11-17). `engines.node: >=20.0.0` 고정 여부는 별도 검토
-- 🟢 플랫폼별 웹툰 분할 높이 프리셋 — 규격 확인 후 `maxSliceHeightPx` 메뉴 노출
+- 🟢 청자 → 말풍선 꼬리 방향(BUBBLE 연결, 3층 `addressees` 사용 — 실효는 LLM 활성 후)
+- 🟢 화자 1층 잔여 — 장면 첫 인용 · 3인 이상 교대(룰 한계에 가까움)
+- 🟢 잘라낸 사진의 data URL(crop 좌표 환산) · 남은 인증 1회 `getClaims`(비대칭 JWT 키 확인 먼저)
+- 🟢 prod Speed Insights 실측 · admin 폰트 조각화 검토 · 플랫폼별 웹툰 분할 높이 프리셋(웹툰 개방과 묶임)
+- ✅ ~~SCRIPT-KO-02 후속 explicit 오귀속·다자 대화~~ (PR #66·#67) · ~~CONTI-01 후속~~ (PR #62·#63) · ~~저장 경로·사진 후속~~ (PR #52~#61·#68)
 - ⏸ LAYOUT-06 · 웹툰 상한/화면 지표 상수 교정 — 실사용 로그(FOLLOWUP-60) 이후
-- 🚦 AI-ACT-01 실 임베딩 — Voyage 또는 OpenAI 키 필요
-- 🚦 기타 게이트: onnxruntime-node(BUBBLE-02) · Upstash(SEC-RATE-01) · POSE3D-01 결제
+- 🚦 AI-ACT-01 실 임베딩(Voyage/OpenAI 키) · Inngest 비동기 · onnxruntime-node(BUBBLE-02) · Upstash(SEC-RATE-01) · POSE3D-01 결제
 
 ### 🔧 핵심 환경 (반복 질문 방지)
 
@@ -219,6 +224,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **SCRIPT-KO-02 후속**(light-novel 다자 대화 · 1층 explicit 오귀속 12건 · 청자 → 말풍선 꼬리. 대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **청자 → 말풍선 꼬리 방향**(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
