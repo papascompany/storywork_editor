@@ -59,9 +59,9 @@ function collectImages(objects: FabricObject[], out: FabricImage[]): void {
 
 /**
  * 캔버스의 사진 객체 src 를 바꾼다 — 바꾼 객체 수.
- * 서버가 재인코딩하며 해상도를 줄였을 수 있어 화면 크기(scaled width/height)를 유지하도록 scale 을 맞춘다.
- * 잘라내기(crop)가 걸린 사진은 해상도가 바뀌면 잘린 영역이 어긋나므로 바꾸지 않는다(data URL 유지).
- * undo 기록에는 남기지 않는다(내용이 같은 사진이므로).
+ * 서버가 재인코딩하며 해상도를 줄였을 수 있어, 교체 전후 원본 크기 비율로 잘라내기(crop) 좌표·크기를 환산하고
+ * 화면 크기(scaled width/height)가 그대로 되게 scale 을 맞춘다. (fabric `setSrc` 는 width/height 를 새 원본 크기로
+ * 되돌리고 cropX/cropY 는 그대로 둔다.) undo 기록에는 남기지 않는다(내용이 같은 사진이므로).
  */
 export async function swapImagesOnCanvas(
   canvas: Canvas,
@@ -75,21 +75,34 @@ export async function swapImagesOnCanvas(
   for (const img of images) {
     const url = map.get(img.getSrc())
     if (!url) continue
-    // 잘라낸 사진은 잘린 영역 좌표가 원본 해상도 기준이라, 재인코딩으로 해상도가 바뀌면 어긋난다 → 건너뜀
-    if ((img.cropX ?? 0) !== 0 || (img.cropY ?? 0) !== 0) continue
-    const scaledW = img.getScaledWidth()
-    const scaledH = img.getScaledHeight()
-    const before = { width: img.width, height: img.height }
+    const before = {
+      natural: img.getOriginalSize(),
+      cropX: img.cropX ?? 0,
+      cropY: img.cropY ?? 0,
+      width: img.width,
+      height: img.height,
+      scaledW: img.getScaledWidth(),
+      scaledH: img.getScaledHeight(),
+    }
     try {
       await img.setSrc(url, { crossOrigin: 'anonymous' })
     } catch (err) {
       console.warn('[swap-uploaded-images] 사진 교체 실패 — data URL 유지:', err)
       continue
     }
-    const resized = img.width !== before.width || img.height !== before.height
-    if (resized && img.width > 0 && img.height > 0) {
-      img.set({ scaleX: scaledW / img.width, scaleY: scaledH / img.height })
-    }
+    const natural = img.getOriginalSize()
+    const rx = before.natural.width > 0 ? natural.width / before.natural.width : 1
+    const ry = before.natural.height > 0 ? natural.height / before.natural.height : 1
+    const width = before.width * rx
+    const height = before.height * ry
+    img.set({
+      cropX: before.cropX * rx,
+      cropY: before.cropY * ry,
+      width,
+      height,
+      ...(width > 0 &&
+        height > 0 && { scaleX: before.scaledW / width, scaleY: before.scaledH / height }),
+    })
     img.setCoords()
     swapped++
   }

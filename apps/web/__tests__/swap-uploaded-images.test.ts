@@ -90,12 +90,26 @@ describe('swapImagesInPageStore', () => {
 })
 
 describe('swapImagesOnCanvas', () => {
-  /** setSrc 를 흉내 — 실제 로딩 없이 해상도만 바꾼다 */
-  function image(src: string, size: { width: number; height: number }, extra = {}) {
+  /**
+   * fabric 사진 객체 + setSrc 흉내 — 실제 로딩 없이 fabric 처럼 원본 크기를 바꾸고
+   * width/height 를 새 원본 크기로 되돌린다(cropX/cropY 는 그대로)
+   */
+  function image(
+    src: string,
+    natural: { width: number; height: number },
+    extra: Record<string, number> = {},
+    after?: { width: number; height: number },
+  ) {
     const el = document.createElement('img')
     el.src = src
-    const img = new FabricImage(el, { width: size.width, height: size.height, ...extra })
-    return img
+    const img = new FabricImage(el, { width: natural.width, height: natural.height, ...extra })
+    let current = natural
+    vi.spyOn(img, 'getOriginalSize').mockImplementation(() => current)
+    const setSrc = vi.spyOn(img, 'setSrc').mockImplementation(async function (this: FabricImage) {
+      current = after ?? natural
+      this.set({ width: current.width, height: current.height })
+    })
+    return { img, setSrc }
   }
   function fakeCanvas(objects: unknown[]) {
     return {
@@ -105,41 +119,63 @@ describe('swapImagesOnCanvas', () => {
   }
 
   it('올린 사진의 src 를 바꾸고, 해상도가 줄었으면 화면 크기를 유지한다', async () => {
-    const img = image(DATA_A, { width: 2000, height: 1000 }, { scaleX: 0.2, scaleY: 0.2 })
-    const setSrc = vi.spyOn(img, 'setSrc').mockImplementation(async function (this: FabricImage) {
-      this.set({ width: 1000, height: 500 })
-    })
+    const { img, setSrc } = image(
+      DATA_A,
+      { width: 2000, height: 1000 },
+      { scaleX: 0.2, scaleY: 0.2 },
+      { width: 1000, height: 500 },
+    )
     const canvas = fakeCanvas([img])
 
     expect(await swapImagesOnCanvas(canvas, MAP)).toBe(1)
     expect(setSrc).toHaveBeenCalledWith(URL_A, { crossOrigin: 'anonymous' })
+    expect(img.width).toBe(1000)
     expect(img.getScaledWidth()).toBeCloseTo(400)
     expect(img.getScaledHeight()).toBeCloseTo(200)
     expect(canvas.requestRenderAll).toHaveBeenCalled()
   })
 
+  it('잘라낸 사진은 잘린 영역을 새 해상도로 환산해 같은 부분·같은 크기로 보인다', async () => {
+    // 원본 2000×1000 에서 (400,200) 부터 1000×500 을 잘라 0.3 배로 표시 → 화면 300×150
+    const { img } = image(
+      DATA_A,
+      { width: 2000, height: 1000 },
+      { cropX: 400, cropY: 200, width: 1000, height: 500, scaleX: 0.3, scaleY: 0.3 },
+      { width: 1000, height: 500 },
+    )
+    img.set({ width: 1000, height: 500 }) // 생성자 옵션 순서와 무관하게 잘린 크기로
+    expect(await swapImagesOnCanvas(fakeCanvas([img]), MAP)).toBe(1)
+    expect(img.cropX).toBeCloseTo(200)
+    expect(img.cropY).toBeCloseTo(100)
+    expect(img.width).toBeCloseTo(500)
+    expect(img.height).toBeCloseTo(250)
+    expect(img.getScaledWidth()).toBeCloseTo(300)
+    expect(img.getScaledHeight()).toBeCloseTo(150)
+  })
+
+  it('해상도가 같으면 잘린 영역을 그대로 둔다', async () => {
+    const { img } = image(DATA_A, { width: 800, height: 600 }, { cropX: 100, cropY: 50 })
+    img.set({ width: 400, height: 300 })
+    expect(await swapImagesOnCanvas(fakeCanvas([img]), MAP)).toBe(1)
+    expect(img.cropX).toBe(100)
+    expect(img.cropY).toBe(50)
+    expect(img.width).toBe(400)
+    expect(img.height).toBe(300)
+  })
+
   it('그룹 안의 사진도 바꾸고, 목록에 없는 사진은 그대로', async () => {
     const inGroup = image(DATA_A, { width: 10, height: 10 })
     const other = image(DATA_B, { width: 10, height: 10 })
-    const spyIn = vi.spyOn(inGroup, 'setSrc').mockResolvedValue(undefined)
-    const spyOther = vi.spyOn(other, 'setSrc').mockResolvedValue(undefined)
 
-    expect(await swapImagesOnCanvas(fakeCanvas([new Group([inGroup]), other]), MAP)).toBe(1)
-    expect(spyIn).toHaveBeenCalled()
-    expect(spyOther).not.toHaveBeenCalled()
-  })
-
-  it('잘라낸 사진은 바꾸지 않는다(해상도가 바뀌면 잘린 영역이 어긋남)', async () => {
-    const cropped = image(DATA_A, { width: 10, height: 10 }, { cropX: 5 })
-    const spy = vi.spyOn(cropped, 'setSrc').mockResolvedValue(undefined)
-    expect(await swapImagesOnCanvas(fakeCanvas([cropped]), MAP)).toBe(0)
-    expect(spy).not.toHaveBeenCalled()
+    expect(await swapImagesOnCanvas(fakeCanvas([new Group([inGroup.img]), other.img]), MAP)).toBe(1)
+    expect(inGroup.setSrc).toHaveBeenCalled()
+    expect(other.setSrc).not.toHaveBeenCalled()
   })
 
   it('불러오기에 실패하면 data URL 을 유지하고 넘어간다', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const img = image(DATA_A, { width: 10, height: 10 })
-    vi.spyOn(img, 'setSrc').mockRejectedValue(new Error('cors'))
+    const { img, setSrc } = image(DATA_A, { width: 10, height: 10 })
+    setSrc.mockRejectedValue(new Error('cors'))
     const canvas = fakeCanvas([img])
     expect(await swapImagesOnCanvas(canvas, MAP)).toBe(0)
     expect(canvas.requestRenderAll).not.toHaveBeenCalled()
