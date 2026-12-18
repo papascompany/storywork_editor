@@ -9,7 +9,11 @@ import { FabricImage } from 'fabric'
 import type { FabricObject } from 'fabric'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { deserializeFromJson, IMAGE_PLACEHOLDER_FILL } from '../src/serialize/fromJson.js'
+import {
+  deserializeFromJson,
+  IMAGE_PLACEHOLDER_FILL,
+  imageScaleFor,
+} from '../src/serialize/fromJson.js'
 
 const SRC = 'https://example.supabase.co/storage/v1/object/public/user-images/u1/a.png'
 
@@ -38,8 +42,11 @@ function imageLayer(
   } as LayerJson
 }
 
-function fakeImage(): FabricImage {
-  return new FabricImage(document.createElement('canvas'))
+function fakeImage(width = 300, height = 150): FabricImage {
+  const el = document.createElement('canvas')
+  el.width = width
+  el.height = height
+  return new FabricImage(el)
 }
 
 function dataOf(obj: FabricObject | undefined): { id?: string; meta?: Record<string, unknown> } {
@@ -99,5 +106,37 @@ describe('이미지 레이어 복원', () => {
     )
     expect(spy).not.toHaveBeenCalled()
     expect(objects[0]?.fill).toBe('#ffeecc')
+  })
+})
+
+describe('사진 해상도가 바뀐 경우 화면 크기 유지', () => {
+  it('저장 당시 픽셀 크기와 같으면 저장된 scale 그대로', () => {
+    expect(
+      imageScaleFor({ width: 2000, height: 1000 }, { width: 2000, height: 1000 }, 0.2, 0.2),
+    ).toEqual({
+      scaleX: 0.2,
+      scaleY: 0.2,
+    })
+  })
+
+  it('해상도가 줄었으면 저장 당시 화면 크기가 되게 scale 을 키운다', () => {
+    const s = imageScaleFor({ width: 1500, height: 750 }, { width: 2000, height: 1000 }, 0.2, 0.2)
+    expect(s.scaleX * 1500).toBeCloseTo(400)
+    expect(s.scaleY * 750).toBeCloseTo(200)
+  })
+
+  it('픽셀 크기가 기록되지 않은 레이어(자동 배치 포즈 등)는 건드리지 않는다', () => {
+    expect(imageScaleFor({ width: 1500, height: 750 }, {}, 1, 1)).toEqual({ scaleX: 1, scaleY: 1 })
+  })
+
+  it('복원 경로에 적용된다', async () => {
+    vi.spyOn(FabricImage, 'fromURL').mockResolvedValue(fakeImage(150, 75))
+    const { objects } = await deserializeFromJson(
+      page([imageLayer('prop', { type: 'Image', src: SRC, width: 300, height: 150 })]),
+      150,
+    )
+    const img = objects[0] as FabricImage
+    expect(img.getScaledWidth()).toBeCloseTo(150) // 300 × 0.5
+    expect(img.getScaledHeight()).toBeCloseTo(75)
   })
 })

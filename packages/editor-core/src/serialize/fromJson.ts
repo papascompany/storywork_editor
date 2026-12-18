@@ -32,6 +32,26 @@ export async function deserializeFromJson(
   }
 }
 
+/**
+ * 사진의 scale. 보통은 저장된 scaleX/Y 그대로다. 다만 편집기가 저장한 사진(toJson 이 저장 당시 픽셀 width/height 를
+ * 함께 기록)인데 지금 불러온 파일의 해상도가 다르면 — 업로드 때 서버가 긴 변 4096px 로 줄이거나 4MB 초과라
+ * 클라이언트가 줄인 경우 — 저장된 scale 로는 화면 크기가 달라지므로 저장 당시 화면 크기가 되게 맞춘다.
+ * 픽셀 크기가 기록되지 않은 레이어(자동 배치 포즈 등)는 건드리지 않는다.
+ */
+export function imageScaleFor(
+  loaded: { width: number; height: number },
+  saved: { width?: unknown; height?: unknown },
+  scaleX: number,
+  scaleY: number,
+): { scaleX: number; scaleY: number } {
+  const w = saved.width
+  const h = saved.height
+  if (typeof w !== 'number' || typeof h !== 'number' || w <= 0 || h <= 0) return { scaleX, scaleY }
+  if (loaded.width <= 0 || loaded.height <= 0) return { scaleX, scaleY }
+  if (loaded.width === w && loaded.height === h) return { scaleX, scaleY }
+  return { scaleX: (w * scaleX) / loaded.width, scaleY: (h * scaleY) / loaded.height }
+}
+
 async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<FabricObject | null> {
   const fabricDef = layer.fabric
 
@@ -89,8 +109,7 @@ async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<Fabri
       img.set({
         left: mmToPx(leftMm, dpi),
         top: mmToPx(topMm, dpi),
-        scaleX,
-        scaleY,
+        ...imageScaleFor(img, fabricDef, scaleX, scaleY),
         angle: typeof fabricDef['angle'] === 'number' ? fabricDef['angle'] : 0,
         opacity: typeof fabricDef['opacity'] === 'number' ? fabricDef['opacity'] : 1,
         flipX: typeof fabricDef['flipX'] === 'boolean' ? fabricDef['flipX'] : false,
