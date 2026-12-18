@@ -152,7 +152,7 @@
   <nav>
     <div class="group">전체</div>
     <a href="#overview" class="active">개요</a>
-    <a href="#status">진행 현황 (2026-11-19)</a>
+    <a href="#status">진행 현황 (2026-12-18)</a>
     <a href="#decisions-now">지금 결정해야 할 것</a>
     <a href="#roadmap">개발 로드맵 (M0–M9)</a>
     <a href="#bizmodel">비즈니스 모델 & 수익 (사업화)</a>
@@ -227,60 +227,60 @@
 </section>
 
 <section id="status">
-  <h2>진행 현황 — 2026-11-19 기준 <span class="pill ok">PR #1~#24 머지</span></h2>
-  <p class="lead">roadmap 체크박스 <b>154 / 220</b> 완료(70%). 핵심 제품 경로(M1~M6 · MODE · 페이지 시스템 · BOARD)는 모두 닫혔고, 남은 것은 출시 전 안정화(M9) · 결제(M7) · AI 실가동(키 대기)입니다. 수치 출처: <a href="architecture/roadmap.md">roadmap.md</a> · 상세: <a href="handoff/SESSION_HANDOFF_2026-11-16.md">최신 핸드오프</a> · 스냅샷: <a href="reports/2026-11-19_progress_dashboard.html">진행 대시보드 2026-11-19</a>.</p>
+  <h2>진행 현황 — 2026-12-18 기준 <span class="pill ok">PR #1~#68 머지</span></h2>
+  <p class="lead">roadmap 체크박스 <b>163 / 221</b> 완료(73.8%). 핵심 제품 경로(M1~M6 · MODE · 페이지 시스템 · BOARD)에 이어 <b>M9 안정화도 4/4 종결</b>했습니다. 남은 것은 LLM 스위치·웹툰 개방 같은 대표 결정, 결제(M7), 외부 키가 필요한 AI 실가동입니다. 수치 출처: <a href="architecture/roadmap.md">roadmap.md</a> · 상세: <a href="handoff/SESSION_HANDOFF_2026-11-28.md">최신 핸드오프</a> · 스냅샷: <a href="reports/2026-12-18_progress_dashboard.html">진행 대시보드 2026-12-18</a>.</p>
   <div class="grid g4" style="margin-top:12px">
-    <div class="card"><h3>✅ 완료 트랙</h3><p>M1 · M3 · M4 · M5 · M6 · MODE(웹툰/POD) · 페이지 시스템 · BOARD</p></div>
-    <div class="card"><h3>🟡 진행 중</h3><p>M9 안정화 2/4 · LEGAL-OPS 6/9 · SW-BIZ 8/20 · M8 3/6</p></div>
+    <div class="card"><h3>✅ 완료 트랙</h3><p>M1 · M3 · M4 · M5 · M6 · M9 · MODE(웹툰/POD) · 페이지 시스템 · BOARD · CONTI</p></div>
+    <div class="card"><h3>🟡 진행 중</h3><p>SW-BIZ (A) AI 실가동 9/11 · SCRIPT-KO 2/3 · LEGAL-OPS 6/9 · M8 3/6 · FOLLOWUP 36/49</p></div>
     <div class="card"><h3>⏸ 대기</h3><p>M7 결제 0/4 · COMMS 0/4 · COMMERCE-EXT 0/6 (결제 연동 = 휴먼 게이트)</p></div>
-    <div class="card"><h3>📈 측정</h3><p>POD 223p · 채택률·대사 보존 100% · 품질 87.9% / 웹툰 264seg · 스크롤 95.4%</p></div>
+    <div class="card"><h3>📈 측정</h3><p>배치 품질 룰 88.3% · LLM 메타 90.6% / 화자 1층 71.1% · 3층 89.5% / 저장 p95 71ms / Lighthouse 99</p></div>
   </div>
 
-  <h3 style="margin-top:18px">이번 사이클 (2026-11-05 ~ 11-19) 완료</h3>
+  <h3 style="margin-top:18px">이번 사이클 (2026-11-23 ~ 12-17) 완료</h3>
   <div class="grid g3" style="margin-top:8px">
     <div class="card">
-      <h4>웹툰 · 원고 품질</h4>
+      <h4>대본 분석 · AI</h4>
       <ul style="margin:6px 0 0 18px;padding:0;color:var(--ink2)">
-        <li>MODE-05 웹툰 이미지 내보내기(시퀀스 ZIP · 롱 이미지)</li>
-        <li>MODE-06 화면 스크롤 품질 지표 · LAYOUT-07/08</li>
-        <li>SCRIPT-KO-05/06 서술 손실 버그 2건 — 원고 18.5% 복구</li>
+        <li><span class="pill ok">CONTI-01</span> 장면 메타 영속화 · 샷 라벨 · R2~R4 측정(배치 90.6%)</li>
+        <li><span class="pill ok">AI-ACT-03</span> 프롬프트 캐싱 실적용 · 분석비 실측</li>
+        <li><span class="pill ok">SCRIPT-KO-02</span> 화자·청자 평가셋 + 3층 폴백 · 1층 61.4→71.1%</li>
+        <li>prod 모델 Haiku 5.5 확정</li>
       </ul>
     </div>
     <div class="card">
-      <h4>M9 안정화 · 접근성</h4>
+      <h4>저장 경로 · 안정화</h4>
       <ul style="margin:6px 0 0 18px;padding:0;color:var(--ink2)">
-        <li><span class="pill ok">M9-02</span> 키보드 E2E 5종(CI) + 단축키·inert·복제 선택 버그 3건</li>
-        <li>모달 5종 포커스 복귀 + Tab 트랩 (WCAG 2.4.3)</li>
-        <li>RightPanel 사용자가 고른 탭 유지</li>
-        <li><span class="pill ok">M9-03</span> PDF 이미지 SSRF 차단 · XSS/업로드 0 위반</li>
+        <li><span class="pill ok">M9-01</span> Lighthouse 회귀 게이트 · <span class="pill ok">M9-04</span> 동시 편집 100 벤치</li>
+        <li>사진 Storage 업로드(ADR-0020) · 4.5MB 한도 · 증분 저장</li>
+        <li>저장 인증 왕복 3→1회 · 자동저장 경량화</li>
       </ul>
     </div>
     <div class="card">
-      <h4>성능 · CI · 법무</h4>
+      <h4>prod 장애 · UX · 성능</h4>
       <ul style="margin:6px 0 0 18px;padding:0;color:var(--ink2)">
-        <li>폰트 preload 제거 — FCP p75 admin −42% · web 랜딩 400→284ms</li>
-        <li>시각 회귀가 500 페이지를 찍던 문제 수정(더미 env)</li>
-        <li>CI Node 24 · Playwright 1.64.1 · ESLint 의존성 매트릭스 실동작</li>
-        <li>LEGAL-03 쿠키 동의(분석 도구 켜질 때 노출)</li>
+        <li>ESM 500 · 2MB 폰트 — Aside prod 점검으로 발견·수정</li>
+        <li><span class="pill ok">PERF-WEB-05</span> 공개 6페이지 perf 99</li>
+        <li>사진 복원 · 중복 작품 생성 · 매핑 화자 · 모바일 진행 표시</li>
       </ul>
     </div>
   </div>
 
   <div class="grid g2" style="margin-top:14px">
     <div class="card" style="border-left:3px solid var(--err)">
-      <h4>🔴 대표님 액션 (자동 진행 불가)</h4>
+      <h4>🔴 대표님 결정 · 외부 설정</h4>
       <ul style="margin:6px 0 0 18px;padding:0;color:var(--ink2)">
-        <li><code>AI_GATEWAY_API_KEY</code> 등록 — CONTI-01 · AI-ACT-03 · SCRIPT-KO-02 착수 조건</li>
-        <li>PERF-ADMIN-03 인증 저장 · prod 한글 PDF 육안 확인</li>
-        <li>웹툰 프리셋 시드 재실행 → <b>웹툰 모드 개방 결정</b>(코드 준비 완료)</li>
+        <li><code>STORYWORK_LLM=1</code> + <code>STORYWORK_LLM_MODEL=claude-haiku-5-5</code> (과금 시작)</li>
+        <li>웹툰 프리셋 시드 → <b>웹툰 모드 개방 결정</b>(코드 준비 완료)</li>
+        <li><code>connection_limit=3</code> · main 브랜치 보호 · 중복 작품·FOLLOWUP-71 데이터 삭제</li>
+        <li>사진 경로 prod 실측 · 한글 PDF 육안 · 화자 평가셋 휴먼 검수</li>
       </ul>
     </div>
     <div class="card" style="border-left:3px solid var(--ok)">
       <h4>🟢 다음 코드 큐 (키 없이 가능)</h4>
       <ul style="margin:6px 0 0 18px;padding:0;color:var(--ink2)">
-        <li>FOLLOWUP-71 <code>중복</code> 폴더 17장 정합화 (로컬 자산 필요)</li>
-        <li>M9-01 Lighthouse 90+ 회귀 게이트 · M9-04 동시 편집 100 부하</li>
-        <li>플랫폼별 웹툰 분할 높이 프리셋</li>
+        <li>청자 → 말풍선 꼬리 방향 (BUBBLE 연결)</li>
+        <li>화자 1층 잔여 · 잘라낸 사진 data URL · <code>getClaims</code></li>
+        <li>Speed Insights 실측 · admin 폰트 조각화 · 웹툰 분할 높이 프리셋</li>
       </ul>
     </div>
   </div>
@@ -797,8 +797,8 @@
 
   <h3 style="margin-top:18px">M9 · Stabilization</h3>
   <details class="task">
-    <summary><span class="id">M9-01</span><span class="t">Lighthouse 90+ 핵심 페이지</span><span class="pill err">@qa-tester</span></summary>
-    <div class="body"><div class="kv"><b>DoD</b><span>회귀 게이트 등록</span></div></div>
+    <summary><span class="id">M9-01</span><span class="t">Lighthouse 90+ 핵심 페이지</span><span class="pill ok">✅ 2026-11-24</span></summary>
+    <div class="body"><div class="kv"><b>DoD</b><span>회귀 게이트 등록</span></div><div class="kv"><b>결과</b><span>CI 공개 6페이지 하한 검사(scripts/lighthouse-gate.ts, PR #27) · PERF-WEB-05 로 perf 전부 99</span></div></div>
   </details>
   <details class="task">
     <summary><span class="id">M9-02</span><span class="t">키보드 시나리오 5개 통과</span><span class="pill ok">✅ 2026-11-19</span></summary>
@@ -809,8 +809,8 @@
     <div class="body"><div class="kv"><b>DoD</b><span>0 위반 또는 사유 + 후속 이슈</span></div><div class="kv"><b>결과</b><span>SSRF 1건 수정(pdf-engine 이미지 출처 허용 목록) · XSS/업로드 0 위반 — audit/2026-11-18_m9-03-security.md (PR #19)</span></div></div>
   </details>
   <details class="task">
-    <summary><span class="id">M9-04</span><span class="t">부하/벤치 — 동시 편집 100</span><span class="pill err">@qa-tester</span> <span class="pill">@architect</span></summary>
-    <div class="body"><div class="kv"><b>DoD</b><span>p95 응답 ≤ 500ms</span></div></div>
+    <summary><span class="id">M9-04</span><span class="t">부하/벤치 — 동시 편집 100</span><span class="pill ok">✅ 2026-12-08</span></summary>
+    <div class="body"><div class="kv"><b>DoD</b><span>p95 응답 ≤ 500ms</span></div><div class="kv"><b>결과</b><span>평시 p95 71ms · 오류 0 (PR #52) · 후속 증분 저장으로 몰림 처리량 40→166건/초(PR #59) — audit/2026-12-08_m9-04-save-bench.md</span></div></div>
   </details>
 </section>
 
