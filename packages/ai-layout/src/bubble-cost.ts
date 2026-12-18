@@ -4,6 +4,7 @@
  * research 2026-07-21 §4.3:
  *   cost = w1·(화자 mouth 근접 + 꼬리 각도) + w2·중요영역(얼굴 bbox) 가림 페널티
  *        + w3·읽기순서 단조성 위반 + w4·패널 경계 침범        ← 전부 결정론 룰
+ *        + w5·청자 반대편 (대사에 청자가 있고 그 인물이 지면에 있을 때만)
  *
  * 좌표계: 0..1 정규화 (판형 기준). 각 항은 [0,1] 로 정규화 후 가중 합산.
  * 결정론: 순열의 사전순 탐색 + 엄격 비교(<) — 같은 입력 → 같은 배치.
@@ -47,6 +48,8 @@ export interface BubbleCostWeights {
   readingOrder: number
   /** w4 — 패널 경계 침범 */
   boundary: number
+  /** w5 — 말풍선이 화자 기준 청자의 반대편에 놓임 (SCRIPT-KO-02 청자 연결) */
+  addresseeSide: number
 }
 
 export const DEFAULT_BUBBLE_COST_WEIGHTS: BubbleCostWeights = {
@@ -54,12 +57,15 @@ export const DEFAULT_BUBBLE_COST_WEIGHTS: BubbleCostWeights = {
   occlusion: 1.5,
   readingOrder: 0.8,
   boundary: 2.0,
+  addresseeSide: 0.5,
 }
 
 export interface BubbleCostBreakdown {
   proximity: number
   occlusion: number
   boundary: number
+  /** 청자 반대편 (청자 정보가 없으면 0) */
+  addresseeSide: number
   /** 가중 합 (읽기순서 항은 배치 전체에 대해 별도 합산) */
   total: number
 }
@@ -136,6 +142,29 @@ export function proximityCost(bubble: NormRect, anchor: SpeakerAnchor): number {
   return clamp01(dist * 0.7 + upwardTailPenalty * 0.3)
 }
 
+/** 화자와 청자의 가로 차가 이보다 작으면 방향을 정하지 않는다 (같은 세로줄) */
+const ADDRESSEE_MIN_DX = 0.05
+/** 말풍선 중심이 화자 입에서 청자 반대쪽으로 이만큼(판형 폭 비율) 가면 최대 비용 */
+const ADDRESSEE_FULL_OFFSET = 0.25
+
+/**
+ * w5 — 청자 반대편. 만화 관행상 꼬리는 화자를 가리키므로 청자는 꼬리 끝이 아니라
+ * **말풍선을 화자의 어느 쪽에 둘지**를 정한다: 대화 상대 쪽(둘 사이)에 두면 시선이 화자→청자로 이어진다.
+ * 청자가 여럿이면 입 위치 평균 쪽. 청자가 없거나 지면에 없으면 0 — 기존 배치를 바꾸지 않는다.
+ */
+export function addresseeSideCost(
+  bubble: NormRect,
+  speaker: SpeakerAnchor,
+  addressees: readonly SpeakerAnchor[],
+): number {
+  if (addressees.length === 0) return 0
+  const targetX = addressees.reduce((sum, a) => sum + a.mouth.x, 0) / addressees.length
+  const dir = targetX - speaker.mouth.x
+  if (Math.abs(dir) < ADDRESSEE_MIN_DX) return 0
+  const offset = rectCenter(bubble).x - speaker.mouth.x
+  return clamp01((-Math.sign(dir) * offset) / ADDRESSEE_FULL_OFFSET)
+}
+
 /**
  * w2 — 얼굴 가림. 모든 캐릭터 얼굴 bbox 대비 "얼굴이 가려진 비율"의 최댓값.
  */
@@ -194,16 +223,22 @@ export function bubbleSlotCost(
   format: LayoutFormat,
   weights: BubbleCostWeights = DEFAULT_BUBBLE_COST_WEIGHTS,
   panel?: NormRect,
+  addressees: readonly SpeakerAnchor[] = [],
 ): BubbleCostBreakdown {
   const proximity = anchor ? proximityCost(bubble, anchor) : 0
   const occlusion = occlusionCost(bubble, allFaces)
   const boundary = boundaryCost(bubble, format, panel)
+  const addresseeSide = anchor ? addresseeSideCost(bubble, anchor, addressees) : 0
   return {
     proximity,
     occlusion,
     boundary,
+    addresseeSide,
     total:
-      weights.proximity * proximity + weights.occlusion * occlusion + weights.boundary * boundary,
+      weights.proximity * proximity +
+      weights.occlusion * occlusion +
+      weights.boundary * boundary +
+      weights.addresseeSide * addresseeSide,
   }
 }
 
@@ -212,8 +247,11 @@ export function bubbleSlotCost(
 // ─────────────────────────────────────────────
 
 export interface AssignBubblesInput {
-  /** 대사 목록 (서사 순서). speaker 는 canonical 캐릭터명 */
-  lines: ReadonlyArray<{ speaker?: string | null }>
+  /**
+   * 대사 목록 (서사 순서). speaker 는 canonical 캐릭터명.
+   * addressees 는 청자(3층 LLM 만 채움) — anchors 와 같은 키로 넘긴다
+   */
+  lines: ReadonlyArray<{ speaker?: string | null; addressees?: readonly string[] | null }>
   /** 말풍선 슬롯 후보 */
   slots: readonly LayoutSlot[]
   /** 캐릭터명 → 앵커 */
@@ -270,7 +308,13 @@ export function assignBubblesByCost(input: AssignBubblesInput): AssignBubblesRes
   // 라인별 × 슬롯별 3항 비용 사전 계산
   const slotCosts: BubbleCostBreakdown[][] = lines.slice(0, k).map((line) => {
     const anchor = line.speaker ? anchors.get(line.speaker) : undefined
-    return slots.map((slot) => bubbleSlotCost(slot, anchor, allFaces, format, weights, panel))
+    const listeners = (line.addressees ?? [])
+      .filter((name) => name !== line.speaker)
+      .map((name) => anchors.get(name))
+      .filter((a): a is SpeakerAnchor => a !== undefined)
+    return slots.map((slot) =>
+      bubbleSlotCost(slot, anchor, allFaces, format, weights, panel, listeners),
+    )
   })
 
   const evaluate = (order: number[]): number => {

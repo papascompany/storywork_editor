@@ -2,7 +2,7 @@
  * bubble-cost.test.ts — 말풍선 배치 비용함수 4항 + 자동 QA (BUBBLE-02)
  *
  * 검증 항목:
- *  - 항별 비용: 근접(거리·꼬리 방향), 얼굴 가림, 읽기순서 역행, 경계 침범
+ *  - 항별 비용: 근접(거리·꼬리 방향), 얼굴 가림, 읽기순서 역행, 경계 침범, 청자 반대편
  *  - assignBubblesByCost: 화자별 최적 슬롯 매핑, 결정론, 그리디 폴백
  *  - speakerAnchorFromPoseSlot: 키포인트 투영 + 휴리스틱 폴백
  *  - evaluateBubblePlacement: IoU 매칭·누락·초과·얼굴 가림 리포트
@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  addresseeSideCost,
   assignBubblesByCost,
   boundaryCost,
   DEFAULT_BUBBLE_COST_WEIGHTS,
@@ -234,6 +235,72 @@ describe('assignBubblesByCost', () => {
 // ─────────────────────────────────────────────
 // evaluateBubblePlacement — 자동 QA
 // ─────────────────────────────────────────────
+
+describe('addresseeSideCost — w5 청자 반대편', () => {
+  const speaker = anchor('하린', 0.5, 0.6)
+  const right = anchor('서준', 0.85, 0.6)
+  const toward: NormRect = { x: 0.55, y: 0.1, w: 0.3, h: 0.15 } // 중심 0.7 — 청자 쪽
+  const away: NormRect = { x: 0.15, y: 0.1, w: 0.3, h: 0.15 } // 중심 0.3 — 반대쪽
+
+  it('청자 쪽은 0, 반대쪽은 거리에 비례해 커진다', () => {
+    expect(addresseeSideCost(toward, speaker, [right])).toBe(0)
+    expect(addresseeSideCost(away, speaker, [right])).toBeCloseTo(0.8)
+  })
+
+  it('청자가 없거나 화자와 같은 세로줄이면 0', () => {
+    expect(addresseeSideCost(away, speaker, [])).toBe(0)
+    expect(addresseeSideCost(away, speaker, [anchor('도현', 0.52, 0.3)])).toBe(0)
+  })
+
+  it('청자가 여럿이면 입 위치 평균 쪽', () => {
+    const left = anchor('도현', 0.1, 0.6)
+    const farRight = anchor('세라', 0.95, 0.6)
+    // 평균 x = 0.525 → 화자와 0.025 차이라 방향 없음
+    expect(addresseeSideCost(away, speaker, [left, farRight])).toBe(0)
+    // 둘 다 왼쪽이면 오른쪽 말풍선이 반대편
+    expect(addresseeSideCost(toward, speaker, [left, anchor('세라', 0.2, 0.6)])).toBeGreaterThan(0)
+  })
+})
+
+describe('assignBubblesByCost — 청자 반영', () => {
+  const anchors = new Map([
+    ['하린', anchor('하린', 0.5, 0.6)],
+    ['서준', anchor('서준', 0.85, 0.6)],
+  ])
+  // 왼쪽 슬롯이 화자 입에 조금 더 가깝다 → 청자 정보가 없으면 왼쪽
+  const slots = [slot('left', 0.17, 0.1), slot('right', 0.55, 0.1)]
+
+  it('청자가 없으면 기존처럼 가까운 슬롯', () => {
+    const { slotIndexByLine } = assignBubblesByCost({
+      lines: [{ speaker: '하린' }],
+      slots,
+      anchors,
+      format: B5,
+    })
+    expect(slotIndexByLine.get(0)).toBe(0)
+  })
+
+  it('청자가 지면에 있으면 청자 쪽 슬롯', () => {
+    const { slotIndexByLine, perLine } = assignBubblesByCost({
+      lines: [{ speaker: '하린', addressees: ['서준'] }],
+      slots,
+      anchors,
+      format: B5,
+    })
+    expect(slotIndexByLine.get(0)).toBe(1)
+    expect(perLine.get(0)?.addresseeSide).toBe(0)
+  })
+
+  it('지면에 없는 청자 · 화자 자신은 무시', () => {
+    const { slotIndexByLine } = assignBubblesByCost({
+      lines: [{ speaker: '하린', addressees: ['없는사람', '하린'] }],
+      slots,
+      anchors,
+      format: B5,
+    })
+    expect(slotIndexByLine.get(0)).toBe(0)
+  })
+})
 
 describe('evaluateBubblePlacement — 검출 대조 QA', () => {
   const expected: NormRect[] = [

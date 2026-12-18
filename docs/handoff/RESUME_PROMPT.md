@@ -123,11 +123,10 @@
 
 ### 🎯 다음 코드 큐 — 키 없이 바로 착수 가능 (상세는 핸드오프 §3)
 
-- 🟢 청자 → 말풍선 꼬리 방향(BUBBLE 연결, 3층 `addressees` 사용 — 실효는 LLM 활성 후)
 - 🟢 화자 1층 잔여 — 장면 첫 인용 · 3인 이상 교대(룰 한계에 가까움)
 - 🟢 잘라낸 사진의 data URL(crop 좌표 환산) · 남은 인증 1회 `getClaims`(비대칭 JWT 키 확인 먼저)
 - 🟢 prod Speed Insights 실측 · admin 폰트 조각화 검토 · 플랫폼별 웹툰 분할 높이 프리셋(웹툰 개방과 묶임)
-- ✅ ~~SCRIPT-KO-02 후속 explicit 오귀속·다자 대화~~ (PR #66·#67) · ~~CONTI-01 후속~~ (PR #62·#63) · ~~저장 경로·사진 후속~~ (PR #52~#61·#68)
+- ✅ ~~SCRIPT-KO-02 후속 explicit 오귀속·다자 대화~~ (PR #66·#67) · ~~CONTI-01 후속~~ (PR #62·#63) · ~~저장 경로·사진 후속~~ (PR #52~#61·#68) · ~~청자 → 말풍선 위치~~ (핸드오프 §㉕)
 - ⏸ LAYOUT-06 · 웹툰 상한/화면 지표 상수 교정 — 실사용 로그(FOLLOWUP-60) 이후
 - 🚦 AI-ACT-01 실 임베딩(Voyage/OpenAI 키) · Inngest 비동기 · onnxruntime-node(BUBBLE-02) · Upstash(SEC-RATE-01) · POSE3D-01 결제
 
@@ -224,6 +223,6 @@ breaking change push 는 보고 후
 ### 🎬 시작
 
 위 내용 검토 후: ① `.env.local` 키 존재 여부 확인(값 출력 금지) ② 대표님 액션(2~7) 진행 결과와 웹툰 개방 결정
-③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **청자 → 말풍선 꼬리 방향**(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
+③ 다음 작업 선택을 확인하고 진행해 주세요. 기본 다음 작업은 **잘라낸 사진의 data URL**(대표님 선택. 웹툰 개방 결정 시 개방이 우선. `STORYWORK_LLM` 을 켰다면 prod `SceneDoc.meta.llmCostUsd` 로 실사용 분석비부터 확인).
 작업 흐름(11월 세션 방식): 기능 브랜치 → PR → CI green → rebase 머지(= prod 배포).
 세션 종료 시 `docs/handoff/SESSION_HANDOFF_<날짜>.md` 신규 작성 + 이 파일 갱신을 잊지 말 것.
