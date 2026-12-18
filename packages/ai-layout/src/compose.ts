@@ -529,7 +529,12 @@ async function buildPageFabricJson(
 
     // ── 말풍선: 페이지 전체 대사를 4항 비용함수로 배치 (LAYOUT-03) ──────────
     // 종전에는 첫 장면 대사만 슬롯 순서대로 꽂아 나머지 컷의 대사가 통째로 사라졌다.
-    const pageLines: Array<{ sceneIndex: number; text: string; speaker?: string | null }> = []
+    const pageLines: Array<{
+      sceneIndex: number
+      text: string
+      speaker?: string | null
+      addressees?: string[]
+    }> = []
     const captionEntries: Array<{ sceneIndex: number; text: string }> = []
     for (const sceneIdx of sceneIndices) {
       const scene = analyzed.scenes.find((s) => s.index === sceneIdx)
@@ -540,7 +545,12 @@ async function buildPageFabricJson(
           captionEntries.push({ sceneIndex: sceneIdx, text: line.text })
           continue
         }
-        pageLines.push({ sceneIndex: sceneIdx, text: line.text, speaker: line.speaker })
+        pageLines.push({
+          sceneIndex: sceneIdx,
+          text: line.text,
+          speaker: line.speaker,
+          ...(line.addressees && { addressees: line.addressees }),
+        })
       }
     }
 
@@ -555,6 +565,8 @@ async function buildPageFabricJson(
     const { slotIndexByLine } = assignBubblesByCost({
       lines: pageLines.map((l) => ({
         speaker: l.speaker ? `${l.sceneIndex}::${l.speaker}` : null,
+        // 앵커 키가 장면별이라 청자도 같은 장면 키로 (다른 장면 인물은 청자로 보지 않는다)
+        addressees: (l.addressees ?? []).map((name) => `${l.sceneIndex}::${name}`),
       })),
       slots: bubbleSlots,
       anchors,
