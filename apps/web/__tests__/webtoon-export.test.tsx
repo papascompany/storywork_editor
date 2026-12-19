@@ -103,7 +103,7 @@ describe('runWebtoonExport', () => {
       expect.objectContaining({ layout: 'long', fileBaseName: '1화', background: '#ffffff' }),
     )
     expect(createStoreZip).not.toHaveBeenCalled()
-    expect(out).toEqual({ fileName: '1화.png', imageCount: 1 })
+    expect(out).toEqual({ fileName: '1화.png', imageCount: 1, warnings: [] })
     expect(downloads).toEqual(['1화.png'])
   })
 
@@ -122,7 +122,7 @@ describe('runWebtoonExport', () => {
 
     const entries = createStoreZip.mock.calls[0]?.[0] ?? []
     expect(entries.map((e) => e.name)).toEqual(['ep_001.png', 'ep_002.png'])
-    expect(out).toEqual({ fileName: 'ep.zip', imageCount: 2 })
+    expect(out).toEqual({ fileName: 'ep.zip', imageCount: 2, warnings: [] })
     expect(downloads).toEqual(['ep.zip'])
   })
 
@@ -138,6 +138,83 @@ describe('runWebtoonExport', () => {
 
     expect(exportWebtoon.mock.calls[0]?.[2]).toMatchObject({ fileBaseName: '1_2화_예고' })
     expect(out.fileName).toBe('1_2화_예고_long.zip')
+  })
+})
+
+function jpg(name: string, bytes: number) {
+  return {
+    name,
+    blob: new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }),
+    width: 690,
+    height: 1280,
+  }
+}
+
+describe('runWebtoonExport — 플랫폼 업로드 프리셋', () => {
+  it('네이버 도전만화: 690px·한 장 1280px·JPG·파일당 5MB 로 나눈다', async () => {
+    exportWebtoon.mockResolvedValue({
+      layout: 'long',
+      files: [jpg('ep_001.jpg', 10), jpg('ep_002.jpg', 10)],
+    })
+    const { runWebtoonExport } = await import('../components/editor/webtoon/webtoonExport')
+
+    const out = await runWebtoonExport(
+      { format: WEBTOON_FORMAT, getPages: () => [{}] },
+      'naver-challenge',
+      'ep',
+    )
+
+    expect(exportWebtoon.mock.calls[0]?.[2]).toMatchObject({
+      layout: 'long',
+      scale: 1,
+      format: 'image/jpeg',
+      maxSliceHeightPx: 1280,
+      maxFileBytes: 5_000_000,
+    })
+    expect(out).toEqual({ fileName: 'ep_naver.zip', imageCount: 2, warnings: [] })
+  })
+
+  it('판형 폭이 다르면 플랫폼 폭으로 맞추고, 높이 상한은 출력 기준이 넘지 않게 판형 단위로 환산한다', async () => {
+    exportWebtoon.mockResolvedValue({ layout: 'long', files: [jpg('ep.jpg', 10)] })
+    const { runWebtoonExport } = await import('../components/editor/webtoon/webtoonExport')
+    const wide = { ...WEBTOON_FORMAT, widthMm: 800 }
+
+    await runWebtoonExport({ format: wide, getPages: () => [{}] }, 'kakaopage', 'ep')
+
+    const opts = exportWebtoon.mock.calls[0]?.[2] as { scale: number; maxSliceHeightPx: number }
+    expect(opts.scale).toBeCloseTo(720 / 800)
+    expect(opts.maxSliceHeightPx).toBe(Math.floor(1100 / (720 / 800)))
+    expect(Math.round(opts.maxSliceHeightPx * opts.scale)).toBeLessThanOrEqual(1100)
+  })
+
+  it('파일당·합계 상한을 넘으면 경고를 돌려준다', async () => {
+    const big = Array.from({ length: 11 }, (_, i) => jpg(`ep_${i}.jpg`, 4_900_000))
+    big.push(jpg('ep_over.jpg', 5_100_000))
+    exportWebtoon.mockResolvedValue({ layout: 'long', files: big })
+    const { describeWebtoonOutcome, runWebtoonExport } =
+      await import('../components/editor/webtoon/webtoonExport')
+
+    const out = await runWebtoonExport(
+      { format: WEBTOON_FORMAT, getPages: () => [{}] },
+      'naver-challenge',
+      'ep',
+    )
+
+    expect(out.warnings).toHaveLength(2)
+    expect(out.warnings[0]).toContain('1장')
+    expect(out.warnings[1]).toContain('50.0MB')
+    expect(describeWebtoonOutcome(out).variant).toBe('warning')
+  })
+
+  it('기본 레이아웃은 PNG 그대로(플랫폼 옵션 없음)', async () => {
+    exportWebtoon.mockResolvedValue({ layout: 'long', files: [file('ep.png')] })
+    const { runWebtoonExport } = await import('../components/editor/webtoon/webtoonExport')
+
+    await runWebtoonExport({ format: WEBTOON_FORMAT, getPages: () => [{}] }, 'long', 'ep')
+
+    const opts = exportWebtoon.mock.calls[0]?.[2] as Record<string, unknown>
+    expect(opts).not.toHaveProperty('format')
+    expect(opts).not.toHaveProperty('maxFileBytes')
   })
 })
 
@@ -157,6 +234,8 @@ describe('DownloadMenu — 웹툰 모드', () => {
     expect(screen.getByTestId('download-menu-trigger')).toBeEnabled()
     expect(screen.getByTestId('download-webtoon-sequence')).toBeEnabled()
     expect(screen.getByTestId('download-webtoon-long')).toBeEnabled()
+    expect(screen.getByTestId('download-webtoon-naver-challenge')).toBeEnabled()
+    expect(screen.getByTestId('download-webtoon-kakaopage')).toBeEnabled()
     // 인쇄 경로·단일 캔버스 출력은 숨긴다(px 판형은 서버가 PDF·프리플라이트를 거부)
     for (const id of ['download-png', 'download-json', 'download-pdf', 'preflight-check']) {
       expect(screen.queryByTestId(id)).not.toBeInTheDocument()
@@ -179,6 +258,27 @@ describe('DownloadMenu — 웹툰 모드', () => {
 
     await vi.waitFor(() => expect(downloads).toEqual(['1화_001.png']))
     expect(exportWebtoon.mock.calls[0]?.[2]).toMatchObject({ layout: 'sequence' })
+  })
+
+  it('플랫폼 항목 선택 → 해당 프리셋으로 내보낸다', async () => {
+    exportWebtoon.mockResolvedValue({ layout: 'long', files: [jpg('1화.jpg', 10)] })
+    const { DownloadMenu } = await import('../components/editor/DownloadMenu')
+    render(
+      <DownloadMenu
+        canvas={null}
+        layerTree={null}
+        fileName="1화"
+        webtoon={{ format: WEBTOON_FORMAT, getPages: () => [{}] }}
+      />,
+    )
+
+    await userEvent.click(screen.getByTestId('download-webtoon-kakaopage'))
+
+    await vi.waitFor(() => expect(downloads).toEqual(['1화.jpg']))
+    expect(exportWebtoon.mock.calls[0]?.[2]).toMatchObject({
+      format: 'image/jpeg',
+      maxSliceHeightPx: Math.floor(1100 / (720 / 690)),
+    })
   })
 
   it('웹툰이 아니면 기존 메뉴(PNG·JSON·PDF) 그대로', async () => {

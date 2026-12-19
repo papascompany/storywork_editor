@@ -31,13 +31,22 @@ import {
   Images,
   ScrollText,
   ShieldCheck,
+  Upload,
 } from 'lucide-react'
 import React, { useCallback, useState } from 'react'
 
 import { PdfProgressToastContainer } from './PdfProgressToast'
 import { PreflightModal } from './PreflightModal'
-import { runWebtoonExport } from './webtoon/webtoonExport'
-import type { WebtoonExportLayout, WebtoonExportSource } from './webtoon/webtoonExport'
+import {
+  describeWebtoonOutcome,
+  runWebtoonExport,
+  WEBTOON_PLATFORM_PRESETS,
+} from './webtoon/webtoonExport'
+import type {
+  WebtoonExportSource,
+  WebtoonExportTarget,
+  WebtoonPlatformId,
+} from './webtoon/webtoonExport'
 
 import { usePdfJobProgress } from '@/lib/realtime/usePdfJobProgress'
 
@@ -73,7 +82,7 @@ export function DownloadMenu({
   projectId = null,
   webtoon = null,
 }: DownloadMenuProps) {
-  const [exporting, setExporting] = useState<'png' | 'json' | WebtoonExportLayout | null>(null)
+  const [exporting, setExporting] = useState<'png' | 'json' | WebtoonExportTarget | null>(null)
   const [pdfJobId, setPdfJobId] = useState<string | null>(null)
   const [preflightOpen, setPreflightOpen] = useState(false)
   // 웹툰 스트립은 단일 편집 캔버스가 없다 — 저장본만으로 렌더하므로 canvas 없이도 활성
@@ -121,17 +130,14 @@ export function DownloadMenu({
   // ── 웹툰 이미지 (MODE-05) ─────────────────────────────────────────────────
 
   const handleExportWebtoon = useCallback(
-    async (layout: WebtoonExportLayout) => {
+    async (target: WebtoonExportTarget) => {
       if (!webtoon || exporting) return
-      setExporting(layout)
+      setExporting(target)
       try {
-        const { imageCount } = await runWebtoonExport(webtoon, layout, safeName)
-        showToast(
-          imageCount > 1
-            ? `이미지 ${imageCount}장을 ZIP 으로 내려받았습니다.`
-            : '이미지를 내려받았습니다.',
-          'success',
+        const { message, variant } = describeWebtoonOutcome(
+          await runWebtoonExport(webtoon, target, safeName),
         )
+        showToast(message, variant)
       } catch (err) {
         console.error('[DownloadMenu] 웹툰 이미지 내보내기 실패:', err)
         showToast('웹툰 이미지 내보내기에 실패했습니다.', 'error')
@@ -201,7 +207,7 @@ export function DownloadMenu({
           </DropdownMenuTrigger>
         </Tooltip>
 
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className={webtoon ? 'w-56' : 'w-48'}>
           <DropdownMenuLabel>다운로드</DropdownMenuLabel>
           <DropdownMenuSeparator />
 
@@ -237,6 +243,32 @@ export function DownloadMenu({
                   <span className="ml-auto text-xs text-[var(--color-text-muted)]">처리 중...</span>
                 )}
               </DropdownMenuItem>
+
+              {/* 웹툰 — 플랫폼 업로드 규격(폭·한 장 높이·JPG·용량)에 맞춘 롱 이미지 */}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-[var(--color-text-muted)]">
+                플랫폼 업로드용
+              </DropdownMenuLabel>
+              {(Object.keys(WEBTOON_PLATFORM_PRESETS) as WebtoonPlatformId[]).map((id) => {
+                const preset = WEBTOON_PLATFORM_PRESETS[id]
+                return (
+                  <DropdownMenuItem
+                    key={id}
+                    onSelect={() => {
+                      void handleExportWebtoon(id)
+                    }}
+                    disabled={exporting !== null}
+                    aria-label={`${preset.label} 업로드 규격(가로 ${preset.widthPx}px, JPG)으로 다운로드`}
+                    data-testid={`download-webtoon-${id}`}
+                  >
+                    <Upload aria-hidden="true" />
+                    {preset.label}
+                    <span className="ml-auto text-xs text-[var(--color-text-muted)]">
+                      {exporting === id ? '처리 중...' : `${preset.widthPx}px`}
+                    </span>
+                  </DropdownMenuItem>
+                )
+              })}
             </>
           ) : (
             <>

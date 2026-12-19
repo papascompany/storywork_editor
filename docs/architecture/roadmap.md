@@ -412,7 +412,7 @@
   · **라이브 세그먼트 flush**: 세그먼트는 언마운트 때만 스토어로 flush 하므로 `StripCanvas.flushAllRef` 로 내보내기 직전 강제 flush 후 스토어를 그 자리에서 다시 읽는다. 겸사 **복원 전 flush 차단** — `loadJson` 이 끝나기 전 flush 하면 빈 캔버스가 저장본을 덮는 기존 경쟁 조건도 막았다
   · 검증: editor-export 신규 16(픽셀 색상으로 1:1 좌표·간격·분할·scale 확인) · web 신규 6 · **실 Chromium dpr=2 에서 폭 690 정확**(레티나 배율 미적용 확인)
   · **웹툰 게이트는 아직 닫혀 있다** — 모달 "준비 중" · 프리셋 isActive:false · 서버 px 가드(save/full-pipeline/compose) 유지. 개방은 출시 결정 + prod 시드(대표님) 가 필요해 별도 단계
-  · 플랫폼별 분할 높이 프리셋은 미정 — 규격 확인 후 `maxSliceHeightPx` 로 노출
+  · ✅ 12-19 플랫폼별 업로드 프리셋 — 공식 규격 확인 후 다운로드 메뉴 "플랫폼 업로드용"에 **네이버웹툰 도전만화**(690px · 한 장 1280px · JPG · 파일당 5MB · 합계 50MB 경고) · **카카오페이지**(720px · 1100px · JPG · 5MB). `exportWebtoon` `maxFileBytes`(넘으면 JPG 품질 0.1씩 최저 0.5까지 낮춰 재인코딩). 카카오웹툰은 공개 규격이 없어 뺌 · 핸드오프 §㉚
 - [x] [MODE-06] 웹툰 모드 채택률·품질 측정 — LAYOUT-04 지표를 스트립 기준으로 재정의(페이지당 → 화면 스크롤당) — @qa-tester ✅ 2026-11-11.
   · `ai-layout` `measureStripQuality` — 세그먼트를 간격 0(내보내기 기본값)으로 이은 스트립 위에 **폰 화면 창(16:9, 1227px)을 반 화면씩** 미끄러뜨려 창마다 5축을 재고 평균. 세로 무게중심은 버리고 **가로만** 본다(화면이 움직이면 위아래 치우침은 사라진다) · 대사 흐름은 세그먼트 경계를 넘어 이어서 판정 · 전경 0 화면은 0점(하한 감쇠 = 하한)
   · `pnpm adoption:webtoon`(= `--format webtoon`) → `data/eval/adoption-webtoon-baseline.json`

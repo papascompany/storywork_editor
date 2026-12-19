@@ -282,3 +282,59 @@ describe('exportWebtoon', () => {
     expect(rgbAt(png, 50, 300)).toEqual(WHITE)
   })
 })
+
+describe('exportWebtoon — 파일 용량 상한(maxFileBytes)', () => {
+  /** 색이 촘촘히 바뀌는 세그먼트 — 단색은 JPEG 가 품질과 무관하게 작아 차이가 안 난다 */
+  function noisy(): PageJsonV1 {
+    const base = segment('#000000')
+    const layers = []
+    for (let i = 0; i < 400; i++) {
+      const fill = `#${((i * 2654435761) >>> 8).toString(16).padStart(6, '0').slice(0, 6)}`
+      const rect = segment(fill, {
+        left: (i % 20) * 5,
+        top: Math.floor(i / 20) * 10,
+        width: 5,
+        height: 10,
+      })
+      const layer = rect.layers[0]
+      if (layer)
+        layers.push({
+          ...layer,
+          id: `n-${i}`,
+          fabric: { ...layer.fabric, data: { id: `n-${i}`, kind: 'decoration' } },
+        })
+    }
+    return { ...base, layers } as unknown as PageJsonV1
+  }
+
+  it('상한을 넘으면 품질을 낮춰 더 작게 다시 인코딩한다', async () => {
+    const pages = [noisy()]
+    const free = await exportWebtoon(pages, PX_FORMAT, { layout: 'long', format: 'image/jpeg' })
+    const freeSize = at(free.files, 0).blob.size
+    const fitted = await exportWebtoon(pages, PX_FORMAT, {
+      layout: 'long',
+      format: 'image/jpeg',
+      maxFileBytes: freeSize - 1,
+    })
+    expect(at(fitted.files, 0).blob.size).toBeLessThan(freeSize)
+  })
+
+  it('상한 안이면 그대로, PNG 는 상한을 무시한다', async () => {
+    const pages = [noisy()]
+    const free = await exportWebtoon(pages, PX_FORMAT, { layout: 'sequence', format: 'image/jpeg' })
+    const roomy = await exportWebtoon(pages, PX_FORMAT, {
+      layout: 'sequence',
+      format: 'image/jpeg',
+      maxFileBytes: 10 * 1024 * 1024,
+    })
+    expect(at(roomy.files, 0).blob.size).toBe(at(free.files, 0).blob.size)
+    const png = await exportWebtoon(pages, PX_FORMAT, { layout: 'long', maxFileBytes: 1 })
+    expect(at(png.files, 0).blob.type).toBe('image/png')
+  })
+
+  it('양수가 아닌 상한은 거부한다', async () => {
+    await expect(
+      exportWebtoon([segment('#ff0000')], PX_FORMAT, { layout: 'long', maxFileBytes: 0 }),
+    ).rejects.toThrow('maxFileBytes')
+  })
+})
