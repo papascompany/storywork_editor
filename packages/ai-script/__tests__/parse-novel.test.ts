@@ -206,4 +206,19 @@ describe('parseNovel — 단락을 넘는 화자 태그 (SCRIPT-KO-02 후속)', 
     // 태그를 앞 인용이 썼으므로 다음 인용은 하린(explicit)이 아니다
     expect(byText.get('그건 내가 판단해.')?.speakerSource).not.toBe('explicit')
   })
+
+  it('화자 없는 인용 바로 뒤 인용의 화자가 정해지면 앞 인용은 그 상대(뒤에서 채우는 주고받기)', () => {
+    const text = [
+      '"진짜 안 갈 거야?"',
+      '',
+      '하린이 교실 뒷문에 기대서 물었다.\n나는 대답 대신 창밖을 봤다.\n운동장에 균열이 떠 있었다.',
+      '',
+      '"3급이래."\n"상관없잖아." 나는 어깨를 으쓱했다.\n나는 하품을 했다.',
+    ].join('\n')
+    const lines = parseNovel(text).flatMap((s) => s.lines)
+    const byText = new Map(lines.map((l) => [l.text, l]))
+    expect(byText.get('상관없잖아.')?.speaker).toBe('나')
+    expect(byText.get('3급이래.')?.speaker).toBe('하린')
+    expect(byText.get('3급이래.')?.speakerSource).toBe('alternation')
+  })
 })

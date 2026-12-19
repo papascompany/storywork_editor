@@ -529,6 +529,25 @@ function findNearestMention(
   return undefined
 }
 
+/** 인용 뒤 같은 줄에 이어지는 첫 문장 — 줄바꿈으로 시작하거나 비어 있으면 undefined */
+function sameLineFirstSentence(postWindow: string): string | undefined {
+  const line = postWindow.split('\n')[0] ?? ''
+  if (line.trim().length === 0) return undefined
+  const end = /[.!?…]/.exec(line)
+  const sentence = end ? line.slice(0, end.index + 1) : line
+  // "태오는 더 묻지 않았다" — 말하지 않은 쪽(듣는 사람)이라 화자 근거가 아니다
+  return SILENT_REACTION_RE.test(sentence) ? undefined : sentence
+}
+
+/** 말하지 않았다는 반응 ("묻지 않았다", "대답하지 못했다", "말이 없었다") */
+const SILENT_REACTION_RE = /(?:묻|물어보|말하|대답하|답하|대꾸하)지\s*(?:않|못)|말이\s*없/
+
+/** 텍스트의 마지막 문장 */
+function lastSentence(text: string): string {
+  const parts = text.trim().split(/(?<=[.!?…])\s+/)
+  return parts.at(-1) ?? text
+}
+
 /** 단락이 인용 전용(서사 없이 대사만)인지 */
 function isQuoteOnlyParagraph(para: string, quotes: ExtractedQuote[]): boolean {
   let rest = ''
@@ -561,6 +580,11 @@ export interface AttributeParagraphOptions {
    * (`"안 배고파."` ⏎⏎ `"그럼 들고만 있어."`)
    */
   prevTrailingQuoteSpeaker?: string
+  /**
+   * 앞 단락이 서술로 끝났으면 그 마지막 문장 — 이 단락이 서술 없이 인용으로 시작하면 그 문장의 행동 주체를 화자로 본다
+   * (`하린이 입술을 깨물었다.` ⏎⏎ `"상관없지 않아."`)
+   */
+  prevTrailingNarration?: string
 }
 
 export function attributeParagraph(
@@ -606,6 +630,31 @@ export function attributeParagraph(
     // 3) 선행 행동 귀속 (같은 단락 서사 창의 최근접 인물)
     if (!speaker && preWindow.trim().length > 0) {
       speaker = findNearestMention(preWindow, registry, ctx.narrator)
+      if (speaker) attribution = 'action'
+    }
+
+    // 3.1) 인용 바로 뒤 같은 줄 첫 문장의 행동 주체 (`"학생, 아직도 여기 다녀?" 할머니가 웃었다.`)
+    //      줄바꿈 뒤 문장은 듣는 쪽의 반응일 때가 많아 쓰지 않는다(`"물러나 있어."` ⏎ `나는 발이 움직이지 않았다.`)
+    const trailing = sameLineFirstSentence(postWindow)
+    if (!speaker && trailing) {
+      speaker = findNearestMention(trailing, registry, ctx.narrator)
+      if (speaker) attribution = 'action'
+    }
+
+    // 3.2) 단락 첫 인용인데 앞 서술도 같은 줄 뒤 서술도 없으면 앞 단락 마지막 서술 문장의 행동 주체
+    //      (`하린이 입술을 깨물었다.` ⏎⏎ `"상관없지 않아."`)
+    if (
+      !speaker &&
+      !trailing &&
+      i === 0 &&
+      preWindow.trim().length === 0 &&
+      options.prevTrailingNarration
+    ) {
+      speaker = findNearestMention(
+        lastSentence(options.prevTrailingNarration),
+        registry,
+        ctx.narrator,
+      )
       if (speaker) attribution = 'action'
     }
 

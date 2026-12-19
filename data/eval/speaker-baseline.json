@@ -1,28 +1,28 @@
 {
   "mode": "rule",
-  "measuredAt": "2026-12-15T06:43:22.944Z",
+  "measuredAt": "2026-12-19T05:42:10.657Z",
   "files": 15,
   "speaker": {
     "total": 277,
-    "attributed": 216,
-    "correct": 197,
-    "accuracy": 0.7111913357400722,
-    "precision": 0.9120370370370371,
+    "attributed": 229,
+    "correct": 211,
+    "accuracy": 0.7617328519855595,
+    "precision": 0.9213973799126638,
     "byQuoteType": {
       "explicit": {
         "total": 94,
-        "attributed": 93,
-        "correct": 93
+        "attributed": 94,
+        "correct": 94
       },
       "implicit": {
         "total": 154,
-        "attributed": 99,
-        "correct": 81
+        "attributed": 109,
+        "correct": 92
       },
       "anaphoric": {
         "total": 29,
-        "attributed": 24,
-        "correct": 23
+        "attributed": 26,
+        "correct": 25
       }
     },
     "bySource": {
@@ -37,19 +37,19 @@
         "correct": 15
       },
       "action": {
-        "total": 61,
-        "attributed": 61,
-        "correct": 58
+        "total": 79,
+        "attributed": 79,
+        "correct": 76
       },
       "none": {
-        "total": 61,
+        "total": 48,
         "attributed": 0,
         "correct": 0
       },
       "alternation": {
-        "total": 25,
-        "attributed": 25,
-        "correct": 17
+        "total": 20,
+        "attributed": 20,
+        "correct": 13
       },
       "anaphoric": {
         "total": 10,
@@ -82,14 +82,14 @@
     {
       "file": "action-fantasy__03-ruin-gate.json",
       "total": 16,
-      "correct": 13,
+      "correct": 14,
       "attributed": 14
     },
     {
       "file": "action-fantasy__04-blade-oath.json",
       "total": 15,
-      "correct": 12,
-      "attributed": 14
+      "correct": 13,
+      "attributed": 15
     },
     {
       "file": "action-fantasy__05-frost-wall.json",
@@ -100,32 +100,32 @@
     {
       "file": "daily-novel__01-school-seat.json",
       "total": 18,
-      "correct": 14,
-      "attributed": 14
+      "correct": 16,
+      "attributed": 16
     },
     {
       "file": "daily-novel__02-office-overtime.json",
       "total": 24,
-      "correct": 22,
-      "attributed": 22
+      "correct": 23,
+      "attributed": 23
     },
     {
       "file": "daily-novel__03-family-boxes.json",
       "total": 19,
-      "correct": 14,
-      "attributed": 15
+      "correct": 17,
+      "attributed": 18
     },
     {
       "file": "daily-novel__04-bookshop-rain.json",
       "total": 21,
-      "correct": 17,
-      "attributed": 17
+      "correct": 19,
+      "attributed": 19
     },
     {
       "file": "daily-novel__05-laundromat-tuesday.json",
       "total": 13,
-      "correct": 10,
-      "attributed": 10
+      "correct": 13,
+      "attributed": 13
     },
     {
       "file": "mixed-formats__diary-01-night-shift.json",
@@ -154,8 +154,8 @@
     {
       "file": "mixed-formats__light-novel-02-ninth-floor.json",
       "total": 29,
-      "correct": 12,
-      "attributed": 14
+      "correct": 13,
+      "attributed": 15
     }
   ],
   "misses": [
@@ -295,15 +295,6 @@
       "source": null
     },
     {
-      "file": "action-fantasy__03-ruin-gate.json",
-      "id": "q013",
-      "text": "알아요.",
-      "quoteType": "implicit",
-      "gold": "유나",
-      "predicted": "석운",
-      "source": "alternation"
-    },
-    {
       "file": "action-fantasy__04-blade-oath.json",
       "id": "q002",
       "text": "강우를 불러.",
@@ -320,15 +311,6 @@
       "gold": "서린",
       "predicted": "강우",
       "source": "anaphoric"
-    },
-    {
-      "file": "action-fantasy__04-blade-oath.json",
-      "id": "q008",
-      "text": "그만.",
-      "quoteType": "implicit",
-      "gold": "태산",
-      "predicted": null,
-      "source": null
     },
     {
       "file": "action-fantasy__05-frost-wall.json",
@@ -385,37 +367,10 @@
       "source": null
     },
     {
-      "file": "daily-novel__01-school-seat.json",
-      "id": "q010",
-      "text": "존댓말은 좀.",
-      "quoteType": "implicit",
-      "gold": "하은",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__01-school-seat.json",
-      "id": "q017",
-      "text": "또 존댓말.",
-      "quoteType": "implicit",
-      "gold": "하은",
-      "predicted": null,
-      "source": null
-    },
-    {
       "file": "daily-novel__02-office-overtime.json",
       "id": "q001",
       "text": "어디까지 했어?",
       "quoteType": "anaphoric",
-      "gold": "유나",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__02-office-overtime.json",
-      "id": "q004",
-      "text": "괜찮아. 나도 이거 처음에 사흘 헤맸어.",
-      "quoteType": "implicit",
       "gold": "유나",
       "predicted": null,
       "source": null
@@ -431,39 +386,12 @@
     },
     {
       "file": "daily-novel__03-family-boxes.json",
-      "id": "q003",
-      "text": "왔어?",
-      "quoteType": "implicit",
-      "gold": "엄마",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__03-family-boxes.json",
-      "id": "q005",
-      "text": "점심때쯤 온대.",
-      "quoteType": "implicit",
-      "gold": "엄마",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__03-family-boxes.json",
       "id": "q017",
       "text": "무거워서 못 가져가요.",
       "quoteType": "implicit",
       "gold": "미래",
       "predicted": "엄마",
       "source": "action"
-    },
-    {
-      "file": "daily-novel__03-family-boxes.json",
-      "id": "q018",
-      "text": "그럼 버려?",
-      "quoteType": "implicit",
-      "gold": "엄마",
-      "predicted": null,
-      "source": null
     },
     {
       "file": "daily-novel__04-bookshop-rain.json",
@@ -480,51 +408,6 @@
       "text": "네, 앉으세요.",
       "quoteType": "implicit",
       "gold": "소연",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__04-bookshop-rain.json",
-      "id": "q020",
-      "text": "안녕하세요.",
-      "quoteType": "explicit",
-      "gold": "재혁",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__04-bookshop-rain.json",
-      "id": "q021",
-      "text": "저번에 우산 안 돌려드려서요.",
-      "quoteType": "implicit",
-      "gold": "재혁",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__05-laundromat-tuesday.json",
-      "id": "q009",
-      "text": "화요일마다 오시던 분요.",
-      "quoteType": "anaphoric",
-      "gold": "다은",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__05-laundromat-tuesday.json",
-      "id": "q012",
-      "text": "학생, 아직도 여기 다녀?",
-      "quoteType": "implicit",
-      "gold": "할머니",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "daily-novel__05-laundromat-tuesday.json",
-      "id": "q013",
-      "text": "다음 주부터 출근해요.",
-      "quoteType": "anaphoric",
-      "gold": "다은",
       "predicted": null,
       "source": null
     },
@@ -822,15 +705,6 @@
       "text": "둘에 뛰자.",
       "quoteType": "implicit",
       "gold": "세리",
-      "predicted": null,
-      "source": null
-    },
-    {
-      "file": "mixed-formats__light-novel-02-ninth-floor.json",
-      "id": "q014",
-      "text": "이게 다 몇 개야.",
-      "quoteType": "implicit",
-      "gold": "카일",
       "predicted": null,
       "source": null
     },
