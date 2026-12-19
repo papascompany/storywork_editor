@@ -1,6 +1,6 @@
 import { parsePageJson } from '@storywork/schema/editor'
 import type { LayerJson, PageJsonV1 } from '@storywork/schema/editor'
-import { FabricImage, Rect, Group } from 'fabric'
+import { FabricImage, Rect, Group, util } from 'fabric'
 import type { FabricObject } from 'fabric'
 
 import { mmToPx } from '../canvas/coords.js'
@@ -145,7 +145,26 @@ async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<Fabri
     }
   }
 
-  // 기본 Rect 로 복원 (배경, 도형 등)
+  // 텍스트·말풍선·도형·그룹은 저장된 fabric 속성 그대로 되살린다 (FOLLOWUP-18).
+  // 예전엔 이미지가 아니면 전부 Rect 로 만들어 글자가 사라지고 글자색으로 칠한 사각형만 남았다.
+  if (isRestorableDef(fabricDef, 0)) {
+    const restored = await enlivenLayer(fabricDef, dpi, {
+      leftMm,
+      topMm,
+      widthMm,
+      heightMm,
+      scaleX,
+      scaleY,
+    })
+    if (restored) {
+      restored.set({ selectable: !objectData.locked, evented: !objectData.locked })
+      // @ts-expect-error fabric data property
+      restored.data = objectData
+      return restored
+    }
+  }
+
+  // 기본 Rect 로 복원 (배경, type 을 모르는 레이어)
   const obj = new Rect({
     left: mmToPx(leftMm, dpi),
     top: mmToPx(topMm, dpi),
@@ -168,4 +187,126 @@ async function layerToFabricObject(layer: LayerJson, dpi: number): Promise<Fabri
   // @ts-expect-error fabric data property
   obj.data = objectData
   return obj
+}
+
+// ─────────────────────────────────────────────
+// 저장된 fabric 속성으로 객체 되살리기 (FOLLOWUP-18)
+// ─────────────────────────────────────────────
+
+/** type 으로 되살리는 fabric 클래스 — 이미지는 위의 전용 경로(주소 보존·자리표시)를 탄다 */
+const RESTORABLE_TYPES = new Set([
+  'textbox',
+  'i-text',
+  'itext',
+  'text',
+  'rect',
+  'circle',
+  'ellipse',
+  'triangle',
+  'line',
+  'polyline',
+  'polygon',
+  'path',
+  'group',
+])
+
+const TEXT_TYPES = new Set(['textbox', 'i-text', 'itext', 'text'])
+
+/** 그룹 안에 들어 있을 수 있는 것 — 말풍선(path+textbox)·사용자 그룹(포즈 포함) */
+const CHILD_TYPES = new Set([...RESTORABLE_TYPES, 'image'])
+
+/** 그룹이 너무 깊으면(손상·악의적 저장본) 되살리지 않는다 */
+const MAX_GROUP_DEPTH = 8
+
+/** 레이어 계약 키 — fabric 속성이 아니라 되살리기 전에 뺀다 */
+const LAYER_ONLY_KEYS = ['leftMm', 'topMm', 'widthMm', 'heightMm', 'data', 'zIndex'] as const
+
+function typeOf(def: Record<string, unknown>): string {
+  return typeof def['type'] === 'string' ? def['type'].toLowerCase() : ''
+}
+
+/**
+ * 저장본 type 이 허용 목록에 있고, 그룹이면 자식도 전부 허용 목록에 있는가.
+ * 저장본은 사용자 데이터라 알 수 없는 클래스는 되살리지 않는다(fabric 레지스트리 전체를 열지 않는다).
+ */
+function isRestorableDef(def: Record<string, unknown>, depth: number): boolean {
+  const allowed = depth === 0 ? RESTORABLE_TYPES : CHILD_TYPES
+  const type = typeOf(def)
+  if (!allowed.has(type)) return false
+  if (type === 'image') return typeof def['src'] === 'string'
+  const clip = def['clipPath']
+  if (clip !== undefined && clip !== null && !(isRecord(clip) && isRestorableDef(clip, depth + 1)))
+    return false
+  if (type !== 'group') return true
+  if (depth >= MAX_GROUP_DEPTH) return false
+  const children = def['objects']
+  return (
+    Array.isArray(children) && children.every((c) => isRecord(c) && isRestorableDef(c, depth + 1))
+  )
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v)
+}
+
+/** 객체 원형을 바꿀 수 있는 키 — fabric 은 저장본 키를 그대로 `obj[key] = value` 로 넣는다 */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/**
+ * 되살리기 전 저장본 정리(깊은 복사): 원형 키 제거, 그룹 안 사진은 캔버스가 오염되지 않게
+ * (내보내기 실패 방지) 익명 CORS 로 불러온다. 저장본은 사용자 데이터라 그대로 믿지 않는다.
+ */
+function sanitizeDef(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sanitizeDef)
+  if (!isRecord(value)) return value
+  const out: Record<string, unknown> = {}
+  for (const [key, v] of Object.entries(value)) {
+    if (UNSAFE_KEYS.has(key)) continue
+    out[key] = sanitizeDef(v)
+  }
+  if (typeOf(out) === 'image') out['crossOrigin'] = 'anonymous'
+  return out
+}
+
+interface LayerBox {
+  leftMm: number
+  topMm: number
+  widthMm: number
+  heightMm: number
+  scaleX: number
+  scaleY: number
+}
+
+/**
+ * 저장된 fabric 속성(글자·글꼴·자간·스타일·그림자·그라데이션·그룹 자식 등)으로 객체를 되살린다.
+ * 위치는 mm 가 정본이라 mm → px 로 다시 맞춘다. 사각형·텍스트 상자의 너비는 mm 기준
+ * (자동 배치 레이어는 px width 없이 mm 만 갖는다), 그 밖의 도형·그룹은 저장된 기하 그대로.
+ * 실패하면 null — 호출자가 Rect 로 대신한다.
+ */
+async function enlivenLayer(
+  fabricDef: Record<string, unknown>,
+  dpi: number,
+  box: LayerBox,
+): Promise<FabricObject | null> {
+  const def = sanitizeDef(fabricDef) as Record<string, unknown>
+  for (const key of LAYER_ONLY_KEYS) delete def[key]
+  const type = typeOf(def)
+  def['left'] = mmToPx(box.leftMm, dpi)
+  def['top'] = mmToPx(box.topMm, dpi)
+  if (type === 'rect') {
+    def['width'] = mmToPx(box.widthMm, dpi) / box.scaleX
+    def['height'] = mmToPx(box.heightMm, dpi) / box.scaleY
+  } else if (TEXT_TYPES.has(type)) {
+    if (type === 'textbox') def['width'] = mmToPx(box.widthMm, dpi) / box.scaleX
+    if (typeof def['text'] !== 'string') def['text'] = ''
+    // 한글 음절 단위 줄바꿈 — 편집기가 만든 텍스트와 같게(자동 배치 레이어는 이 값이 없다)
+    if (type === 'textbox' && def['splitByGrapheme'] === undefined) def['splitByGrapheme'] = true
+  }
+  try {
+    const [obj] = await util.enlivenObjects<FabricObject>([def])
+    return obj ?? null
+  } catch {
+    console.warn(`[editor-core] ${type} 레이어 복원 실패 → 사각형으로 대신합니다`)
+    return null
+  }
 }

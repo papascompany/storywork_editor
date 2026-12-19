@@ -26,6 +26,13 @@ export function serializeToJson(canvas: Canvas, format: PageFormat, dpi: number)
   }
 }
 
+/**
+ * fabric 기본 직렬화에 없는 편집기 커스텀 속성 — 저장·복원 왕복에서 지켜야 하는 것 (FOLLOWUP-18).
+ * 복원(fromJson)은 저장된 fabric 속성을 그대로 되살리므로 여기 넣은 키는 다시 열 때 객체에 돌아온다.
+ * - `_bubbleMeta`: 말풍선 그룹 표식·모양·꼬리 옵션(editor-bubble). 없으면 다시 연 말풍선을 말풍선으로 못 알아본다
+ */
+export const PRESERVED_CUSTOM_PROPS = ['_bubbleMeta'] as const
+
 function fabricObjectToLayer(obj: FabricObject, dpi: number): LayerJson | null {
   const data = extractObjectData(obj as { data?: unknown })
   if (!data) return null
@@ -53,6 +60,7 @@ function fabricObjectToLayer(obj: FabricObject, dpi: number): LayerJson | null {
     'fill',
     'shadow',
     'clipPath',
+    ...PRESERVED_CUSTOM_PROPS,
   ]) as Record<string, unknown>
 
   // 좌표를 mm 로 정규화하여 저장 (px 기반 left/top/width/height 을 mm 변환)
