@@ -145,7 +145,7 @@ describe('/api/projects 라우트 감사 — 미들웨어 대신 스스로 인�
   })
 
   it.each(routeFiles.map((f) => [path.relative(APP_DIR, f), f]))(
-    '%s — 핸들러마다 getUser → 401 → 탈퇴 확인(403) 후 데이터 접근',
+    '%s — 핸들러마다 getUser·getClaims → 401 → 탈퇴 확인(403) 후 데이터 접근',
     (_rel, file) => {
       const src = stripComments(readFileSync(file, 'utf8'))
       const methodAlt = HTTP_METHODS.join('|')
@@ -163,12 +163,12 @@ describe('/api/projects 라우트 감사 — 미들웨어 대신 스스로 인�
 
       starts.forEach((start, k) => {
         const body = src.slice(start, starts[k + 1] ?? src.length)
-        const getUserAt = body.search(/\.auth\.getUser\(\)/)
+        const getUserAt = body.search(/\.auth\.(?:getUser|getClaims)\(\)/)
         const unauthorizedAt = body.search(/,\s*401\)/)
         const guardAt = body.search(/guardDeletedUser\(dbUser\)/)
         const dataAt = body.search(DATA_ACCESS)
 
-        expect(getUserAt, '핸들러에 auth.getUser() 가 없다').toBeGreaterThanOrEqual(0)
+        expect(getUserAt, '핸들러에 auth.getUser()·getClaims() 가 없다').toBeGreaterThanOrEqual(0)
         expect(unauthorizedAt, '핸들러에 401 응답이 없다').toBeGreaterThan(getUserAt)
         expect(guardAt, '핸들러에 guardDeletedUser(dbUser) 가 없다').toBeGreaterThan(unauthorizedAt)
         if (dataAt >= 0) expect(dataAt, '탈퇴 확인 전에 데이터·body 접근').toBeGreaterThan(guardAt)

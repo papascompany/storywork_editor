@@ -16,7 +16,23 @@ vi.mock('../../app/api/_lib/prisma', () => ({
 }))
 const mockGetUser = vi.fn()
 vi.mock('@/lib/supabase/server', () => ({
-  createWebServerClient: () => Promise.resolve({ auth: { getUser: () => mockGetUser() } }),
+  createWebServerClient: () =>
+    Promise.resolve({
+      auth: {
+        getUser: () => mockGetUser(),
+        // 저장 라우트는 getClaims — 같은 mock 결과를 claims 형태로 돌려준다
+        getClaims: async () => {
+          const r = (await mockGetUser()) as {
+            data: { user: { email?: string } | null }
+            error: unknown
+          }
+          return {
+            data: r.data.user ? { claims: { email: r.data.user.email } } : null,
+            error: r.error,
+          }
+        },
+      },
+    }),
 }))
 vi.mock('../../app/api/_lib/require-active-user', () => ({ guardDeletedUser: () => null }))
 
@@ -118,6 +134,14 @@ describe('POST /api/projects/save — 증분 저장', () => {
     })
     expect(status).toBe(409)
     expect(prisma.tx.page.deleteMany).not.toHaveBeenCalled()
+    expect(prisma.tx.page.upsert).not.toHaveBeenCalled()
+  })
+
+  it('토큰 검증(getClaims)이 실패하면 401, DB 를 건드리지 않는다', async () => {
+    const prisma = makePrisma({ updatedCount: 1 })
+    mockGetUser.mockResolvedValue({ data: { user: null }, error: new Error('invalid JWT') })
+    const { status } = await callSave({ ...base, pages: [{ index: 0, fabricJson: {} }] })
+    expect(status).toBe(401)
     expect(prisma.tx.page.upsert).not.toHaveBeenCalled()
   })
 

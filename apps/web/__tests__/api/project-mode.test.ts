@@ -22,7 +22,23 @@ vi.mock('../../app/api/_lib/prisma', () => ({
 
 const mockGetUser = vi.fn()
 vi.mock('@/lib/supabase/server', () => ({
-  createWebServerClient: () => Promise.resolve({ auth: { getUser: () => mockGetUser() } }),
+  createWebServerClient: () =>
+    Promise.resolve({
+      auth: {
+        getUser: () => mockGetUser(),
+        // 저장 라우트는 getClaims — 같은 mock 결과를 claims 형태로 돌려준다
+        getClaims: async () => {
+          const r = (await mockGetUser()) as {
+            data: { user: { email?: string } | null }
+            error: unknown
+          }
+          return {
+            data: r.data.user ? { claims: { email: r.data.user.email } } : null,
+            error: r.error,
+          }
+        },
+      },
+    }),
 }))
 
 vi.mock('../../app/api/_lib/require-active-user', () => ({
