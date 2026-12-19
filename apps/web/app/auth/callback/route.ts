@@ -7,15 +7,14 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+import { sanitizeNextPath } from '@/lib/safe-next-path'
 import { createWebServerClient } from '@/lib/supabase/server'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  // 안전한 next 만 허용 (외부 URL 차단)
-  const requestedNext = searchParams.get('next') ?? '/'
-  const next =
-    requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/'
+  // 안전한 next 만 허용 (외부 URL·우회 경로 차단 — 로그인 페이지와 같은 검증)
+  const next = sanitizeNextPath(searchParams.get('next'))
 
   if (code) {
     const supabase = await createWebServerClient()
