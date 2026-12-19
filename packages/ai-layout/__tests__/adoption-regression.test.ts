@@ -209,6 +209,23 @@ describe('대사/지문 분리 회귀 가드', () => {
     expect(aggregateQuality(results).score).toBeGreaterThanOrEqual(0.7)
   })
 
+  it('인물 없는 서술 페이지의 캡션 묶음이 지면 가운데에 온다 (LAYOUT-06 회귀 가드)', async () => {
+    // 재중앙화 전에는 캡션이 생성 격자의 왼쪽 열·하단에 붙어 이런 페이지의 구도 균형이 0.37 이었다
+    // (코퍼스 57쪽 실측). compose 끝의 recenterForeground 가 묶음째 가운데로 당긴다.
+    const narration = [
+      '비가 그친 오후였다. 골목 끝 세탁소 간판에 불이 들어왔다.',
+      '건물 사이로 낮게 깔린 구름이 천천히 흘러갔다. 젖은 아스팔트가 번들거렸다.',
+      '어디선가 라디오 소리가 희미하게 새어 나왔다.',
+    ].join('\n\n')
+    const { composed } = await composeSample(narration)
+    const quality = measureQuality(composed, FORMAT)
+    const poseless = quality.pages.filter(
+      (_, i) => !composed.pages[i]?.fabricJson.layers.some((l) => l.kind === 'pose'),
+    )
+    expect(poseless.length).toBeGreaterThan(0)
+    for (const p of poseless) expect(p.balance).toBeGreaterThanOrEqual(0.95)
+  })
+
   it('캡션 레이어 텍스트에 개행이 없다 (PDF drawText 줄간격 함정 회귀 가드)', async () => {
     for (const s of SAMPLES) {
       const { composed } = await composeSample(s.text)

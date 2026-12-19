@@ -37,6 +37,7 @@ import {
 } from './caption-slots.js'
 import { checkLowDpiConstraint, formatLowDpiWarning } from './constraints/low-dpi.js'
 import { splitScenes } from './page-split.js'
+import { recenterForeground } from './recenter.js'
 import { assignSlots, BG_TONE_COLOR } from './slot-assign.js'
 import {
   centerPoseLessSegment,
@@ -636,8 +637,20 @@ async function buildPageFabricJson(
     }
   }
 
-  // 웹툰 인물 없는 세그먼트 — 텍스트 묶음 가로 중앙 정렬 (LAYOUT-07). 인쇄·인물 세그먼트는 무변경
-  const placed = centerPoseLessSegment(layers, format)
+  // 구도 균형 — 전경 묶음을 평행이동해 무게중심을 가운데로 (상대 배치 보존 · 안전선 보호)
+  //  - 웹툰: 인물 없는 세그먼트만 가로로 (LAYOUT-07 — 세로는 스크롤 리듬 인셋 계약)
+  //  - 인쇄: 가로는 모든 페이지, 세로는 인물 없는 페이지만 (LAYOUT-06 — 인물 0명 캡션 페이지가
+  //    좌하단에, 인물 1명 페이지가 1on1 왼쪽 칸에 쏠려 구도 균형 63.7% 였다). 인물 페이지를 세로로
+  //    옮기면 위아래 여백이 같던 대화 페이지가 말풍선 무게 때문에 위로 붙는다 — 점수만 오르고
+  //    보기엔 나빠져서(실측 위 5mm·아래 29mm) 하지 않는다
+  const hasPose = layers.some((l) => l.kind === 'pose')
+  const placed = isWebtoonFormat(format)
+    ? centerPoseLessSegment(layers, format)
+    : recenterForeground(layers, format.widthMm, format.heightMm, {
+        x: true,
+        y: !hasPose,
+        inset: format.safeMm,
+      })
 
   // zIndex 오름차순 정렬 (결정론)
   placed.sort((a, b) => {
