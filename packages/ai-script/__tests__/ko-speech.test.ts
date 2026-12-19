@@ -403,6 +403,40 @@ describe('attributeParagraph — 1인칭 · 주고받기', () => {
   })
 })
 
+describe('attributeParagraph — 인용 뒤 행동 · 앞 단락 서술', () => {
+  it('인용 바로 뒤 같은 줄 행동 주체가 화자', () => {
+    const quotes = attributeParagraph(
+      '"학생, 아직도 여기 다녀?" 할머니가 웃었다.',
+      createAttributionContext(),
+    )
+    expect(quotes[0]?.speaker).toBe('할머니')
+    expect(quotes[0]?.attribution).toBe('action')
+  })
+
+  it('줄바꿈 뒤 행동은 듣는 쪽 반응일 수 있어 쓰지 않는다', () => {
+    const quotes = attributeParagraph(
+      '"물러나 있어."\n하린이 뒷걸음질을 쳤다.',
+      createAttributionContext(),
+    )
+    expect(quotes[0]?.speaker).toBeUndefined()
+  })
+
+  it('말하지 않았다는 반응의 주체는 화자가 아니다', () => {
+    const quotes = attributeParagraph('"그냥." 태오는 더 묻지 않았다.', createAttributionContext())
+    expect(quotes[0]?.speaker).toBeUndefined()
+  })
+
+  it('단락 첫 인용 앞에 서술이 없으면 앞 단락 마지막 문장의 행동 주체', () => {
+    const ctx = createAttributionContext()
+    ctx.registry.confirmPerson('하린')
+    const quotes = attributeParagraph('"상관없지 않아."\n방송이 울렸다.', ctx, {
+      prevTrailingNarration: '나는 어깨를 으쓱했다. 하린이 입술을 깨물었다.',
+    })
+    expect(quotes[0]?.speaker).toBe('하린')
+    expect(quotes[0]?.attribution).toBe('action')
+  })
+})
+
 describe('leadingSpeechTag — 단락 첫 문장의 화자 태그', () => {
   it('첫 문장이 태그면 화자와 길이', () => {
     const tag = leadingSpeechTag(

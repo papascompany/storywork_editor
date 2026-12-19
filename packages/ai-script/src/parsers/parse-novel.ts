@@ -288,6 +288,31 @@ function groupParasIntoScenes(paragraphs: string[], sentenceThreshold = 8): Scen
 /** 앞 단락 인용의 화자를 단락 첫 태그로 바꿀 신뢰도 상한 — 1층이 확신한 화자는 건드리지 않는다 */
 const CROSS_PARA_OVERRIDE_BELOW = 0.65
 
+/**
+ * 뒤에서 앞으로 채우는 주고받기 (SCRIPT-KO-02 후속 — 장면 첫 인용).
+ * 화자 없는 인용 바로 뒤(사이 서술 없이)에 화자가 정해진 인용이 오면, 앞 인용은 그 화자의 상대다.
+ * 상대 = 이 인용 앞쪽에서 마지막으로 말한 다른 화자, 없으면 1인칭 서술자. 저신뢰(alternation) — 3층이 다시 본다.
+ * (`"3급이래."` `"그럼 우리 학년이랑은 상관없잖아."` 나는 … → 뒤 인용이 서술자면 앞 인용은 직전 화자 하린)
+ */
+function backfillAlternation(lines: AnalyzedLine[], narrator: string | undefined): void {
+  for (let i = lines.length - 2; i >= 0; i--) {
+    const cur = lines[i]
+    const next = lines[i + 1]
+    if (cur?.kind !== 'dialogue' || cur.speaker !== undefined) continue
+    if (next?.kind !== 'dialogue' || next.speaker === undefined) continue
+    let other: string | undefined
+    for (let j = i - 1; j >= 0 && !other; j--) {
+      const s = lines[j]?.kind === 'dialogue' ? lines[j]?.speaker : undefined
+      if (s && s !== next.speaker) other = s
+    }
+    if (!other && narrator && narrator !== next.speaker) other = narrator
+    if (!other) continue
+    cur.speaker = other
+    cur.speakerSource = 'alternation'
+    cur.speakerConfidence = ATTRIBUTION_CONFIDENCE.alternation
+  }
+}
+
 export function parseNovel(text: string, sentenceThreshold = 8): AnalyzedScene[] {
   const paragraphs = splitParagraphs(text)
   if (paragraphs.length === 0) return []
@@ -333,11 +358,14 @@ export function parseNovel(text: string, sentenceThreshold = 8): AnalyzedScene[]
       if (prev?.kind === 'dialogue' && prev.speaker && options.consumedPrefix === undefined) {
         options.prevTrailingQuoteSpeaker = prev.speaker
       }
+      if (prev?.kind === 'narration') options.prevTrailingNarration = prev.text
       const extracted = extractLinesFromParagraph(para, ctx, options)
       for (const l of extracted) {
         allLines.push({ ...l, index: lineIdx++ })
       }
     }
+
+    backfillAlternation(allLines, ctx.narrator)
 
     const charSet = new Set<string>()
     for (const l of allLines) {
