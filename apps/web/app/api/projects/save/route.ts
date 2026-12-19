@@ -92,19 +92,19 @@ async function findUserByEmail(email: string) {
 // ─── POST /api/projects/save ─────────────────────────────────────────────────
 
 export async function POST(req: Request): Promise<NextResponse> {
-  // 1. 인증 확인
+  // 1. 인증 확인 — getClaims 는 비대칭 키(ES256) 서명을 JWKS(캐시)로 로컬 검증해 Auth 서버 왕복이 없다.
+  //    대칭 키 토큰이면 내부에서 getUser 로 폴백한다. 세션 취소는 토큰 만료(최대 1시간)까지 반영되지 않지만
+  //    탈퇴자는 아래 guardDeletedUser(DB)가 막는다. 자동저장이 가장 자주 부르는 경로라 여기만 적용.
   const supabase = await createWebServerClient()
-  const {
-    data: { user: authUser },
-    error: authError,
-  } = await supabase.auth.getUser()
+  const { data: claimsData, error: authError } = await supabase.auth.getClaims()
+  const email = claimsData?.claims.email
 
-  if (authError || !authUser?.email) {
+  if (authError || typeof email !== 'string' || email.length === 0) {
     return jsonError('로그인이 필요합니다.', 401)
   }
 
   // 2. Prisma 사용자 조회 (이메일 기준)
-  const dbUser = await findUserByEmail(authUser.email)
+  const dbUser = await findUserByEmail(email)
   if (!dbUser) {
     // 인증은 됐지만 DB row 없음 — 회원가입 직후 동기화 지연 케이스
     return jsonError('사용자 정보를 찾을 수 없습니다. 잠시 후 다시 시도해 주세요.', 404)

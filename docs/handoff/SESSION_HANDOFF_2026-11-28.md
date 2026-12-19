@@ -273,6 +273,13 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   - `swap-uploaded-images.ts`: 잘라낸 사진도 건너뛰지 않고 교체 전후 원본 크기 비율로 crop 좌표·크기 환산(방어적 — 자르기 기능이 생길 때 대비)
 - 검증: editor-core 125 · web 788 테스트 · typecheck · lint. 브라우저 실측은 §㉔ 와 같은 이유로 못 함(실제 업로드 필요)
 
+### ㉗ 저장 인증을 getClaims 로 — 남은 Auth 서버 왕복 1회 제거 (12-19)
+- 확인: prod Supabase JWKS = ES256(EC) 1개, 실제 로그인 토큰 헤더 `alg=ES256` + `kid` (Aside 로 헤더만 읽음, 토큰 값 비출력)
+  → `getClaims()` 가 JWKS(캐시)로 **로컬 검증**, Auth 서버 왕복 없음. 대칭 키 토큰이면 내부에서 `getUser` 로 폴백
+- 적용: `/api/projects/save` 만(자동저장이 가장 자주 부르는 경로). 나머지 `/api/projects/*` 4개는 `getUser` 유지
+- 트레이드오프: 로그아웃·세션 취소가 토큰 만료(기본 1시간)까지 저장 라우트에 반영되지 않음. 탈퇴자는 `guardDeletedUser`(DB)가 그대로 막음
+- `__tests__/middleware.test.ts` 감사가 `getUser`·`getClaims` 둘 다 인정. 검증: web 789 테스트(새 401 테스트 1) · typecheck · lint
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -300,7 +307,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~청자 → 말풍선 위치~~ (§㉕) — 꼬리는 화자, 말풍선은 청자 쪽. 효과 측정은 LLM 활성 후
 - 🟢 **화자 1층 잔여** — 장면 첫 인용(기준 화자 없음) · 3인 이상 교대. 룰 한계에 가까워 LLM 활성 여부에 따라 우선순위 조정
 - ✅ ~~잘라낸 사진의 data URL~~ (§㉖) — 해상도가 바뀐 사진 복원 크기 결함도 함께 수정
-- 🟢 **남은 인증 1회 `getClaims`** — Supabase 프로젝트가 비대칭 JWT 키인지 먼저 확인(아니면 효과 없음)
+- ✅ ~~남은 인증 1회 `getClaims`~~ (§㉗) — ES256 확인, 저장 라우트 적용
 - 🟢 **성능 후속** — prod Speed Insights 실측 확인 · admin 폰트 조각화 검토
 - 🟢 **플랫폼별 웹툰 분할 높이 프리셋** — 규격 확인 후 `maxSliceHeightPx` 메뉴 노출(웹툰 개방 결정과 묶임)
 
