@@ -333,6 +333,20 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   시선 흐름·얼굴 가림 100% 불변 · 안전선 밖 텍스트 0. 리포트·전후 그림 `docs/eval/layout-quality-2026-12-20.md`
 - 검증: ai-layout 289(재중앙화 5 + 서술 페이지 회귀 가드 1 — 변경 전 코드에서 실패 확인) · 의존 패키지 typecheck·lint·test
 
+### ㉜ FOLLOWUP-18 다시 연 작품의 글자·말풍선 복원 (12-20)
+- **결함(기존, prod 재현)**: `editor-core/src/serialize/fromJson.ts` 가 이미지가 아닌 레이어를 **전부 Rect** 로 복원했다 —
+  저장한 작품을 다시 열거나 새로고침·자동 배치 페이지를 열면 텍스트·캡션·말풍선의 **글자가 사라지고 글자색으로 칠한 사각형**만
+  남았다(텍스트 복원 경로가 처음부터 없었다). prod 편집기에 시험 작품을 localStorage 로 넣어 화면으로 확인(백업·복원)
+- **수정**: 허용 목록 type(textbox·i-text·text·rect·circle·ellipse·triangle·line·polyline·polygon·path·group, 그룹 안 사진)은
+  저장된 fabric 속성 그대로 `util.enlivenObjects` 로 되살린다 — 글꼴·자간·줄간격·정렬·부분 서식(styles)·그림자·그라데이션·
+  둥근 모서리·점선·합성 방식·그룹 자식. 위치는 mm 정본, 사각형·텍스트 상자 너비는 mm(자동 배치 레이어는 px 너비가 없다),
+  자동 배치 텍스트는 한글 음절 줄바꿈. 모르는 type·그룹 안 모르는 자식은 종전처럼 Rect. 원형 키(`__proto__` 등) 제거,
+  그룹 안 사진은 익명 CORS. `toJson` 에 커스텀 속성 보존 목록 `PRESERVED_CUSTOM_PROPS`(`_bubbleMeta` — 다시 연 말풍선을 말풍선으로 인식)
+- 결과: 왕복 후 fabric 속성 차이 0(이전: 텍스트 21개 속성 유실)
+- **남은 것(별도 결정)**: ① 자동 배치 글자 크기 단위 — compose·PDF 는 pt(14), 편집기 캔버스는 px(@300dpi)로 읽어 화면에서 약 1/4 크기.
+  단위 통일은 기존 작품 해석이 바뀌는 결정 ② 다시 연 말풍선의 화자 꼬리 추적 재연결 ③ `cmykFill` 은 아직 쓰는 코드 없음
+- 검증: editor-core 133(복원 8 — 변경 전 코드에서 4 실패 확인) · 의존 패키지 typecheck·lint·test 79/79
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |
@@ -365,6 +379,7 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
 - ✅ ~~플랫폼별 웹툰 분할 높이 프리셋~~ (§㉚) — 네이버 도전만화·카카오페이지. 화면·실업로드 확인은 웹툰 개방 때
 
 - ✅ ~~LAYOUT-06 구도 균형~~ (§㉛) — 63.7 → 86.4%. 잔여(인물 1명 페이지·대사 밀도)는 실사용 로그 후
+- ✅ ~~FOLLOWUP-18~~ (§㉜) — 다시 연 작품의 글자·말풍선이 사각형으로 바뀌던 결함 수정. 🟢 후속: 자동 배치 글자 크기 단위(pt↔px) 통일 결정
 
 **결정·외부 설정 대기 (🚦)**
 - 🚦 `STORYWORK_LLM=1` + `STORYWORK_LLM_MODEL=claude-haiku-5-5` — 켜면 샷 라벨·R2~R4·3층 화자/청자가 prod 에서 동작
