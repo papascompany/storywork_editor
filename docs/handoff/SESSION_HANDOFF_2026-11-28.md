@@ -347,6 +347,15 @@ prod LLM 경로는 `STORYWORK_LLM` 스위치가 꺼져 있어 실사용 호출·
   단위 통일은 기존 작품 해석이 바뀌는 결정 ② 다시 연 말풍선의 화자 꼬리 추적 재연결 ③ `cmykFill` 은 아직 쓰는 코드 없음
 - 검증: editor-core 133(복원 8 — 변경 전 코드에서 4 실패 확인) · 의존 패키지 typecheck·lint·test 79/79
 
+### ㉝ FOLLOWUP-14·61 정비 — admin 부팅 env 검증 · src 산출물 검사 (12-20)
+- **FOLLOWUP-14**: web 은 FOLLOWUP-70-5 로 이미 부팅 검증. admin `src/env.ts` 는 어디서도 import 되지 않아 **검증이 한 번도 안 돌았다**.
+  `apps/admin/instrumentation.ts` 추가(Node 런타임만) + preview 제외 + 2FA 제거 후 읽는 코드가 없는 `ADMIN_JWT_SECRET`(32자 이상) 필수 해제 —
+  안 쓰는 변수 하나로 관리자 콘솔이 멈추지 않게. Vercel admin production 에 필수 6개 변수 존재 확인(이름만, 값 미열람). 머지 후 admin prod 부팅 확인 필요
+- **FOLLOWUP-61**: 로컬에 5월 5일 산출물 `packages/shared-schema/src/editor/v1.{js,js.map,d.ts,d.ts.map}` 가 남아 있었고,
+  vitest 가 `import './editor/v1.js'` 를 그 파일로 풀어 **웹툰 `unit` 을 지우는 옛 스키마로 로컬 테스트가 돌았다**(CI 는 정상 — gitignore 라 없음).
+  `scripts/check-src-artifacts.mjs`(같은 이름 .ts/.tsx 옆 .js·.d.ts 산출물 → 실패, 지우지 않고 목록만) 를 turbo lint·typecheck·test 앞 루트 태스크로 연결.
+  산출물을 치운 상태의 전체 검증 80/80 통과(이전 로컬 결과가 실패를 가리진 않았음)
+
 ## 2. 🔴 대표님 액션 (잔여)
 
 | # | 액션 | 비고 |

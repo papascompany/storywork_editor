@@ -12,17 +12,17 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#check:src-artifacts"],
       "outputs": [],
       "cache": true
     },
     "typecheck": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#check:src-artifacts"],
       "outputs": ["*.tsbuildinfo"],
       "cache": true
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#check:src-artifacts"],
       "outputs": [],
       "cache": false
     },
@@ -41,6 +41,9 @@
       "cache": true
     },
     "clean": {
+      "cache": false
+    },
+    "//#check:src-artifacts": {
       "cache": false
     }
   }
