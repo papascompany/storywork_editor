@@ -47,6 +47,7 @@ import {
   Sparkles,
   Sun,
   Undo2,
+  Upload,
 } from 'lucide-react'
 import Link from 'next/link'
 import React, { useState } from 'react'
@@ -55,8 +56,16 @@ import { AutoSaveIndicator } from './AutoSaveIndicator'
 import { DownloadMenu } from './DownloadMenu'
 import { FilenameInline } from './FilenameInline'
 import type { AutosaveFailReason, SaveStatus } from './hooks/useAutosave'
-import { runWebtoonExport } from './webtoon/webtoonExport'
-import type { WebtoonExportLayout, WebtoonExportSource } from './webtoon/webtoonExport'
+import {
+  describeWebtoonOutcome,
+  runWebtoonExport,
+  WEBTOON_PLATFORM_PRESETS,
+} from './webtoon/webtoonExport'
+import type {
+  WebtoonExportSource,
+  WebtoonExportTarget,
+  WebtoonPlatformId,
+} from './webtoon/webtoonExport'
 
 // ─── Props ───────────────────────────────────────────────────────────────────
 
@@ -135,17 +144,13 @@ export function TopBar({
   }
 
   // MODE-05: 모바일 메뉴의 웹툰 이미지 다운로드 — 데스크톱 DownloadMenu 와 같은 경로
-  const handleMobileWebtoonExport = (layout: WebtoonExportLayout) => {
+  const handleMobileWebtoonExport = (target: WebtoonExportTarget) => {
     if (!webtoonExport) return
     setMobileMenuOpen(false)
-    void runWebtoonExport(webtoonExport, layout, fileName)
-      .then(({ imageCount }) => {
-        showToast(
-          imageCount > 1
-            ? `이미지 ${imageCount}장을 ZIP 으로 내려받았습니다.`
-            : '이미지를 내려받았습니다.',
-          'success',
-        )
+    void runWebtoonExport(webtoonExport, target, fileName)
+      .then((outcome) => {
+        const { message, variant } = describeWebtoonOutcome(outcome)
+        showToast(message, variant)
       })
       .catch((err: unknown) => {
         console.error('[TopBar] 웹툰 이미지 내보내기 실패:', err)
@@ -657,6 +662,28 @@ export function TopBar({
                   >
                     <ScrollText className="size-5" aria-hidden="true" />롱 이미지
                   </button>
+
+                  {/* 웹툰 — 플랫폼 업로드용 (데스크톱 DownloadMenu 와 같은 프리셋) */}
+                  {(Object.keys(WEBTOON_PLATFORM_PRESETS) as WebtoonPlatformId[]).map((id) => {
+                    const preset = WEBTOON_PLATFORM_PRESETS[id]
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleMobileWebtoonExport(id)}
+                        aria-label={`${preset.label} 업로드 규격(가로 ${preset.widthPx}px, JPG)으로 다운로드`}
+                        data-testid={`mobile-download-webtoon-${id}`}
+                        className={cn(
+                          'flex items-center gap-3 px-4 py-3 text-sm rounded-[var(--radius-md)]',
+                          'text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]',
+                          'min-h-[2.75rem]',
+                        )}
+                      >
+                        <Upload className="size-5" aria-hidden="true" />
+                        {preset.label}용
+                      </button>
+                    )
+                  })}
                 </>
               ) : (
                 <>

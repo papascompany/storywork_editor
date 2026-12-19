@@ -45,6 +45,11 @@ export type ExportWebtoonOptions = {
    * 생략하면 브라우저 캔버스 상한(16384px / scale)까지 한 장으로 잇는다.
    */
   maxSliceHeightPx?: number
+  /**
+   * 파일 하나의 최대 용량(바이트) — jpeg/webp 전용. 넘으면 품질을 0.1 씩 낮춰(최저 0.5) 다시 인코딩한다.
+   * 최저 품질로도 넘으면 그대로 돌려주므로 호출자가 `blob.size` 로 확인한다. PNG 는 무시(무손실).
+   */
+  maxFileBytes?: number
   /** 파일명 접두. 기본 'webtoon' */
   fileBaseName?: string
   /** 진행률 — 렌더한 세그먼트 수 / 전체 */
@@ -71,6 +76,9 @@ export type WebtoonPageInput = PageJsonV1 | Record<string, unknown> | null | und
 
 const DEFAULT_BACKGROUND = '#ffffff'
 const DEFAULT_QUALITY = 0.92
+/** 용량 상한을 맞출 때 내려갈 수 있는 최저 품질 — 이보다 낮추면 글자·선이 뭉개진다 */
+const MIN_FIT_QUALITY = 0.5
+const FIT_QUALITY_STEP = 0.1
 
 const EXT: Record<WebtoonImageMime, string> = {
   'image/png': 'png',
@@ -127,6 +135,23 @@ async function canvasToBlob(
   return dataUrlToBlob(canvas.toDataURL(mime, quality), mime)
 }
 
+/** 용량 상한(jpeg/webp)을 넘으면 품질을 단계적으로 낮춰 다시 인코딩한다 */
+async function encodeWithinLimit(
+  canvas: HTMLCanvasElement,
+  mime: WebtoonImageMime,
+  quality: number,
+  maxBytes: number | undefined,
+): Promise<Blob> {
+  let blob = await canvasToBlob(canvas, mime, quality)
+  if (maxBytes === undefined || mime === 'image/png') return blob
+  let q = quality
+  while (blob.size > maxBytes && q - FIT_QUALITY_STEP >= MIN_FIT_QUALITY - 1e-9) {
+    q = Math.round((q - FIT_QUALITY_STEP) * 100) / 100
+    blob = await canvasToBlob(canvas, mime, q)
+  }
+  return blob
+}
+
 /** 조각용 빈 캔버스. fabric 을 런타임 의존으로 끌어오지 않으려고 DOM 을 직접 쓴다 */
 function createCanvasElement(): HTMLCanvasElement {
   if (typeof document === 'undefined') {
@@ -179,6 +204,10 @@ export async function exportWebtoon(
   if (quality < 0 || quality > 1) {
     throw new Error('[editor-export] exportWebtoon: quality 는 0..1 사이여야 합니다.')
   }
+  const maxBytes = opts.maxFileBytes
+  if (maxBytes !== undefined && !(maxBytes > 0)) {
+    throw new Error('[editor-export] exportWebtoon: maxFileBytes 는 양수여야 합니다.')
+  }
 
   const segW = Math.round(format.widthMm)
   const segH = Math.round(format.heightMm)
@@ -199,7 +228,7 @@ export async function exportWebtoon(
       const canvas = await renderSegment(pages[i], format, scale, background)
       files.push({
         name: `${base}_${pad3(i + 1)}.${ext}`,
-        blob: await canvasToBlob(canvas, mime, quality),
+        blob: await encodeWithinLimit(canvas, mime, quality, maxBytes),
         width: canvas.width,
         height: canvas.height,
       })
@@ -253,7 +282,7 @@ export async function exportWebtoon(
 
     files.push({
       name: slices.length === 1 ? `${base}.${ext}` : `${base}_${pad3(n + 1)}.${ext}`,
-      blob: await canvasToBlob(out, mime, quality),
+      blob: await encodeWithinLimit(out, mime, quality, maxBytes),
       width: out.width,
       height: out.height,
     })

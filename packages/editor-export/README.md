@@ -82,6 +82,7 @@ const { files } = await exportWebtoon(pages, format, {
   layout: 'long', // 'sequence' = 세그먼트별 1장 · 'long' = 세로로 이은 롱 이미지
   gapPx: 0, // long 전용 — 세그먼트 사이 여백(배경색)
   maxSliceHeightPx: 4000, // long 전용 — 파일당 높이 상한(생략 시 캔버스 상한 16384/scale)
+  // format: 'image/jpeg', maxFileBytes: 5 * 1024 * 1024, // 넘으면 품질을 낮춰 다시 인코딩(최저 0.5)
 })
 // 여러 장이면 무압축 ZIP 으로 묶어 내려준다
 const zip = createStoreZip(
