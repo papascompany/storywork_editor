@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { type CSSProperties, type FocusEvent, type FormEvent, Suspense, useState } from 'react'
 
+import { sanitizeNextPath } from '../../src/lib/safe-next-path'
 import { createAdminBrowserClient } from '../../src/lib/supabase/client'
 
 const INPUT_STYLE: CSSProperties = {
@@ -34,14 +35,9 @@ function handleInputBlur(e: FocusEvent<HTMLInputElement>) {
 function LoginForm() {
   const searchParams = useSearchParams()
   // 안전한 next 만 허용 (외부 URL 차단 + 삭제된 2FA 페이지 차단)
-  const requestedNext = searchParams.get('next') ?? '/'
   const STALE_PATHS = new Set(['/verify-2fa', '/setup-2fa'])
-  const nextPath =
-    requestedNext.startsWith('/') &&
-    !requestedNext.startsWith('//') &&
-    !STALE_PATHS.has(requestedNext)
-      ? requestedNext
-      : '/'
+  const safeNext = sanitizeNextPath(searchParams.get('next'))
+  const nextPath = STALE_PATHS.has(new URL(safeNext, 'https://x.invalid').pathname) ? '/' : safeNext
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
