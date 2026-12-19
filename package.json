@@ -16,6 +16,7 @@
     "typecheck": "turbo run typecheck",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "test": "turbo run test",
+    "check:src-artifacts": "node scripts/check-src-artifacts.mjs",
     "test:e2e": "turbo run test:e2e",
     "storybook": "pnpm --filter @storywork/storybook storybook",
     "build-storybook": "turbo run build-storybook",
